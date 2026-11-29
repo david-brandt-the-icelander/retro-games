@@ -613,7 +613,12 @@ function refreshPlay(){
 const KEY='dawnchorus.v1';
 const P={life:{}};
 try{Object.assign(P,JSON.parse(localStorage.getItem(KEY))||{})}catch(_){}
-P.level=P.level||P.unlocked||{wi:1,az:1};delete P.unlocked;
+P.level=P.level||P.unlocked||{};delete P.unlocked;
+/* Saved progress from any earlier version is checked before use: a bad value is dropped, never trusted. */
+if(!P.life||typeof P.life!=='object'||Array.isArray(P.life))P.life={};
+if(!P.level||typeof P.level!=='object'||Array.isArray(P.level))P.level={};
+for(const k of Object.keys(P.level)){const n=P.level[k];if(!LEVELS[k]||!Number.isInteger(n)||n<1||n>LEVELS[k].length)delete P.level[k]}
+if(!Object.prototype.hasOwnProperty.call(REGIONS,P.region))delete P.region;
 const isCleared=b=>{const r=P.life[b.id];return !!(r&&r.last===true)};
 const levelCleared=(reg,n)=>LEVELS[reg][n-1].filter(isCleared).length;
 const S={region:P.region||'wi',tab:'play',round:null};
@@ -825,7 +830,13 @@ renderCredits();
  el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());
 })();
-render();
+/* If the page cannot draw, start over from a clean slate rather than leave it blank. */
+try{render()}catch(err){
+ console.error('Dawn Chorus: resetting saved progress after',err);
+ try{localStorage.removeItem(KEY)}catch(_){}
+ P.life={};P.level={};S.region='wi';S.tab='play';S.round=null;
+ try{render()}catch(err2){$main.innerHTML=`<p class="intro">Something went wrong: ${esc(err2&&err2.message||err2)}</p>`}
+}
 {const rg=document.getElementById('regions'),b=rg.querySelector('[aria-pressed="true"]');if(b)rg.scrollLeft=Math.max(0,b.offsetLeft-(rg.clientWidth-b.offsetWidth)/2)}
 </script>
 </body>
