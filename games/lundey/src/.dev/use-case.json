@@ -32,7 +32,7 @@
       "actor": "Player",
       "goal": "Clear as many burrows as they can, and beat the best score kept on this device.",
       "preconditions": [
-        "The page is open: the Worker serves it only to a signed-in player who holds games:lundey (games/lundey/worker).",
+        "The page is open: the Worker serves it only to a signed-in player who holds games:play (games/lundey/worker).",
         "The title screen is showing, or the demo it plays when left alone."
       ],
       "postconditions": [
@@ -263,7 +263,7 @@
       "kind": "operation",
       "folder": "games/lundey/worker",
       "path": "games/lundey/worker/.dev/operation.json",
-      "relationship": "How the page is fetched: only by an invited player."
+      "relationship": "How the page is fetched: only by a signed-in player."
     },
     {
       "kind": "user-journey",

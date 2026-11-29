@@ -234,7 +234,7 @@
       "id": "w-lundey",
       "name": "lundey Worker",
       "kind": "process",
-      "description": "Lundey's Worker on icelander.net/games/lundey*, for holders of games:lundey only; no database. Its own deployment diagram is in games/lundey/.dev."
+      "description": "Lundey's Worker on icelander.net/games/lundey*, for every signed-in player; no database. Its own deployment diagram is in games/lundey/.dev."
     }
   ],
   "artifacts": [
@@ -460,7 +460,7 @@
       "name": "lundey Worker script",
       "source": "games/lundey/worker/index.ts",
       "deployedTo": "w-lundey",
-      "description": "Gates every file on games:lundey."
+      "description": "Gates every file on games:play."
     }
   ],
   "relationships": [
@@ -702,7 +702,7 @@
       "from": "w-lundey",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:lundey."
+      "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:play."
     }
   ]
 }

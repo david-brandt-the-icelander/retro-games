@@ -3,7 +3,7 @@
   "kind": "component",
   "title": "Lundey Worker component diagram",
   "folder": "games/lundey/worker",
-  "description": "The Lundey Worker: one fetch handler that lets invited, signed-in players through to the static game and turns everyone else away. It stores nothing.",
+  "description": "The Lundey Worker: one fetch handler that lets signed-in players through to the static game and turns everyone else away. It stores nothing.",
   "sources": [
     {
       "path": "games/lundey/worker/index.ts",
@@ -26,19 +26,19 @@
     {
       "id": "worker",
       "name": "Lundey Worker",
-      "responsibility": "Serves the game's files to holders of games:lundey.",
+      "responsibility": "Serves the game's files to every signed-in player.",
       "folder": "games/lundey/worker"
     },
     {
       "id": "handler",
       "name": "Fetch handler (index.ts)",
-      "responsibility": "Sends the bare address to its slash, refuses other paths and methods, asks the sign-in library for games:lundey, serves the asset privately, and writes the not-invited page.",
+      "responsibility": "Sends the bare address to its slash, refuses other paths and methods, asks the sign-in library for games:play, serves the asset privately, and writes the 403 page.",
       "folder": "games/lundey/worker"
     },
     {
       "id": "config",
       "name": "Address and role (config.ts)",
-      "responsibility": "BASE, /games/lundey, and ROLE, games:lundey.",
+      "responsibility": "BASE, /games/lundey, and ROLE, games:play.",
       "folder": "games/lundey/worker"
     },
     {
@@ -95,7 +95,7 @@
       "from": "handler",
       "to": "assets",
       "kind": "depends-on",
-      "description": "env.ASSETS.fetch, once the player is known to be invited."
+      "description": "env.ASSETS.fetch, once the player is known to hold games:play."
     }
   ]
 }
