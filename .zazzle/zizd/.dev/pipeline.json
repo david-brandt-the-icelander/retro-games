@@ -18,7 +18,7 @@
       "blocks": "the deploy step: a failed build leaves nothing to deploy",
       "notChecked": [
         "The .dev validators and the Database migration pull request check: pull-request checks stay in .github/workflows until zizd runs them.",
-        "LodeStar and Dawn Chorus: neither has a pipeline here."
+        "LodeStar has no pipeline here."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
