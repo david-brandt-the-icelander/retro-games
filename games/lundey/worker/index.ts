@@ -1,5 +1,5 @@
-// The Lundey Worker at icelander.net/games/lundey: every file is for signed-in players holding games:play
-// (every player). Sign-in is icelander.net's (vendor/icelander-auth,
+// The Lundey Worker at icelander.net/games/lundey: every file is for signed-in players holding games:lundey, an
+// invite-only role granted at icelander.net/private/admin. Sign-in is icelander.net's (vendor/icelander-auth,
 // through its login service): a visitor who isn't signed in is sent to the site's sign-in and back; a signed-in
 // player without the role gets a page saying so. The game itself runs in the browser; the Worker keeps nothing.
 import { createAuth, type AuthEnv } from "../../../vendor/icelander-auth/index.js";
@@ -31,15 +31,15 @@ export default {
   },
 };
 
-/** For a signed-in account without games:play (every player holds it). */
+/** For a signed-in player without the role. */
 function notInvited(): Response {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lundey · signed-in players</title><meta name="robots" content="noindex">
+<title>Lundey · invited players</title><meta name="robots" content="noindex">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b1a2b;color:#f4ecd8;font:17px/1.5 system-ui,sans-serif}
 main{max-width:30rem;padding:2rem 1.25rem}h1{font-size:1.6rem;margin:0 0 .75rem}a{color:#ffe27a}</style></head>
 <body><main><p><a href="/games/">Games</a> / Lundey</p><h1>Lundey</h1>
-<p>Lundey is open to signed-in players, and this account doesn't have the player role (games:play).</p>
-<p>If you have another account, sign in with that one. <a href="/games/">Back to the games</a></p></main></body></html>`;
+<p>Lundey is open to invited players only, and this account hasn't been invited yet.</p>
+<p>If you were invited at another address, sign in with that one. <a href="/games/">Back to the games</a></p></main></body></html>`;
   return new Response(html, { status: 403, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" } });
 }

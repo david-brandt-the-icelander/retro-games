@@ -1,6 +1,6 @@
 # Lundey
 
-> **To be served at [icelander.net/games/lundey](https://icelander.net/games/lundey/)**, for every signed-in player (role `games:play`). `worker/index.ts` is a Cloudflare Worker that serves the built page behind the site's sign-in and keeps nothing; the game runs in the browser. `npm test` checks the game and the Worker, and the owner publishes it from their own machine with `npm run deploy` (nothing deploys from GitHub). It has not been deployed yet.
+> **To be served at [icelander.net/games/lundey](https://icelander.net/games/lundey/)**, for invited players only (role `games:lundey`, granted at icelander.net/private/admin). `worker/index.ts` is a Cloudflare Worker that serves the built page behind the site's sign-in and keeps nothing; the game runs in the browser. `npm test` checks the game and the Worker, and the owner publishes it from their own machine with `npm run deploy` (nothing deploys from GitHub). It has not been deployed yet.
 
 An original maze chase for one player. You are a puffin on Lundey ("puffin island"), gathering sand eels from a maze of burrows cut into the turf while four hunters come after you. The game, its maze generator, its characters, its art and its sounds were all made for this repository; it is in the family of arcade maze chases and is not a remake of any one of them.
 

@@ -1,9 +1,11 @@
 // The Double Cross Worker at icelander.net/games/retro/double-cross: the Godot web build (dist/), whose
-// page is for anyone signed in to icelander.net with games:play (every game under icelander.net/games
-// needs a sign-in), and the engine, joined back from the parts the build split it into.
+// page is for invited players signed in to icelander.net with games:double-cross (Double Cross is an
+// alpha version), and the engine, joined back from the parts the build split it into.
 import { createAuth, type AuthEnv } from "../../../vendor/icelander-auth/index.js";
 
 export const BASE = "/games/retro/double-cross";
+/** Double Cross is an alpha version: its page is for invited players only, who hold this role. */
+export const ROLE = "games:double-cross";
 
 interface Fetcher { fetch(req: Request): Promise<Response> }
 export interface Env extends AuthEnv { ASSETS: Fetcher }
@@ -16,7 +18,7 @@ export default {
     if (url.pathname === BASE) return Response.redirect(`${url.origin}${BASE}/${url.search}`, 301);
     if (url.pathname === `${BASE}/index.wasm`) return joinedWasm(req, env, url);
     if (url.pathname === `${BASE}/` || url.pathname === `${BASE}/index.html`) {
-      const { response } = await AUTH.requireRole(req, env, "games:play");
+      const { response } = await AUTH.requireRole(req, env, ROLE);
       if (response) return response;
       const page = await env.ASSETS.fetch(req);
       const out = new Response(page.body, page);

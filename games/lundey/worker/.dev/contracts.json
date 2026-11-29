@@ -7,15 +7,15 @@
     {
       "id": "address-and-role",
       "title": "The game's address and its role",
-      "summary": "Lundey is at icelander.net/games/lundey/ and is served to every signed-in player; the icelander.net site relies on both.",
+      "summary": "Lundey is at icelander.net/games/lundey/ and is served to holders of games:lundey; the icelander.net site relies on both.",
       "contractType": "http-api",
       "consumers": [
         "icelander.net's games page, whose card for Lundey links to /games/lundey/ (the icelander.net repository; in a pull request not merged on 2026-11-27)",
-        "icelander.net's login service, which already knows the role games:play and gives it to every player",
+        "icelander.net's login service, which has to know the role games:lundey before it can be granted at icelander.net/private/admin (accounts/src/config.js in that repository; the same pull request)",
         "Players' bookmarks"
       ],
       "guarantees": [
-        "GET and HEAD under /games/lundey/ answer a signed-in holder of games:play with the game's files",
+        "GET and HEAD under /games/lundey/ answer a signed-in holder of games:lundey with the game's files",
         "/games/lundey redirects to /games/lundey/",
         "A visitor who is not signed in is sent to /auth/sign-in?return=… on the same host",
         "No other path and no other method is answered"
@@ -43,7 +43,7 @@
         },
         {
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "the game lives at /games/lundey, for every signed-in player"
+          "symbol": "the game lives at /games/lundey, for holders of games:lundey"
         }
       ],
       "relationships": [

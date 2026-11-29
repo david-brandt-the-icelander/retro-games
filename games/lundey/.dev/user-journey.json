@@ -3,7 +3,7 @@
   "kind": "user-journey",
   "title": "Lundey journeys",
   "folder": "games/lundey",
-  "description": "A signed-in player's experience of Lundey, as the README describes the game and as the Worker and the page lead a player through it.",
+  "description": "An invited player's experience of Lundey, as the README describes the game and as the Worker and the page lead a player through it.",
   "sources": [
     {
       "path": "games/lundey/README.md",
@@ -22,7 +22,7 @@
     {
       "id": "a-run-at-the-best",
       "name": "A run at the best score",
-      "description": "A player signs in, learns the hunters from the title screen, plays burrow after burrow and comes back to beat their own best.",
+      "description": "An invited player signs in, learns the hunters from the title screen, plays burrow after burrow and comes back to beat their own best.",
       "sources": [
         {
           "path": "games/lundey/README.md",
@@ -38,10 +38,10 @@
       "stages": [
         {
           "id": "sign-in",
-          "context": "Has an icelander.net account (every player holds games:play) and arrives at icelander.net/games/lundey/ signed out.",
+          "context": "Has been invited (holds games:lundey) and arrives at icelander.net/games/lundey/ signed out.",
           "touchpoint": "icelander.net's sign-in",
           "action": "Signs in, and is sent back to the game.",
-          "outcome": "The title screen: the four hunters and how each hunts, what a tern's feather does, and the keys. Someone signed in with an account that lacks games:play sees a 403 page saying so instead.",
+          "outcome": "The title screen: the four hunters and how each hunts, what a tern's feather does, and the keys. Someone signed in at an address that was not invited sees a page saying so instead.",
           "sources": [
             {
               "path": "games/lundey/worker/index.ts",

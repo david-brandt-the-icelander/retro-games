@@ -1,9 +1,11 @@
-// The Hedgerow Worker at icelander.net/games/retro/hedgerow: the static Godot web export (dist/), for anyone
-// signed in to icelander.net, through icelander.net's login service and the shared library in vendor/icelander-auth.
+// The Hedgerow Worker at icelander.net/games/retro/hedgerow: the static Godot web export (dist/), for invited
+// players (the role games:hedgerow: Hedgerow is an alpha version), signed in to icelander.net through icelander.net's login service and the shared library in vendor/icelander-auth.
 // Hedgerow is single player and keeps nothing on the server: no API and no database.
 import { createAuth, type AuthEnv } from "../../../vendor/icelander-auth/index.js";
 
 export const BASE = "/games/retro/hedgerow";
+/** Hedgerow is an alpha version: its page is for invited players only, who hold this role. */
+export const ROLE = "games:hedgerow";
 
 interface Fetcher { fetch(req: Request): Promise<Response> }
 export interface Env extends AuthEnv { ASSETS: Fetcher }
@@ -17,7 +19,7 @@ export default {
     if (url.pathname === `${BASE}/index.wasm`) return joinedWasm(req, env, url);
     // The game's page: every game under icelander.net/games needs a sign-in.
     if (url.pathname === `${BASE}/` || url.pathname === `${BASE}/index.html`) {
-      const { response } = await AUTH.requireRole(req, env, "games:play");
+      const { response } = await AUTH.requireRole(req, env, ROLE);
       if (response) return response;
       const page = await env.ASSETS.fetch(req);
       const out = new Response(page.body, page);

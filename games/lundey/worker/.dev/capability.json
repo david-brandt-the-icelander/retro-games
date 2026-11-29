@@ -12,9 +12,9 @@
   ],
   "entities": [
     {
-      "id": "player-files",
-      "name": "Game files for signed-in players",
-      "description": "Serves the built game, and nothing else, to signed-in players.",
+      "id": "invited-files",
+      "name": "Game files for invited players",
+      "description": "Serves the built game, and nothing else, to invited players.",
       "sources": [
         {
           "path": "games/lundey/worker/index.ts",
@@ -29,7 +29,7 @@
           "symbol": "ROLE"
         }
       ],
-      "responsibility": "Checks icelander.net's sign-in and the role games:play before any file of the game leaves Cloudflare's static assets.",
+      "responsibility": "Checks icelander.net's sign-in and the role games:lundey before any file of the game leaves Cloudflare's static assets.",
       "operations": [
         {
           "path": "games/lundey/worker/index.ts",
@@ -37,10 +37,10 @@
         }
       ],
       "access": [
-        "Only a player signed in to icelander.net who holds the role games:play gets a file; the role is asked again on every request.",
+        "Only a player signed in to icelander.net who holds the role games:lundey gets a file; the role is asked again on every request.",
         "A visitor who is not signed in is sent to the site's sign-in, and back to the address they asked for.",
-        "A signed-in account without games:play gets a page saying the game is open to signed-in players, with status 403; another game's role does not open it.",
-        "Every player holds games:play; the login service gives it, outside this repository."
+        "A signed-in player without the role gets a page saying the game is for invited players, with status 403; holding games:play or another game's role does not open it.",
+        "The role is granted at icelander.net/private/admin, outside this repository."
       ]
     }
   ],

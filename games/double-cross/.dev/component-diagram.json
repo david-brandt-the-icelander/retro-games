@@ -93,7 +93,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Asks who is signed in before serving the page (games:play)."
+      "description": "Asks who is signed in before serving the page (the invite-only role games:double-cross)."
     }
   ]
 }

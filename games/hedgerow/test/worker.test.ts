@@ -1,7 +1,7 @@
 // The Worker: the page needs a sign-in, the engine's parts are joined into one index.wasm, the rest is static.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { BASE, type Env } from "../worker/index";
+import worker, { BASE, ROLE, type Env } from "../worker/index";
 
 const files: Record<string, Uint8Array> = {
   [`${BASE}/index.html`]: new TextEncoder().encode("<!doctype html>"),
@@ -42,4 +42,8 @@ test("the engine is served as one file", async () => {
 test("other files are static assets", async () => {
   const r = await get(`${BASE}/index.js`);
   assert.equal(await r.text(), "var Engine;");
+});
+
+test("the page is for invited players only: Hedgerow is an alpha, behind its own role", () => {
+  assert.equal(ROLE, "games:hedgerow");
 });

@@ -49,7 +49,7 @@
     {
       "id": "worker",
       "name": "Hedgerow Worker",
-      "responsibility": "worker/index.ts: the page behind icelander.net's sign-in (games:play), the split engine .wasm joined into one file, and every other path as a static asset.",
+      "responsibility": "worker/index.ts: the page behind icelander.net's sign-in and the invite-only role games:hedgerow (an alpha version), the split engine .wasm joined into one file, and every other path as a static asset.",
       "folder": "games/hedgerow/worker"
     },
     {
