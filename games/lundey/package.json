@@ -2,7 +2,7 @@
   "name": "lundey",
   "version": "1.0.0",
   "private": true,
-  "description": "Lundey: an original maze chase. A puffin gathers sand eels from a burrow maze dug afresh on every level, hunted by a fox, a mink, a skua and a raven. For every signed-in player.",
+  "description": "Lundey: an original maze chase. A puffin gathers sand eels from a burrow maze dug afresh on every level, hunted by a fox, a mink, a skua and a raven. For invited players.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",

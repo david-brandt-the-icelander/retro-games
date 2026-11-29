@@ -21,7 +21,7 @@
       "notChecked": [
         "Behaviour in a real browser: drawing, input, sound and the page's loop (games/lundey/src/.dev/verification.json).",
         "That dist/ holds no .dev folder: build.mjs leaves them out, and only the zizd build step checks it.",
-        "That a signed-in player on the live site holds games:play and reaches the game: the tests stand in a fake login service (blockers.json, first-deploy)."
+        "Whether the login service knows games:lundey: deployed before it does, the game is reachable by nobody (blockers.json, first-deploy)."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

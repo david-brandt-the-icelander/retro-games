@@ -14,7 +14,7 @@
       "acceptanceCriteria": [
         "A game that may enter the table starts from a seed the Worker issued",
         "The Worker replays a submitted game with src/engine and lists only the score the replay gives",
-        "Signed-in players can see the table"
+        "Invited players can see the table"
       ],
       "origin": {
         "kind": "agent",

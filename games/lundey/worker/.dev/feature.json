@@ -16,8 +16,8 @@
   ],
   "entities": [
     {
-      "id": "signed-in-only",
-      "name": "Nothing of the game for anyone not signed in",
+      "id": "invited-only",
+      "name": "Nothing of the game for the uninvited",
       "description": "Every file, not only the page, is behind the sign-in and the role.",
       "sources": [
         {
@@ -29,8 +29,8 @@
           "symbol": "assets"
         }
       ],
-      "behavior": "Cloudflare runs the Worker before its static assets for every request on the route. The Worker asks the sign-in library whether the request comes from a player holding games:play, and only then fetches the file. Someone signed out is redirected to sign in and comes back to the same address; someone signed in without the role gets a short 403 page that says the game is open to signed-in players, suggests signing in with another account, and links back to the games.",
-      "outcome": "The page, the script, the styles and the icon reach signed-in players only.",
+      "behavior": "Cloudflare runs the Worker before its static assets for every request on the route. The Worker asks the sign-in library whether the request comes from a player holding games:lundey, and only then fetches the file. Someone signed out is redirected to sign in and comes back to the same address; someone signed in without the role gets a short page that says the game is for invited players, suggests signing in with the address they were invited at, and links back to the games.",
+      "outcome": "The page, the script, the styles and the icon reach invited players only.",
       "constraints": [
         "GET and HEAD only: the Worker takes no writes.",
         "Nothing is remembered between requests: the login service is asked each time.",
@@ -77,8 +77,8 @@
           "symbol": "notInvited"
         }
       ],
-      "behavior": "The Worker replaces the static assets' caching header on every file it serves: the page is private and checked again on every visit, and everything else is private and kept for at most an hour. The 403 page is never stored.",
-      "outcome": "A cache between Cloudflare and the player never holds a copy it could hand to someone not signed in, and a new page is seen on the next visit after a deploy.",
+      "behavior": "The Worker replaces the static assets' caching header on every file it serves: the page is private and checked again on every visit, and everything else is private and kept for at most an hour. The not-invited page is never stored.",
+      "outcome": "A cache between Cloudflare and the player never holds a copy it could hand to someone who was not invited, and a new page is seen on the next visit after a deploy.",
       "constraints": [
         "game.js has the same name in every build, so for up to an hour after a deploy a player's own browser may run the previous script with the new page."
       ],
