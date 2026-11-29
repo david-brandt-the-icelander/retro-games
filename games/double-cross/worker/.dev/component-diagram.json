@@ -45,7 +45,7 @@
       "from": "fetch",
       "to": "auth",
       "kind": "depends-on",
-      "description": "requireRole(games:play) for the page."
+      "description": "requireRole(games:double-cross), the invite-only role, for the page."
     },
     {
       "from": "fetch",

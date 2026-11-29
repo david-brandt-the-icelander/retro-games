@@ -8,7 +8,7 @@
       "id": "folder",
       "title": "Worker",
       "summary": "Serves the build at icelander.net/games/retro/double-cross.",
-      "purpose": "The page for signed-in players (games:play), the engine joined back from its parts, and the static files.",
+      "purpose": "The page for invited players (games:double-cross), the engine joined back from its parts, and the static files.",
       "evidenceStatus": "source-verified",
       "sources": [
         {

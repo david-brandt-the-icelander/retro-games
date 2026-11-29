@@ -1,8 +1,10 @@
 // The Inkwell Academy Worker at icelander.net/games/retro/inkwell-academy: the static Godot web export (dist/),
-// for anyone signed in to icelander.net. No API and no database: the game keeps its own best score in the browser.
+// for invited players signed in to icelander.net (games:inkwell-academy: it is an alpha version). No API and no database: the game keeps its own best score in the browser.
 import { createAuth, type AuthEnv } from "../../../vendor/icelander-auth/index.js";
 
 export const BASE = "/games/retro/inkwell-academy";
+/** Inkwell Academy is an alpha version: its page is for invited players only, who hold this role. */
+export const ROLE = "games:inkwell-academy";
 
 interface Fetcher { fetch(req: Request): Promise<Response> }
 export interface Env extends AuthEnv { ASSETS: Fetcher }
@@ -19,7 +21,7 @@ export default {
     if (url.pathname === BASE) return Response.redirect(`${url.origin}${BASE}/${url.search}`, 301);
     if (url.pathname === `${BASE}/index.wasm`) return joinedWasm(req, env, url);
     if (url.pathname === `${BASE}/` || url.pathname === `${BASE}/index.html`) {
-      const { response } = await AUTH.requireRole(req, env, "games:play");
+      const { response } = await AUTH.requireRole(req, env, ROLE);
       if (response) return response;
       const page = await env.ASSETS.fetch(req);
       const out = new Response(page.body, page);

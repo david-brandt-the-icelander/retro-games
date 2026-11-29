@@ -2,15 +2,16 @@
 // service is stood in for here; it is tested in icelander.net's accounts/test.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { BASE } from "../worker/index";
+import worker, { BASE, ROLE } from "../worker/index";
 
 const ORIGIN = "https://icelander.net";
 const JWKS = JSON.stringify({ keys: [{ kty: "OKP", crv: "Ed25519", kid: "test", x: "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo" }] });
 const ALICE = "session-alice-xxxxxxxxxxxxxxxxxxxxxxxxxxxx";
+const BOB = "session-bob-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx";
 
 const served: string[] = [];
 const files: Record<string, string> = { [`${BASE}/index.wasm.0`]: "abc", [`${BASE}/index.wasm.1`]: "de" };
-const env = (accounts: unknown = { session: async (v: string, app: string) => (v === ALICE && app === "site" ? { id: "a-1", email: "alice@example.com", roles: ["games:play"] } : null) }) => ({
+const env = (accounts: unknown = { session: async (v: string, app: string) => (v === ALICE && app === "site" ? { id: "a-1", email: "alice@example.com", roles: ["games:play", ROLE] } : v === BOB && app === "site" ? { id: "b-1", email: "bob@example.com", roles: ["games:play"] } : null) }) => ({
   ASSETS: {
     fetch: async (r: Request) => {
       const path = new URL(r.url).pathname;
@@ -32,7 +33,7 @@ test("the page sends someone signed out to sign in, and back to the match they w
   assert.deepEqual(served, []);
 });
 
-test("the page is served to anyone signed in, privately", async () => {
+test("the page is served to an invited player, privately", async () => {
   served.length = 0;
   const res = await call(`${BASE}/`, { headers: { Cookie: `site_session=${ALICE}` } });
   assert.equal(res.status, 200);
@@ -63,4 +64,12 @@ test("other files are plain static assets, with no sign-in", async () => {
   const res = await call(`${BASE}/shell.css`);
   assert.equal(res.status, 200);
   assert.deepEqual(served, [`${BASE}/shell.css`]);
+});
+
+test("the page is for invited players only (double-cross is an alpha): a player without {ROLE} is refused", async () => {
+  assert.equal(ROLE, "games:double-cross");
+  served.length = 0;
+  const res = await call(`${BASE}/`, { headers: { Cookie: `site_session=${BOB}` } });
+  assert.equal(res.status, 403);
+  assert.deepEqual(served, []);
 });

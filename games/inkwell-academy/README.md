@@ -1,7 +1,7 @@
 # Inkwell Academy
 
 An original school-day caper, made in Godot 4 for the web and served at
-<https://icelander.net/games/retro/inkwell-academy/> to anyone signed in to icelander.net.
+<https://icelander.net/games/retro/inkwell-academy/> to invited players signed in to icelander.net (the role `games:inkwell-academy`: it is an alpha version).
 
 You are Pip, a pupil at a three-storey school. Follow the timetable: get to each lesson's room and sit
 down before the teacher starts checking, or collect lines. Teachers only see what is in front of them: stand about in class and you only get lines while the teacher is looking your way, not while his back is turned at the board.
@@ -38,7 +38,7 @@ Font License (`godot/fonts/OFL-*.txt`).
 - `tools/`: `make_art.py` and `make_audio.py` regenerate `godot/art/` and `godot/audio/` (Python 3 with numpy).
   Change a colour or a shape there and run them again to restyle the game.
 - `web/`: the page's loader script (`boot.js`), styles, icon and `_headers` (a strict Content-Security-Policy).
-- `worker/index.ts`: the Worker. It asks for icelander.net's sign-in (role `games:play`) before serving the
+- `worker/index.ts`: the Worker. It asks for icelander.net's sign-in (the invite-only role `games:inkwell-academy`) before serving the
   page, joins the engine's parts back into `index.wasm`, and serves everything else as static assets.
 - `test/`: the Worker's tests (`npm test`). `npm run test:godot` runs the game headless with `--selftest`,
   which checks the stairs, crests, lines, knocking a teacher down, the Founder's Bell, a whole day of the
