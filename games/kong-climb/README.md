@@ -58,4 +58,4 @@ npm run dev         # builds at the root and runs wrangler dev, open to anyone, 
 
 ## Deploy
 
-Nothing deploys from GitHub: the owner deploys it from their own machine by running `npm run deploy` in this folder (tests, build, then `wrangler deploy`), with wrangler logged in to icelander.net's Cloudflare account. The Worker needs no secrets and no database. It is listed on icelander.net/games from `site/games.json` in the icelander.net repository, in the Recreations group.
+zizd deploys it, like every other game here: its pipeline, `david-brandt-the-icelander/retro-games:kong-climb` (`.zazzle/zizd/README.md`), builds, tests and deploys the Worker whenever a commit on `main` changes this folder, `vendor/` or the shared zizd steps. `npm run deploy` in this folder (tests, build, then `wrangler deploy`) is the by-hand fallback. The Worker needs no secrets and no database. It is listed on icelander.net/games from `site/games.json` in the icelander.net repository, in the Recreations group.

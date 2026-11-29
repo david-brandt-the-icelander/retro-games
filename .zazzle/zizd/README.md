@@ -80,7 +80,6 @@ credentials (it refuses) or with `-e DEPLOY_DRY_RUN=1`. On the owner's Mac, wrap
 
 ## Not here
 
-- `games/dawn-chorus/` has no pipeline here: Dawn Chorus is its own repository, with its own pipeline.
 - `games/lodestar/` has none: it is a desktop game that nothing deploys, and `game.yml` never built it (`cargo test`
   in its folder).
 - `games/word-lists/` is data, not a game.
