@@ -3,7 +3,7 @@
   "kind": "deployment",
   "title": "Lundey deployment diagram",
   "folder": "games/lundey",
-  "description": "How Lundey is set to run: one Cloudflare Worker with static assets on the route icelander.net/games/lundey*, behind icelander.net's sign-in for holders of the invite-only role games:lundey. No database, no Durable Object, no secrets. The browser runs the whole game; the Worker only serves the files. The owner deploys it by hand with npm run deploy (delivery.json).",
+  "description": "How Lundey is set to run: one Cloudflare Worker with static assets on the route icelander.net/games/lundey*, behind icelander.net's sign-in for holders of the role games:play (every player). No database, no Durable Object, no secrets. The browser runs the whole game; the Worker only serves the files. The owner deploys it by hand with npm run deploy (delivery.json).",
   "sources": [
     {
       "path": "games/lundey/wrangler.jsonc",
@@ -50,7 +50,7 @@
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
-      "description": "In the icelander.net repository (accounts/): who holds the site_session cookie and their games: roles, asked on every request through a service binding. It must know the role games:lundey before anyone can hold it."
+      "description": "In the icelander.net repository (accounts/): who holds the site_session cookie and their games: roles, asked on every request through a service binding. It already knows games:play, which every player holds."
     }
   ],
   "artifacts": [
@@ -93,7 +93,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): every file needs a signed-in player holding games:lundey."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): every file needs a signed-in player holding games:play."
     }
   ]
 }

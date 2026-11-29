@@ -39,7 +39,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Serves the built game to players who hold games:lundey; keeps nothing.",
+      "responsibility": "Serves the built game to players who hold games:play; keeps nothing.",
       "folder": "games/lundey/worker",
       "diagram": "games/lundey/worker/.dev/component-diagram.json"
     },
@@ -73,7 +73,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Asks, on every request, whether the visitor is signed in and holds games:lundey."
+      "description": "Asks, on every request, whether the visitor is signed in and holds games:play."
     }
   ]
 }

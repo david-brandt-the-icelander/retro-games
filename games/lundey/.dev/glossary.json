@@ -323,11 +323,11 @@
       ]
     },
     {
-      "id": "invited-player",
-      "title": "Invited player",
-      "summary": "A player signed in to icelander.net who holds the role games:lundey, granted at icelander.net/private/admin.",
+      "id": "signed-in-player",
+      "title": "Signed-in player",
+      "summary": "A player signed in to icelander.net. Every player holds the role games:play, which is all Lundey asks for.",
       "notToBeConfusedWith": [
-        "A player with games:play, the role the site's other games ask for: it does not open Lundey."
+        "An account signed in without games:play: it gets the 403 page, not the game."
       ],
       "sources": [
         {
