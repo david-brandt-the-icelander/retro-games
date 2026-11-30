@@ -30,6 +30,14 @@ var press_label: Label
 var title_hi: Label
 var over_ui: Control
 var over_score: Label
+var over_press: Label
+var entry_box: Control       ## the name entry for the shared high-score table (scores.gd)
+var name_edit: LineEdit
+var save_btn: Button
+var skip_btn: Button
+var entry_status: Label
+var table_cols: Array = []   ## the table's columns: rank, name, score, level
+var entry_open: bool = false
 var pause_ui: Control
 var msg_time: float = 0.0
 var t: float = 0.0
@@ -204,9 +212,79 @@ func _build_over() -> void:
 	_place(l, 0, 0.35, 1, 0.35, 0, -60, 0, 60)
 	over_score = _label(over_ui, "", 26, WHITE, false, HORIZONTAL_ALIGNMENT_CENTER)
 	_place(over_score, 0, 0.35, 1, 0.35, 0, 70, 0, 104)
-	var p := _label(over_ui, "PRESS ENTER TO FLY AGAIN", 22, AMBER, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_place(p, 0, 0.35, 1, 0.35, 0, 130, 0, 160)
+	over_press = _label(over_ui, "PRESS ENTER TO FLY AGAIN", 22, AMBER, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(over_press, 0, 0.35, 1, 0.35, 0, 130, 0, 160)
+	_build_entry()
 	over_ui.visible = false
+
+
+## The name entry and the table under GAME OVER, in the browser only (scores.gd).
+func _build_entry() -> void:
+	entry_box = Control.new()
+	entry_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_place(entry_box, 0.5, 0.35, 0.5, 0.35, -320, 120, 320, 220)
+	over_ui.add_child(entry_box)
+	var ask := _label(entry_box, "NAME FOR THE HIGH-SCORE TABLE", 16, Color(CYAN, 0.8), false, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(ask, 0, 0, 1, 0, 0, 0, 0, 22)
+	name_edit = LineEdit.new()
+	name_edit.max_length = Scores.NAME_MAX
+	name_edit.placeholder_text = "Anonymous"
+	name_edit.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_edit.add_theme_font_override("font", font_bold)
+	name_edit.add_theme_font_size_override("font_size", 22)
+	name_edit.add_theme_color_override("font_color", WHITE)
+	name_edit.add_theme_color_override("caret_color", AMBER)
+	name_edit.add_theme_color_override("font_placeholder_color", Color(WHITE, 0.35))
+	name_edit.add_theme_stylebox_override("normal", _box_style(CYAN))
+	name_edit.add_theme_stylebox_override("focus", _box_style(AMBER))
+	_place(name_edit, 0, 0, 1, 0, 60, 30, -230, 74)
+	entry_box.add_child(name_edit)
+	name_edit.text_submitted.connect(func(_t: String) -> void: _save_entry())
+	save_btn = _button("SAVE", AMBER)
+	_place(save_btn, 1, 0, 1, 0, -222, 30, -122, 74)
+	name_edit.focus_neighbor_bottom = save_btn.get_path()
+	name_edit.focus_neighbor_right = save_btn.get_path()
+	save_btn.pressed.connect(_save_entry)
+	skip_btn = _button("SKIP", CYAN)
+	_place(skip_btn, 1, 0, 1, 0, -114, 30, -60, 74)
+	skip_btn.pressed.connect(_skip_entry)
+	var keys := _label(entry_box, "ENTER  save      ESC  skip", 14, Color(CYAN, 0.6), false, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(keys, 0, 0, 1, 0, 0, 80, 0, 98)
+	entry_status = _label(over_ui, "", 18, WHITE, false, HORIZONTAL_ALIGNMENT_CENTER)
+	_place(entry_status, 0, 0.35, 1, 0.35, 0, 172, 0, 198)
+	var cols := [[-230, -190, HORIZONTAL_ALIGNMENT_RIGHT, Color(CYAN, 0.8)], [-170, 10, HORIZONTAL_ALIGNMENT_LEFT, WHITE],
+		[10, 150, HORIZONTAL_ALIGNMENT_RIGHT, AMBER], [160, 230, HORIZONTAL_ALIGNMENT_LEFT, Color(CYAN, 0.8)]]
+	for c in cols:
+		var col := _label(over_ui, "", 15, c[3], false, c[2])
+		_place(col, 0.5, 0.35, 0.5, 0.35, c[0], 214, c[1], 470)
+		table_cols.append(col)
+	entry_box.visible = false
+
+
+func _box_style(c: Color) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = Color(0.02, 0.05, 0.09, 0.8)
+	b.border_color = Color(c, 0.8)
+	b.set_border_width_all(2)
+	b.set_corner_radius_all(4)
+	b.content_margin_left = 10
+	b.content_margin_right = 10
+	return b
+
+
+func _button(text: String, c: Color) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_override("font", font_bold)
+	b.add_theme_font_size_override("font_size", 16)
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		b.add_theme_color_override(state, c if state == "font_color" else WHITE)
+	b.add_theme_stylebox_override("normal", _box_style(Color(c, 0.6)))
+	b.add_theme_stylebox_override("hover", _box_style(c))
+	b.add_theme_stylebox_override("pressed", _box_style(WHITE))
+	b.add_theme_stylebox_override("focus", _box_style(WHITE))
+	entry_box.add_child(b)
+	return b
 
 
 func _build_pause() -> void:
@@ -241,6 +319,80 @@ func show_game_over() -> void:
 	over_score.text = "SCORE %07d      BEST %07d" % [Game.score, Game.hi_score]
 	msg_label.text = ""
 	sub_label.text = ""
+	entry_status.text = ""
+	for col in table_cols:
+		col.text = ""
+	entry_open = Scores.can_submit(Game.score)
+	entry_box.visible = entry_open
+	over_press.visible = not entry_open
+	if entry_open:
+		name_edit.text = Scores.last_name
+		name_edit.caret_column = name_edit.text.length()
+		# With a gamepad there is no typing: SAVE takes the name already there.
+		if Input.get_connected_joypads().is_empty():
+			name_edit.grab_focus()
+		else:
+			save_btn.grab_focus()
+
+
+func _save_entry() -> void:
+	if not entry_open:
+		return
+	_close_entry()
+	entry_status.text = "SAVING..."
+	entry_status.add_theme_color_override("font_color", WHITE)
+	var r: Dictionary = await Scores.submit(name_edit.text, Game.score, Game.level)
+	if not over_ui.visible:
+		return
+	if r.ok:
+		entry_status.text = "RANK #%d  ON THE TABLE AS %s" % [r.rank, str(r.name).to_upper()]
+		entry_status.add_theme_color_override("font_color", AMBER)
+		_show_table(await Scores.top())
+	else:
+		entry_status.text = "THE SCORE COULDN'T BE SAVED"
+		entry_status.add_theme_color_override("font_color", RED)
+
+
+func _skip_entry() -> void:
+	if entry_open:
+		_close_entry()
+
+
+func _close_entry() -> void:
+	entry_open = false
+	entry_box.visible = false
+	over_press.visible = true
+	if name_edit.has_focus():
+		name_edit.release_focus()
+	if save_btn.has_focus():
+		save_btn.release_focus()
+	if skip_btn.has_focus():
+		skip_btn.release_focus()
+
+
+## The best ten, under the rank (rows of {name, score, level}).
+func _show_table(rows: Array) -> void:
+	if not over_ui.visible or rows.is_empty():
+		return
+	var text := ["", "", "", ""]
+	for i in rows.size():
+		var row: Dictionary = rows[i]
+		var cells := ["%d" % (i + 1), str(row.get("name", "")), "%07d" % int(row.get("score", 0)), "L%d" % int(row.get("level", 1))]
+		for c in 4:
+			text[c] += ("\n" if i > 0 else "") + cells[c]
+	for c in 4:
+		table_cols[c].text = text[c]
+
+
+## Esc (or a gamepad's B) skips the name entry; it is caught before the text box sees it.
+func _input(event: InputEvent) -> void:
+	if not entry_open:
+		return
+	var cancel: bool = (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE) \
+		or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
+	if cancel:
+		_skip_entry()
+		get_viewport().set_input_as_handled()
 
 
 func message(text: String, sub: String = "", duration: float = 2.0) -> void:

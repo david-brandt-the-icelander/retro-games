@@ -3,7 +3,7 @@
   "kind": "component",
   "title": "Deep Claim component diagram",
   "folder": "games/deep-claim",
-  "description": "Deep Claim, an asteroid-mining platformer: the Godot game runs entirely in the browser, and the Worker only checks the sign-in and serves the files.",
+  "description": "Deep Claim, an asteroid-mining platformer: the Godot game runs entirely in the browser; the Worker checks the sign-in, serves the files and keeps the shared high-score table in D1.",
   "sources": [
     {
       "path": "games/deep-claim/wrangler.jsonc",
@@ -20,6 +20,14 @@
     {
       "path": "games/deep-claim/build.mjs",
       "symbol": "SITE"
+    },
+    {
+      "path": "games/deep-claim/worker/scores.ts",
+      "symbol": "submitScore"
+    },
+    {
+      "path": "games/deep-claim/godot/scripts/online.gd",
+      "symbol": "Online"
     }
   ],
   "components": [
@@ -32,7 +40,7 @@
     {
       "id": "client",
       "name": "Godot game",
-      "responsibility": "Everything the player sees and does: shafts, the miner, the buggy, oxygen and fuel, the collapse timer, hazards, HUD, sound and touch buttons.",
+      "responsibility": "Everything the player sees and does: shafts, the miner, the buggy, oxygen and fuel, the collapse timer, hazards, HUD, sound and touch buttons; in the browser, a ticket per run and the name entry for the shared table (scripts/online.gd).",
       "folder": "games/deep-claim/godot"
     },
     {
@@ -44,7 +52,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Sends a visitor without a sign-in to sign in, serves the page and assets, and joins the engine's parts into one index.wasm.",
+      "responsibility": "Sends a visitor without a sign-in to sign in, serves the page and assets, joins the engine's parts into one index.wasm, and keeps the shared high-score table: run tickets, plausibility-checked scores, the API under api/ and the public page scores/.",
       "folder": "games/deep-claim/worker"
     },
     {
@@ -57,6 +65,12 @@
       "id": "auth",
       "name": "icelander-auth",
       "responsibility": "icelander.net's shared sign-in library, copied into vendor/; asks the login service who holds the site_session cookie.",
+      "external": true
+    },
+    {
+      "id": "db",
+      "name": "D1 database deep-claim-scores",
+      "responsibility": "Run tickets and the scores they took (worker/schema.sql).",
       "external": true
     }
   ],
@@ -95,7 +109,19 @@
       "from": "worker",
       "to": "auth",
       "kind": "depends-on",
-      "description": "requireRole(games:play) for the page."
+      "description": "requireRole(games:play) for the page, and for a run's ticket and its score (api: true)."
+    },
+    {
+      "from": "client",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "In the browser only: POST api/run when a run starts, POST api/score and GET api/scores when it ends, on the page's own origin with the sign-in cookie."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "D1 binding DB: tickets, scores, the best ten and 25."
     }
   ]
 }
