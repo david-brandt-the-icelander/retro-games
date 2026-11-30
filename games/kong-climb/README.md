@@ -6,7 +6,7 @@ It keeps the original's rules and feel: the jump height and the fatal fall, ladd
 
 ## Play
 
-At <https://icelander.net/games/recreations/arcade/kong-climb/>, for players signed in to icelander.net who hold the invite-only role `games:recreations` (granted at icelander.net/private/admin; the Worker checks it with `vendor/icelander-auth/`).
+At <https://icelander.net/games/recreations/arcade/kong-climb/>, for every player signed in to icelander.net (the role `games:play`, which every player holds; the Worker checks it with `vendor/icelander-auth/`).
 
 | Action | Keyboard | Phone |
 |---|---|---|

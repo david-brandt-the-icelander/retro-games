@@ -37,17 +37,16 @@
     },
     {
       "id": "first-publish",
-      "title": "Publish for the first time, and invite players",
-      "summary": "The owner's steps from a merged game to an invited player on the title screen.",
+      "title": "Publish for the first time",
+      "summary": "The owner's steps from a merged game to a signed-in player on the title screen.",
       "purpose": "operate",
       "when": "The owner has decided to publish (decisions.json, stands-in-for-request). Never on an agent's own initiative.",
       "steps": [
-        "In the icelander.net repository: merge the pull request that registers games:lundey (accounts/src/config.js) and adds the game's card, and deploy the login service and the site as that repository says",
+        "In the icelander.net repository: merge the pull request that adds the game's card, and deploy the site as that repository says",
         "In games/lundey, on the owner's machine: npm run deploy",
-        "Grant games:lundey to each invited player at icelander.net/private/admin",
         "Add the lundey pipeline file from .zazzle/zizd/README.md to the orchestrator, so later changes can go through zizd"
       ],
-      "verify": "At icelander.net/games/lundey/: signed out, the site's sign-in; signed in without the role, the not-invited page; signed in with it, the title screen.",
+      "verify": "At icelander.net/games/lundey/: signed out, the site's sign-in; signed in without the role, the 403 page; signed in with it, the title screen.",
       "evidenceStatus": "documented",
       "sources": [
         {

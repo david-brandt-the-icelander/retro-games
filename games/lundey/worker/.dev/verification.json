@@ -7,11 +7,11 @@
     {
       "id": "who-may-fetch",
       "title": "Who may fetch what",
-      "summary": "Signed out, signed in without the role, and invited, for the page and for its files; other paths and methods.",
+      "summary": "Signed out, signed in without the role, and signed in with the role, for the page and for its files; other paths and methods.",
       "subject": [
         {
           "path": "games/lundey/worker/.dev/capability.json",
-          "entityId": "invited-files"
+          "entityId": "player-files"
         },
         {
           "path": "games/lundey/worker/.dev/operation.json",
@@ -23,17 +23,17 @@
         }
       ],
       "criteria": [
-        "The address is /games/lundey and the role is games:lundey",
+        "The address is /games/lundey and the role is games:play",
         "A visitor who is not signed in is redirected to sign in and back, for the page, the script and the icon alike",
-        "A signed-in player holding games:play and games:recreations but not games:lundey gets the not-invited page with 403, never stored, for all three",
-        "An invited player gets the page (private, no-cache) and the script (private, max-age=3600), and a 404 for a file the build does not make",
+        "A signed-in player holding only site:reader, without games:play, gets the 403 page, never stored, for all three",
+        "A signed-in player with games:play gets the page (private, no-cache) and the script (private, max-age=3600), and a 404 for a file the build does not make",
         "A path outside the game is 404, a POST is 405, and the bare address redirects to its slash"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "the game lives at /games/lundey, for holders of games:lundey",
+          "symbol": "the game lives at /games/lundey, for every signed-in player",
           "command": "npm test"
         },
         {
@@ -45,13 +45,13 @@
         {
           "type": "automated",
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "a signed-in player without the role gets the not-invited page, and none of the game",
+          "symbol": "a signed-in account without games:play gets the 403 page, and none of the game",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "an invited player gets the page and the files, privately",
+          "symbol": "a signed-in player gets the page and the files, privately",
           "command": "npm test"
         },
         {

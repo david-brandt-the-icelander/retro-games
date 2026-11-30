@@ -7,8 +7,8 @@
     {
       "id": "folder",
       "title": "Worker",
-      "summary": "The Cloudflare Worker: serves the built game to invited players, and keeps nothing.",
-      "purpose": "Stands in front of every file of the game: checks icelander.net's sign-in and the invite-only role games:lundey, then hands the request to Cloudflare's static assets and marks the answer private.",
+      "summary": "The Cloudflare Worker: serves the built game to signed-in players, and keeps nothing.",
+      "purpose": "Stands in front of every file of the game: checks icelander.net's sign-in and the role games:play (every player), then hands the request to Cloudflare's static assets and marks the answer private.",
       "boundaries": [
         "No database, no Durable Object, no secrets and no API: it answers GET and HEAD for the game's files and nothing else. The game itself runs in the browser.",
         "The sign-in is checked with vendor/icelander-auth, which is icelander.net's and never edited here. The sign-in pages themselves (/auth/…) are not this Worker's: its route covers only icelander.net/games/lundey*.",

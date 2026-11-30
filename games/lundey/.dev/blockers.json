@@ -6,8 +6,8 @@
   "entities": [
     {
       "id": "first-deploy",
-      "title": "Nobody can be invited or play yet",
-      "summary": "The game has not been deployed, and the login service that is deployed does not yet know the role games:lundey, so no player can be invited.",
+      "title": "Nobody can play yet",
+      "summary": "The game has not been deployed, so no player can reach it.",
       "blocked": [
         {
           "path": "games/lundey/.dev/user-journey.json",
@@ -20,11 +20,11 @@
           "description": "The first deploy."
         }
       ],
-      "cause": "The role games:lundey is registered in the icelander.net repository's accounts/src/config.js, and the game's card is added to icelander.net/games, in a pull request there that is not merged. Until the login service is deployed with the role, it cannot be granted to anyone. The Worker itself has not been deployed either: deploying is the owner's.",
-      "unblockWhen": "The icelander.net pull request is merged and its login service deployed with games:lundey; the owner runs npm run deploy in games/lundey; and the role is granted to the first players at icelander.net/private/admin.",
+      "cause": "The Worker has not been deployed: deploying is the owner's. The game's card is added to icelander.net/games in a pull request to the icelander.net repository that is not merged. The role it asks for, games:play, is one the login service already knows and every player holds.",
+      "unblockWhen": "The owner runs npm run deploy in games/lundey, and the icelander.net pull request with the card is merged and the site deployed.",
       "canUnblock": "Owner",
       "since": "2026-11-27",
-      "details": "The icelander.net repository was not read from here: the state of its pull request is recorded as the coding agent reported it on 2026-11-27. The open decision stands-in-for-request may change which role is registered and where the card goes.",
+      "details": "The icelander.net repository was not read from here: the state of its pull request is recorded as the coding agent reported it on 2026-11-27. The open decision stands-in-for-request may change whether it is published and where the card goes.",
       "evidenceStatus": "documented",
       "sources": [
         {
