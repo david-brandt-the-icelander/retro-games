@@ -8,6 +8,7 @@ const Ant = preload("res://scripts/ant.gd")
 const Grenade = preload("res://scripts/grenade.gd")
 const Fx = preload("res://scripts/fx.gd")
 const Hud = preload("res://scripts/hud.gd")
+const HighScores = preload("res://scripts/highscores.gd")
 
 const GRENADE_GRAVITY := 16.0
 
@@ -23,6 +24,7 @@ var city
 var player
 var hostage
 var hud
+var scores    ## the shared high-score table, in the browser only (highscores.gd)
 var flow := PackedInt32Array()
 
 var cam: Camera3D
@@ -40,6 +42,7 @@ var _spawn_t := 3.0
 var _state_t := 0.0
 var _title_angle := 0.0
 var _world_root: Node3D
+var _over_reason := ""
 
 
 func _ready() -> void:
@@ -69,6 +72,10 @@ func _ready() -> void:
 
 	hud = Hud.new()
 	add_child(hud)
+	scores = HighScores.new()
+	scores.hud = hud
+	add_child(scores)
+	scores.closed.connect(_on_scores_closed)
 
 	_build_level(1)
 	_enter_title()
@@ -187,6 +194,7 @@ func _enter_title() -> void:
 func _start_game() -> void:
 	score = 0
 	kills = 0
+	scores.run_started()
 	_build_level(1)
 	_begin_level()
 
@@ -214,7 +222,17 @@ func _game_over(reason: String) -> void:
 	state = State.GAME_OVER
 	_state_t = 1.5
 	player.control_enabled = false
-	hud.show_message(reason, "Score %d   ·   press ENTER to try again" % score, 0.0)
+	_over_reason = reason
+	if scores.offer(score, level):
+		hud.show_message(reason, "Score %d" % score, 0.0)
+	else:
+		hud.show_message(reason, "Score %d   ·   press ENTER to try again" % score, 0.0)
+
+
+## The name entry closed (saved or skipped): a new run can start.
+func _on_scores_closed() -> void:
+	if state == State.GAME_OVER:
+		hud.show_message(_over_reason, "Score %d   ·   press ENTER to try again" % score, 0.0)
 
 
 # -------------------------------------------------------------------- loop
@@ -235,10 +253,10 @@ func _process(delta: float) -> void:
 				_begin_level()
 		State.GAME_OVER:
 			_state_t -= delta
-			if _state_t <= 0.0 and Input.is_action_just_pressed("start"):
+			if _state_t <= 0.0 and not scores.is_blocking() and Input.is_action_just_pressed("start"):
 				_start_game()
 
-	if state != State.TITLE:
+	if state != State.TITLE and not scores.is_blocking():
 		if Input.is_action_just_pressed("rot_left"):
 			_cam_yaw_target -= PI / 2
 		if Input.is_action_just_pressed("rot_right"):
@@ -416,6 +434,12 @@ func _check(ok: bool, what: String) -> bool:
 
 
 func _run_autotest() -> void:
+	# The high-score table: no network off the web, and names and the request as the Worker expects them.
+	if not _check(not scores.online() and not scores.offer(1234, 2), "no high-score requests outside the browser"): return
+	if not _check(HighScores.clean_name("  Davíð  Þór!! <b> ") == "Davíð Þór b" and HighScores.clean_name("<>!!") == ""
+			and HighScores.clean_name("Swarmbuster Supreme") == "Swarmbuster", "names are cleaned as the table keeps them"): return
+	if not _check(JSON.stringify(HighScores.request_body("t-1", "Ann", 900, 2), "", false)
+			== '{"id":"t-1","name":"Ann","score":900,"level":2}', "a score is sent as {id, name, score, level}"): return
 	for round in 3:
 		_start_game()
 		await _wait(0.5)

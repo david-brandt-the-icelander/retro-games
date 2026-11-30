@@ -16,6 +16,7 @@ Swarmhold is an original game in the genre of the isometric city-rescue games of
 - The hostage stands under a beam of light, and the gold arrow over your head points to them. Reach them and they follow your footsteps, jumping where you jumped. Then the arrow points to the nearest gate.
 - The ants come out of nests inside the city, find their way to you around the blocks, climb one block at a time and bite you and the hostage.
 - Every level is a new city, with more and faster ants and less time. The score counts ants killed, and a rescue bonus for the time left and the hostage's health.
+- When a run ends with a score, type a name for the shared high-score table (Enter or Save; Esc or Skip to leave it out). The best scores are at <https://icelander.net/games/retro/swarmhold/scores/>.
 
 ## How it works
 
@@ -31,28 +32,47 @@ godot/                  the game (Godot 4.7, GDScript, Compatibility renderer fo
   scripts/fx.gd         explosions, smoke, debris, scorch marks and dust
   scripts/meshes.gd     bevelled stone blocks, noise textures and materials
   scripts/hud.gd        the HUD, messages and title screen
+  scripts/highscores.gd the shared high-score table, in the browser only: a run's ticket, the name entry, rank and top ten
   fonts/                Montserrat (SIL OFL)
   web_shell/shell.html  the page the web export runs in
 web/                    boot.js (starts the engine), shell.css, favicon.svg, _headers
-worker/index.ts         the Cloudflare Worker: the page behind the sign-in, the joined engine file, static assets
-test/                   the Worker's tests
+worker/index.ts         the Cloudflare Worker: the page behind the sign-in, the joined engine file, the high-score API, static assets
+worker/scores.ts        the high-score table: tickets, the plausibility bound, names, D1 queries
+worker/scores-page.ts   the public high-score page; worker/look.ts gives it icelander.net's look
+worker/schema.sql       the D1 database swarmhold-scores (its first migration)
+test/                   the Worker's tests (scores.test.ts with an in-memory D1)
 ```
 
-The game keeps nothing on a server: no API, no database, no high scores. Godot's WebAssembly engine is larger than the 25 MiB Cloudflare allows for a static file, so the build stores it as `index.wasm.0` and `index.wasm.1` and the Worker streams them back as one `index.wasm`, as Gambit and Hedgerow do.
+Godot's WebAssembly engine is larger than the 25 MiB Cloudflare allows for a static file, so the build stores it as `index.wasm.0` and `index.wasm.1` and the Worker streams them back as one `index.wasm`, as Gambit and Hedgerow do.
 
-## Develop
+## High scores
+
+The game keeps one thing on the server: a shared high-score table, in the D1 database `swarmhold-scores` (`wrangler.jsonc`, binding `DB`; tables `runs` and `scores` in `worker/schema.sql`).
+
+| Route | | |
+|---|---|---|
+| `POST /games/retro/swarmhold/api/run` | → `{ id }` | a ticket for a run, asked for when the run starts (signed in, `games:play`) |
+| `POST /games/retro/swarmhold/api/score` | `{ id, name, score, level }` → `{ score, rank, name }` | the run's score, once per ticket (signed in, `games:play`) |
+| `GET /games/retro/swarmhold/api/scores` | → `{ scores: [{ name, score, level, created }] }` | the top ten, public |
+| `GET /games/retro/swarmhold/scores/` | | the top 25 as a web page in icelander.net's look, public |
+
+The server can't replay a run (Godot's physics and the ants aren't deterministic), so, as for MEG, it trusts the score the game sends within limits it can check (`worker/scores.ts`; `.dev/decisions.json`, `trusted-scores`): a ticket is used once and expires after a day, the run must have lasted at least five seconds, it can't have reached a level higher than one per four seconds (the pause after each rescue), and the score can't be more than 50 points a second plus 2,000 per level reached (the game's real best is about 33 a second from ants and at most 1,500 per rescue). A determined cheater can still send a plausible fake score. Names are cleaned to 12 letters, digits, spaces and `. ' _ -`, or "Anonymous"; nothing else about the player is kept.
+
+Only the web build talks to the server (`godot/scripts/highscores.gd`, on the page's origin, so the sign-in cookie goes with it); the desktop and the headless autotest make no requests. The last name entered is kept on the device in `user://highscores.cfg`. A failed request just says the score couldn't be saved.
+
 
 You need Node 22 and [Godot 4.7.2](https://godotengine.org/download) with its web export templates (set `GODOT` to its path if it isn't on the PATH as `godot`).
 
 ```bash
 npm install
-npm test                 # the Worker
+npm test                 # the Worker and the high-score table
 npm run test:godot       # three levels played through headless: rescue, ants, grenades, exits; fails on any miss
 npm run dev              # exports the game, then wrangler dev at http://localhost:8787/games/retro/swarmhold/
+npx wrangler d1 execute swarmhold-scores --local --file worker/schema.sql   # once, for the local high-score table
 ```
 
 Run it from the Godot editor with `godot/project.godot`. `godot --path godot -- --shots=/tmp/shots` renders a few reference frames to PNG files and quits.
 
 ## Deploy
 
-Nothing deploys from GitHub any more: the owner deploys it from their own machine by running `npm run deploy` in this folder (tests, the Godot export, then `wrangler deploy`), with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. No database, secrets or one-time set-up.
+Nothing deploys from GitHub any more: the owner deploys it from their own machine by running `npm run deploy` in this folder (tests, the Godot export, then `wrangler deploy`), with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. No secrets. The D1 database `swarmhold-scores` is set up once by hand from `worker/schema.sql`, its first migration; later changes go in `worker/migrations/` as [`docs/database-migrations.md`](../../docs/database-migrations.md) says (`.dev/runbooks.json`).

@@ -10,6 +10,7 @@ const files: Record<string, Uint8Array> = {
   [`${BASE}/index.js`]: new TextEncoder().encode("var Engine;"),
 };
 const env: Env = {
+  DB: { prepare: () => { throw new Error("no database call expected"); } },
   ASSETS: {
     async fetch(req: Request) {
       const body = files[new URL(req.url).pathname];
