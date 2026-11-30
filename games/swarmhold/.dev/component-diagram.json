@@ -3,7 +3,7 @@
   "kind": "component",
   "title": "Swarmhold component diagram",
   "folder": "games/swarmhold",
-  "description": "Swarmhold, a rescue game for the browser. The client is a Godot 4 project exported to WebAssembly and started by a small script in the page; its Worker only puts the page behind icelander.net's sign-in and joins the split engine file. Everything else, the city, the ants and the rules, runs in the browser.",
+  "description": "Swarmhold, a rescue game for the browser. The client is a Godot 4 project exported to WebAssembly and started by a small script in the page; its Worker puts the page behind icelander.net's sign-in, joins the split engine file and keeps the shared high-score table in a D1 database. Everything else, the city, the ants and the rules, runs in the browser.",
   "sources": [
     {
       "path": "games/swarmhold/README.md",
@@ -24,6 +24,10 @@
     {
       "path": "games/swarmhold/web/boot.js",
       "symbol": "Engine"
+    },
+    {
+      "path": "games/swarmhold/worker/scores.ts",
+      "symbol": "submitRun"
     }
   ],
   "components": [
@@ -49,13 +53,19 @@
     {
       "id": "worker",
       "name": "Swarmhold Worker",
-      "responsibility": "worker/index.ts: the page behind icelander.net's sign-in (games:play), the split engine .wasm joined into one file, and every other path as a static asset.",
+      "responsibility": "worker/: the page behind icelander.net's sign-in (games:play), the split engine .wasm joined into one file, the high-score API (a ticket per run, scores trusted within checked limits) and its public page in icelander.net's look, and every other path as a static asset.",
       "folder": "games/swarmhold/worker"
     },
     {
       "id": "accounts",
       "name": "icelander.net login service",
       "responsibility": "Who is signed in to icelander.net and their games: roles, asked through a service binding.",
+      "external": true
+    },
+    {
+      "id": "db",
+      "name": "D1 swarmhold-scores",
+      "responsibility": "The shared table: issued run tickets and accepted scores (worker/schema.sql).",
       "external": true
     }
   ],
@@ -89,6 +99,18 @@
       "to": "accounts",
       "kind": "depends-on",
       "description": "Service binding ACCOUNTS, through vendor/icelander-auth: who is signed in, on every request for the page."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "D1 binding DB: issues tickets, records scores, reads the top ten and the top 25."
+    },
+    {
+      "from": "client",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "In the browser only: POST api/run when a run starts, POST api/score and GET api/scores when it ends (godot/scripts/highscores.gd), on the page's origin with its sign-in cookie."
     }
   ]
 }

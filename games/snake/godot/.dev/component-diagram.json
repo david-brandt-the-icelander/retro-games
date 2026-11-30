@@ -3,7 +3,7 @@
   "kind": "component",
   "title": "Neon Snake Godot client component diagram",
   "folder": "games/snake/godot",
-  "description": "One scene, main.tscn, runs main.gd, which builds the background, board, glow layer, effects, camera and HUD in code and owns the rules. sfx.gd is its child. The web export runs in web_shell/shell.html.",
+  "description": "One scene, main.tscn, runs main.gd, which builds the background, board, glow layer, effects, camera and HUD in code and owns the rules. sfx.gd and scores.gd are its children. The web export runs in web_shell/shell.html.",
   "sources": [
     {
       "path": "games/snake/godot/main.tscn",
@@ -16,6 +16,10 @@
     {
       "path": "games/snake/godot/export_presets.cfg",
       "symbol": "html/custom_html_shell"
+    },
+    {
+      "path": "games/snake/godot/scripts/scores.gd",
+      "symbol": "submit"
     }
   ],
   "components": [
@@ -28,13 +32,19 @@
     {
       "id": "main",
       "name": "main.gd",
-      "responsibility": "Rules (grid tick, growth, combos, bonus stars, deaths), drawing, layout for any window, input (keys, gamepad, swipes) and the best score.",
+      "responsibility": "Rules (grid tick, growth, combos, bonus stars, deaths), drawing, layout for any window, input (keys, gamepad, swipes), the best score and the last name entered, and the name entry on the game-over screen.",
       "folder": "games/snake/godot/scripts"
     },
     {
       "id": "sfx",
       "name": "sfx.gd",
       "responsibility": "Sound effects synthesised into AudioStreamWAVs at start-up.",
+      "folder": "games/snake/godot/scripts"
+    },
+    {
+      "id": "scores",
+      "name": "scores.gd",
+      "responsibility": "The shared high-score table, in the browser only: a ticket per run, the score with the player's name, the top ten; name cleaning as the Worker does it.",
       "folder": "games/snake/godot/scripts"
     },
     {
@@ -62,6 +72,12 @@
       "to": "sfx",
       "kind": "depends-on",
       "description": "play(name, pitch) on eating, dying, starting and pausing."
+    },
+    {
+      "from": "main",
+      "to": "scores",
+      "kind": "depends-on",
+      "description": "start_run when a run starts; take_ticket, submit and top when it ends with a score."
     },
     {
       "from": "main",

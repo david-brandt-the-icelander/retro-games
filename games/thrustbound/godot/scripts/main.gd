@@ -12,6 +12,8 @@ const Item = preload("res://scripts/item.gd")
 const Explosion = preload("res://scripts/explosion.gd")
 const FloatText = preload("res://scripts/float_text.gd")
 const Hud = preload("res://scripts/hud.gd")
+const Online = preload("res://scripts/online.gd")
+const ScoreEntry = preload("res://scripts/score_entry.gd")
 
 const SAVE_PATH := "user://thrustbound.save"
 const START_LIVES := 4
@@ -29,6 +31,8 @@ var world: Node2D
 var rocket
 var player
 var hud
+var online      ## the shared high-score table (browser only)
+var entry       ## the name entry on the game-over screen
 var aliens: Array = []
 var lasers: Array = []
 var items: Array = []
@@ -89,6 +93,13 @@ func _ready() -> void:
 	add_child(layer)
 	hud = Hud.new()
 	layer.add_child(hud)
+	online = Online.new()
+	add_child(online)
+	entry = ScoreEntry.new()
+	layer.add_child(entry)
+	entry.set_font(hud.font)
+	entry.saved.connect(_on_entry_saved)
+	entry.skipped.connect(_on_entry_skipped)
 	_sync_hud()
 
 
@@ -187,7 +198,9 @@ func _process(delta: float) -> void:
 		"gameover":
 			state_timer -= delta
 			_update_aliens(delta)
-			if state_timer <= 0.0 and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("fire")):
+			# While the name entry is open, Enter and Space belong to it.
+			if not entry.visible and state_timer <= 0.0 and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("fire")):
+				online.phase = ""
 				_clear_world()
 				W.use_level(1)
 				rocket.reset(0, 3)
@@ -208,6 +221,11 @@ func _sync_hud() -> void:
 	hud.segments = rocket.segments
 	hud.state = state
 	hud.paused = paused
+	hud.online = online.phase
+	hud.online_rank = online.rank
+	hud.online_name = online.saved_name
+	hud.online_top = online.top
+	hud.online_top_failed = online.top_failed
 
 
 # ---------------------------------------------------------------- game flow
@@ -229,6 +247,7 @@ func _start_game() -> void:
 	gem_timer = rng.randf_range(10.0, 18.0)
 	hud.show_message("LEVEL 1", "Find the rocket parts and stack them on the pad")
 	Sfx.play("start")
+	online.start_run()
 
 
 func _clear_world() -> void:
@@ -302,6 +321,9 @@ func _update_dying(delta: float) -> void:
 			state = "gameover"
 			state_timer = 1.2
 			_save_hiscore()
+			if online.can_submit(score):
+				online.open_entry()
+				entry.open(online.last_name)
 
 
 func _check_launch() -> void:
@@ -601,6 +623,16 @@ func _add_score(n: int, pos: Vector2, label: String = "") -> void:
 		Sfx.play("oneup")
 
 
+func _on_entry_saved(name: String) -> void:
+	state_timer = maxf(state_timer, 0.5)  # the Enter that saved mustn't also leave the screen
+	online.submit(name, score, level)
+
+
+func _on_entry_skipped() -> void:
+	state_timer = maxf(state_timer, 0.5)
+	online.skip()
+
+
 func _load_hiscore() -> void:
 	if FileAccess.file_exists(SAVE_PATH):
 		var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
@@ -665,6 +697,8 @@ func _selftest_drive(delta: float) -> void:
 			sa.setup(k, Vector2(200.0 + 80.0 * k, 160.0), 1, 12, rng)
 			world.add_child(sa)
 			aliens.append(sa)
+	if test_t > 20.0 and test_t - delta <= 20.0:
+		_selftest_online()
 	if test_t > 26.0:
 		print("SELFTEST OK level=", level, " score=", score, " state=", state, " aliens=", aliens.size())
 		get_tree().quit()
@@ -676,3 +710,29 @@ func _kill_player_test() -> void:
 	world.add_child(a)
 	aliens.append(a)
 	_kill_player(a)
+
+
+## The high-score table's client side, without the network: names are cleaned as the server cleans them,
+## the score's request body, no network in a headless run, and the name entry opening and closing.
+func _selftest_online() -> void:
+	var bad: Array = []
+	var cases := {"  Davíð  Þór!! <b> ": "Davíð Þór b", "Rocketeer the Great": "Rocketeer th", "<>!!": "", "": "", "O'Neil-Smith_2": "O'Neil-Smith"}
+	for raw in cases:
+		if Online.clean_name(raw) != cases[raw]:
+			bad.append("clean_name(%s) = %s" % [raw, Online.clean_name(raw)])
+	var body: Dictionary = Online.submission_body("abc", " Ace! ", 1234, 3)
+	if JSON.stringify(body, "", true) != '{"id":"abc","level":3,"name":"Ace","score":1234}':
+		bad.append("submission body " + JSON.stringify(body, "", true))
+	if online.enabled or online.can_submit(1000):
+		bad.append("the table must stay off the network outside the browser")
+	var got := [""]
+	entry.saved.connect(func(n: String) -> void: got[0] = n, CONNECT_ONE_SHOT)
+	entry.saved.disconnect(_on_entry_saved)
+	entry.open("Tester")
+	entry._save()
+	entry.saved.connect(_on_entry_saved)
+	if got[0] != "Tester" or entry.visible:
+		bad.append("the name entry did not save and close")
+	if not bad.is_empty():
+		push_error("online: " + "; ".join(bad))
+		get_tree().quit(1)

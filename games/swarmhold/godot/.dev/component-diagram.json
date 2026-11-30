@@ -20,13 +20,17 @@
     {
       "path": "games/swarmhold/godot/scripts/hostage.gd",
       "symbol": "start_following"
+    },
+    {
+      "path": "games/swarmhold/godot/scripts/highscores.gd",
+      "symbol": "run_started"
     }
   ],
   "components": [
     {
       "id": "main",
       "name": "Game controller",
-      "responsibility": "scripts/main.gd: input actions, lighting and sky, levels, the timer, ant spawning, explosions, score, the camera, and the autotest.",
+      "responsibility": "scripts/main.gd: input actions, lighting and sky, levels, the timer, ant spawning, explosions, score, the high-score entry at game over, the camera, and the autotest.",
       "folder": "games/swarmhold/godot/scripts"
     },
     {
@@ -52,6 +56,18 @@
       "name": "HUD",
       "responsibility": "scripts/hud.gd: health bars, timer, score, messages, the title screen and the damage vignette.",
       "folder": "games/swarmhold/godot/scripts"
+    },
+    {
+      "id": "highscores",
+      "name": "High scores",
+      "responsibility": "scripts/highscores.gd: in the browser, asks the Worker for a run's ticket, offers a name entry at game over, sends the score and shows its rank and the top ten; remembers the last name in user://.",
+      "folder": "games/swarmhold/godot/scripts"
+    },
+    {
+      "id": "api",
+      "name": "Swarmhold Worker's high-score API",
+      "responsibility": "api/run, api/score and api/scores on the page's origin (worker/index.ts).",
+      "external": true
     }
   ],
   "relationships": [
@@ -90,6 +106,24 @@
       "to": "hud",
       "kind": "depends-on",
       "description": "Shows health, time, score and messages."
+    },
+    {
+      "from": "main",
+      "to": "highscores",
+      "kind": "depends-on",
+      "description": "Starts a run's ticket, offers the score at game over and waits for the entry to close before a new run."
+    },
+    {
+      "from": "highscores",
+      "to": "hud",
+      "kind": "depends-on",
+      "description": "Uses the HUD's font and label style."
+    },
+    {
+      "from": "highscores",
+      "to": "api",
+      "kind": "depends-on",
+      "description": "HTTPRequest to the page's origin, which carries the sign-in cookie; browser only."
     }
   ]
 }

@@ -94,6 +94,7 @@ func add_fuel(f: float) -> void:
 
 func save_hi() -> void:
 	var cf := ConfigFile.new()
+	cf.load(SAVE_PATH)  # keeps the name the high-score table last saved (scores.gd)
 	cf.set_value("score", "hi", hi_score)
 	cf.save(SAVE_PATH)
 

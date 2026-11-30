@@ -191,13 +191,15 @@ func _start_game() -> void:
 	hud.show_game()
 	hud.message("LEVEL %d" % Game.level, Game.level_title(Game.level), 2.5)
 	Sfx.play("start", -4.0)
+	if not Game.autopilot:
+		Scores.start_run()  # a ticket for the shared table, in the browser only (scores.gd)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("start") or event.is_action_pressed("fire"):
 		if Game.state == Game.State.TITLE:
 			_start_game()
-		elif Game.state == Game.State.GAME_OVER and over_timer > 1.2:
+		elif Game.state == Game.State.GAME_OVER and over_timer > 1.2 and not hud.entry_open:
 			_start_game()
 
 

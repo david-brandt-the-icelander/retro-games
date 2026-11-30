@@ -1,7 +1,8 @@
 class_name Hud
 extends Control
 ## HUD strip (oxygen, jetpack fuel, collapse timer, cargo, credits, lives), context prompts,
-## pickup pop-ups and the overlay screens (title, banners, pause, game over, victory).
+## pickup pop-ups and the overlay screens (title, banners, pause, game over, victory, best hauls), with the shared
+## table's name entry and result on the game-over and victory screens (Main places the text box and buttons).
 
 var main: Main
 var font: Font
@@ -121,8 +122,11 @@ func _draw() -> void:
 			_text(Vector2(0, 300), "CLAIM LOST", 64, Color(3.0, 0.8, 0.7), HORIZONTAL_ALIGNMENT_CENTER, 1280)
 			_text(Vector2(0, 360), "Haul %s   ·   Best %s" % [_credits(main.score), _credits(main.hiscore)], 24, white, HORIZONTAL_ALIGNMENT_CENTER, 1280)
 			if main.last_rank >= 0:
-				_text(Vector2(0, 400), "A place on the table: number %d" % (main.last_rank + 1), 20, Color(2.2, 1.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
-			_text(Vector2(0, 450), "Press SPACE", 24, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+				_text(Vector2(0, 400), "A place on this device's table: number %d" % (main.last_rank + 1), 20, Color(2.2, 1.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			if main.net == Main.Net.OFF:
+				_text(Vector2(0, 450), "Press SPACE", 24, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			else:
+				_draw_net(440.0, 540.0)
 		Main.State.WON:
 			_draw_victory()
 		Main.State.SCORES:
@@ -222,20 +226,46 @@ func _draw_victory() -> void:
 		["Best haul", _credits(main.hiscore)],
 	]
 	for i in rows.size():
-		var y := 315.0 + i * 40.0
+		var y := 300.0 + i * 36.0
 		var big: bool = i == 3
 		_text(Vector2(360, y), rows[i][0], 24 if big else 20, Color(0.75, 0.78, 0.9))
 		_text(Vector2(0, y), rows[i][1], 24 if big else 20, gold if big else Color(0.95, 0.95, 1.0), HORIZONTAL_ALIGNMENT_RIGHT, 920)
 	if main.last_rank >= 0:
-		var msg := "NEW BEST HAUL!" if main.last_rank == 0 else "A place on the table: number %d" % (main.last_rank + 1)
-		_text(Vector2(0, 540), msg, 26, Color(2.4, 2.0, 1.0, 0.7 + 0.3 * sin(tt * 5.0)), HORIZONTAL_ALIGNMENT_CENTER, 1280)
-	_text(Vector2(0, 595), "Press SPACE", 22, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		var msg := "NEW BEST HAUL!" if main.last_rank == 0 else "A place on this device's table: number %d" % (main.last_rank + 1)
+		_text(Vector2(0, 490), msg, 26, Color(2.4, 2.0, 1.0, 0.7 + 0.3 * sin(tt * 5.0)), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	if main.net == Main.Net.OFF:
+		_text(Vector2(0, 595), "Press SPACE", 22, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	else:
+		_draw_net(526.0, 612.0)
+
+
+## The shared table on the game-over and victory screens: the words around the name entry (label at `y`,
+## the box just below it), then what became of the haul, and the line saying how to go on (at `press_y`).
+func _draw_net(y: float, press_y: float) -> void:
+	var touch := DisplayServer.is_touchscreen_available()
+	match main.net:
+		Main.Net.ENTRY:
+			_text(Vector2(0, y), "Put this haul on the shared table, under your name:", 18, Color(0.82, 0.84, 0.92), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			var hint := "Tap SAVE or SKIP" if touch else "ENTER to save   ·   ESC to skip"
+			_text(Vector2(0, press_y), hint, 18, Color(0.6, 0.62, 0.72), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			return
+		Main.Net.SENDING:
+			_text(Vector2(0, y + 32), "Sending your haul to the shared table...", 20, Color(0.82, 0.84, 0.92), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			return
+		Main.Net.DONE:
+			_text(Vector2(0, y + 32), "Shared table: number %d, as %s" % [main.net_rank, main.net_name], 22, Color(2.2, 1.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		Main.Net.FAILED:
+			_text(Vector2(0, y + 32), "Your haul couldn't be saved to the shared table.", 20, Color(2.4, 0.9, 0.7), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	_text(Vector2(0, press_y), "Tap JUMP" if touch else "Press SPACE", 22, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
 
 
 func _draw_scores() -> void:
 	_dim(0.8)
 	var tt := Time.get_ticks_msec() / 1000.0
 	_text(Vector2(0, 110), "BEST HAULS", 64, Color(2.2, 1.7, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	if not main.net_top.is_empty():
+		_draw_two_tables(tt)
+		return
 	_text(Vector2(300, 170), "RANK", 16, Color(0.6, 0.62, 0.72))
 	_text(Vector2(430, 170), "HAUL", 16, Color(0.6, 0.62, 0.72))
 	_text(Vector2(0, 170), "SHAFTS", 16, Color(0.6, 0.62, 0.72), HORIZONTAL_ALIGNMENT_RIGHT, 980)
@@ -249,6 +279,40 @@ func _draw_scores() -> void:
 		_text(Vector2(0, y), "%d" % n if n > 0 else "-", 22, col, HORIZONTAL_ALIGNMENT_RIGHT, 980)
 		if mine:
 			_text(Vector2(1000, y), "< YOU", 18, col)
+	_text(Vector2(0, 600), "Press SPACE", 22, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+
+
+## The best hauls on this device beside the shared table's best ten.
+func _draw_two_tables(tt: float) -> void:
+	var head := Color(0.6, 0.62, 0.72)
+	var glow := Color(2.4, 2.0, 1.0, 0.75 + 0.25 * sin(tt * 6.0))
+	var plain := Color(0.85, 0.87, 0.95)
+	_text(Vector2(90, 160), "THIS DEVICE", 18, Color(0.9, 0.8, 0.5))
+	_text(Vector2(90, 188), "RANK", 14, head)
+	_text(Vector2(170, 188), "HAUL", 14, head)
+	_text(Vector2(0, 188), "SHAFTS", 14, head, HORIZONTAL_ALIGNMENT_RIGHT, 560)
+	for i in main.scores.size():
+		var y := 222.0 + i * 34.0
+		var col := glow if i == main.last_rank else plain
+		_text(Vector2(90, y), "%d" % (i + 1), 20, col)
+		_text(Vector2(170, y), _credits(int(main.scores[i]["score"])), 20, col)
+		var n := int(main.scores[i]["shafts"])
+		_text(Vector2(0, y), "%d" % n if n > 0 else "-", 20, col, HORIZONTAL_ALIGNMENT_RIGHT, 560)
+	_text(Vector2(660, 160), "SHARED TABLE", 18, Color(0.9, 0.8, 0.5))
+	_text(Vector2(660, 188), "RANK", 14, head)
+	_text(Vector2(730, 188), "NAME", 14, head)
+	_text(Vector2(0, 188), "HAUL", 14, head, HORIZONTAL_ALIGNMENT_RIGHT, 1100)
+	_text(Vector2(0, 188), "SHAFT", 14, head, HORIZONTAL_ALIGNMENT_RIGHT, 1190)
+	for i in main.net_top.size():
+		var e: Dictionary = main.net_top[i]
+		var y := 222.0 + i * 34.0
+		var col := glow if i + 1 == main.net_rank and str(e["name"]) == main.net_name and int(e["score"]) == main.score else plain
+		_text(Vector2(660, y), "%d" % (i + 1), 20, col)
+		_text(Vector2(730, y), str(e["name"]), 20, col)
+		_text(Vector2(0, y), _credits(int(e["score"])), 20, col, HORIZONTAL_ALIGNMENT_RIGHT, 1100)
+		_text(Vector2(0, y), "%d" % int(e["shaft"]), 20, col, HORIZONTAL_ALIGNMENT_RIGHT, 1190)
+	if main.net_rank > main.net_top.size():
+		_text(Vector2(660, 222.0 + main.net_top.size() * 34.0 + 6.0), "Yours: number %d" % main.net_rank, 18, glow)
 	_text(Vector2(0, 600), "Press SPACE", 22, Color(1.6, 1.6, 1.8, _blink()), HORIZONTAL_ALIGNMENT_CENTER, 1280)
 
 

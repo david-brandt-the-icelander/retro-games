@@ -5,15 +5,15 @@
   "folder": "games/deep-claim",
   "entities": [
     {
-      "id": "no-server-scores",
-      "title": "No shared high-score table",
-      "summary": "The ten best hauls are saved only in the player's browser; the Worker keeps no scores.",
-      "impact": "Players can't compare hauls, and clearing the browser's storage loses the table.",
+      "id": "trusted-scores",
+      "title": "Shared scores are trusted within limits",
+      "summary": "The server can't replay a run, so it accepts any score its ticket's age and the shaft reached could plausibly have earned.",
+      "impact": "A determined cheater can put a made-up but plausible haul on the shared table; the owner removes such rows by hand.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "games/deep-claim/godot/scripts/main.gd",
-          "symbol": "SAVE_PATH"
+          "path": "games/deep-claim/worker/scores.ts",
+          "symbol": "maxScore"
         }
       ]
     },

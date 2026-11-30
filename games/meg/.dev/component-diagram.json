@@ -58,7 +58,7 @@
     {
       "id": "table",
       "name": "ScoreTable Durable Object",
-      "responsibility": "The shared table: run tickets and the best hundred scores (worker/scores.ts).",
+      "responsibility": "The shared table: run tickets and the best hundred scores (worker/scores.ts), opened with its starting entries once (worker/seed.ts).",
       "external": true
     }
   ],

@@ -12,7 +12,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var cases := ["moves_one_cell_per_tick", "eating_grows_scores_and_respawns", "combo_multiplies",
 		"no_reversing_and_buffered_turns", "wall_kills", "biting_yourself_kills", "tail_cell_is_free",
-		"tall_window_gets_tall_grid"]
+		"tall_window_gets_tall_grid", "reached_length_counts_growth_owed", "score_names_are_cleaned",
+		"score_body_is_what_the_worker_reads", "no_network_off_the_web", "name_entry_saves_or_skips"]
 	for c in cases:
 		var game := _fresh()
 		# A case returns true when it ran to the end; a script error inside it returns null.
@@ -122,4 +123,67 @@ func tall_window_gets_tall_grid(g: Node) -> bool:
 	g._layout(true)
 	_check(g.rows > g.cols, "a tall window gets a tall board (%dx%d)" % [g.cols, g.rows])
 	_check(g.origin.x >= 0.0 and g.origin.x + g.cols * g.cell <= 720.0, "the board fits across")
+	return true
+
+
+func reached_length_counts_growth_owed(g: Node) -> bool:
+	g.food = Vector2i(0, 0)
+	g.bonus = g.snake[0] + Vector2i.RIGHT
+	g._step()
+	_check(g.reached_length() == 4 + 3, "a star makes the snake 3 longer at once, got %d" % g.reached_length())
+	_check(g.score <= 62.5 * (g.reached_length() - 4), "the score is within the table's bound for its length")
+	return true
+
+
+func score_names_are_cleaned(g: Node) -> bool:
+	var s: Node = g.scores
+	_check(s.clean_name("  Davíð  Þór!! <b> ") == "Davíð Þór b", "names keep letters of any alphabet, got '%s'" % s.clean_name("  Davíð  Þór!! <b> "))
+	_check(s.clean_name("Sssslithering Sam") == "Sssslitherin", "names are cut to 12 characters")
+	_check(s.clean_name("<>!!") == "", "a name with no letter or digit is empty")
+	_check(s.clean_name("O'Neil_2.0-x") == "O'Neil_2.0-x", "space . ' _ - are kept")
+	return true
+
+
+func score_body_is_what_the_worker_reads(g: Node) -> bool:
+	var body: Dictionary = g.scores.score_body("12345678-1234-1234-1234-123456789abc", " Ana! ", 250, 20)
+	_check(JSON.stringify(body, "", true) == '{"id":"12345678-1234-1234-1234-123456789abc","length":20,"name":"Ana","score":250}',
+		"POST api/score gets { id, name, score, length }, got %s" % JSON.stringify(body, "", true))
+	return true
+
+
+func no_network_off_the_web(g: Node) -> bool:
+	_check(not g.scores.enabled, "the table is only used in the browser")
+	_check(g.scores.ticket == "", "no ticket is asked for off the web")
+	g.food = g.snake[0] + Vector2i.RIGHT
+	g._step()
+	g.dir = Vector2i.UP
+	for i in g.rows + 1:
+		if g.state != g.State.PLAYING:
+			break
+		g._step()
+	_check(g.state == g.State.DEAD and g.score > 0, "the run ended with a score")
+	_check(not g.entry_open, "no name entry without a ticket")
+	for c in g.scores.get_children():
+		_check(not (c is HTTPRequest), "no request was made")
+	return true
+
+
+func name_entry_saves_or_skips(g: Node) -> bool:
+	g.score = 30
+	g.state = g.State.DEAD
+	g.player_name = "Ana"
+	g._offer_score("ticket")
+	_check(g.entry_open and g.entry_box.visible, "a run with a ticket and a score offers the name entry")
+	_check(g.name_edit.text == "Ana", "the last name is filled in")
+	g.dead_time = 5.0
+	g._on_confirm()
+	_check(g.state == g.State.DEAD, "play-again waits while the entry is open")
+	g._close_entry()
+	_check(not g.entry_open and not g.entry_box.visible, "skip closes it")
+	g._offer_score("ticket")
+	g._submit_score()
+	_check(not g.entry_open, "save closes it")
+	_check(g.net_label.text == "The score couldn't be saved.", "a failed save says so, got '%s'" % g.net_label.text)
+	g._offer_score("")
+	_check(not g.entry_open, "no ticket, no entry")
 	return true
