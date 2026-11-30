@@ -1,5 +1,5 @@
 // The Kong Climb Worker: worker/handler.ts answers every request, behind icelander.net's sign-in and
-// the invite-only role games:recreations.
+// the role games:play, which every signed-in player holds.
 import { handle, type Env } from "./handler";
 
 export default {

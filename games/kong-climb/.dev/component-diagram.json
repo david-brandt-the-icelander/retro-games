@@ -62,7 +62,7 @@
     { "from": "game", "to": "worker", "kind": "contains", "description": "Deployed with wrangler." },
     { "from": "client", "to": "engine", "kind": "depends-on", "description": "Builds a Game, calls step(input) each frame and draws what it finds; reads its events to play sounds." },
     { "from": "worker", "to": "client", "kind": "depends-on", "description": "Serves the page and its files from the ASSETS binding." },
-    { "from": "worker", "to": "accounts", "kind": "depends-on", "description": "Checks the site_session cookie through the ACCOUNTS service binding and the games:recreations role." },
+    { "from": "worker", "to": "accounts", "kind": "depends-on", "description": "Checks the site_session cookie through the ACCOUNTS service binding and the games:play role (every signed-in player)." },
     { "from": "client", "to": "storage", "kind": "depends-on", "description": "Reads and writes kong-climb-high, and plays on without it if storage is blocked." }
   ]
 }

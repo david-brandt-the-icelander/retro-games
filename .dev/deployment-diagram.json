@@ -159,7 +159,7 @@
       "id": "w-kong-climb",
       "name": "kong-climb Worker",
       "kind": "process",
-      "description": "Kong Climb's Worker on icelander.net/games/recreations/arcade/kong-climb*, for holders of games:recreations; no database; its own deployment diagram is in games/kong-climb/.dev."
+      "description": "Kong Climb's Worker on icelander.net/games/recreations/arcade/kong-climb*, for every signed-in player (games:play); no database; its own deployment diagram is in games/kong-climb/.dev."
     },
     {
       "id": "w-hedgerow",
@@ -630,7 +630,7 @@
       "from": "w-kong-climb",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every request needs a signed-in player holding games:recreations."
+      "description": "Service binding ACCOUNTS: every request needs a signed-in player (games:play)."
     },
     {
       "from": "edge",

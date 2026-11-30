@@ -68,6 +68,6 @@
   "relationships": [
     { "from": "edge", "to": "worker", "kind": "hosts", "description": "Routes icelander.net/games/recreations/arcade/kong-climb* to the Worker." },
     { "from": "browser", "to": "worker", "kind": "connects-to", "description": "HTTPS: the page and its assets." },
-    { "from": "worker", "to": "accounts", "kind": "connects-to", "description": "Service binding ACCOUNTS (entrypoint Internal): every request needs a signed-in player holding games:recreations." }
+    { "from": "worker", "to": "accounts", "kind": "connects-to", "description": "Service binding ACCOUNTS (entrypoint Internal): every request needs a signed-in player (games:play)." }
   ]
 }

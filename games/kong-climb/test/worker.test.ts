@@ -14,7 +14,7 @@ const FILES: Record<string, { body: string; type: string }> = {
 
 const USERS: Record<string, { roles: string[] }> = {
   member: { roles: ["site:reader", "games:play", ROLE] },
-  player: { roles: ["site:reader", "games:play"] },
+  player: { roles: ["site:reader"] },
 };
 
 const served: string[] = [];
@@ -55,16 +55,16 @@ test("a visitor who isn't signed in is sent to sign in and back, and gets nothin
   assert.deepEqual(served, []);
 });
 
-test("a signed-in player without the role gets the not-invited page, and nothing is served", async () => {
+test("a signed-in account without games:play gets the refusal page, and nothing is served", async () => {
   served.length = 0;
   const page = await handle(req(`${BASE}/`, "player"), env);
   assert.equal(page.status, 403);
-  assert.match(await page.text(), /invited players only/);
+  assert.match(await page.text(), /signed-in players/);
   assert.equal((await handle(req(`${BASE}/kong.js`, "player"), env)).status, 403);
   assert.deepEqual(served, []);
 });
 
-test("an invited player gets the page and the script, privately", async () => {
+test("a signed-in player gets the page and the script, privately", async () => {
   const page = await handle(req(`${BASE}/`, "member"), env);
   assert.equal(page.status, 200);
   assert.equal(page.headers.get("cache-control"), "private, no-cache");

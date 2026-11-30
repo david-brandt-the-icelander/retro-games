@@ -1,8 +1,8 @@
 // Kong Climb's requests: who may fetch what. The game runs entirely in the browser, so the Worker has no
 // API, no database and no secrets; it only checks the sign-in and serves the page and its files from dist/.
 //
-// On icelander.net every request is for a signed-in player holding games:recreations, an invite-only
-// role granted at icelander.net/private/admin. Sign-in is icelander.net's (vendor/icelander-auth,
+// On icelander.net every request is for a signed-in player holding games:play, which every player
+// holds. Sign-in is icelander.net's (vendor/icelander-auth,
 // through its login service): a visitor who isn't signed in is sent to the site's sign-in and back; a
 // signed-in player without the role gets a page saying so. The "standalone" environment (wrangler.jsonc)
 // has no login service and sets OPEN to "1": there anyone with the link plays.
@@ -68,18 +68,18 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   return out;
 }
 
-/** For a signed-in player without the role. */
+/** For a signed-in account without games:play (every player holds it). */
 function notInvited(): Response {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kong Climb · invited players only</title><meta name="robots" content="noindex">
+<title>Kong Climb · signed-in players</title><meta name="robots" content="noindex">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05060a;color:#f3f6fb;font:18px/1.5 system-ui,sans-serif}
 main{max-width:30rem;padding:0 1.25rem 2rem}h1{font-size:1.8rem;margin:0 0 .75rem}a{color:#46d8e6}
 .art{height:8rem;margin:0 -1.25rem 1.25rem;background:linear-gradient(#1a0a0d,#05060a);display:grid;place-items:center;font:800 1.3rem "Courier New",monospace;letter-spacing:.1em;color:#ffd84a}
 .pitch{color:#b3bdd0}</style></head>
 <body><main><div class="art" aria-hidden="true">KONG CLIMB</div><p><a href="/games/">Games</a> / Kong Climb</p><h1>Kong Climb</h1>
 <p class="pitch">A recreation of the 1981 arcade climber: dodge the ape's barrels across four stages and rescue the captive.</p>
-<p>It is for invited players only, and this account has not been invited yet.</p>
-<p>If you were invited under another email address, sign in with that one. <a href="/games/">Back to the games</a></p></main></body></html>`;
+<p>It is open to signed-in players, and this account does not have the player role (games:play).</p>
+<p>If you have another account, sign in with that one. <a href="/games/">Back to the games</a></p></main></body></html>`;
   return new Response(html, { status: 403, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "private, no-store" } });
 }
