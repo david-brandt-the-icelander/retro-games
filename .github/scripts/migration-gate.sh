@@ -2,7 +2,7 @@
 # The database migration gate (docs/database-migrations.md). It fails when a change to the
 # database reaches main, or is about to, without an acknowledgement that production's database
 # has been migrated.
-#   migration-gate.sh pr <base sha> <pull request number>   the pull request check (migrations.yml)
+#   migration-gate.sh pr <base sha> <pull request number>   run by hand on a pull request (no workflow runs it)
 #   migration-gate.sh deploy [<base sha>]                    the commits since <base sha>, by the pull
 #                                                            requests that brought them. The zizd
 #                                                            pipelines' deploy step runs it before each
