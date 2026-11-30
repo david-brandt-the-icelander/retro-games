@@ -8,9 +8,10 @@
       "id": "folder",
       "title": "Neon Snake Godot client",
       "summary": "The Godot 4.7 project: one scene whose script builds everything in code, so there are no art or sound files besides the Inter font.",
-      "purpose": "Holds the game: scripts/main.gd (rules on a fixed tick, drawing interpolated between ticks, particles, HUD, input, layout), scripts/sfx.gd (sounds synthesised at start-up), shaders/background.gdshader, the web shell, and tests/test_game.gd.",
+      "purpose": "Holds the game: scripts/main.gd (rules on a fixed tick, drawing interpolated between ticks, particles, HUD, input, layout), scripts/sfx.gd (sounds synthesised at start-up), scripts/scores.gd (the shared high-score table, in the browser only), shaders/background.gdshader, the web shell, and tests/test_game.gd.",
       "boundaries": [
-        "Uses the Compatibility renderer for WebGL 2, which has no HDR 2D glow; the bloom is drawn by hand on an additive layer."
+        "Uses the Compatibility renderer for WebGL 2, which has no HDR 2D glow; the bloom is drawn by hand on an additive layer.",
+        "Talks to the network only in the browser (OS.has_feature(\"web\")), to the page's own origin; desktop and headless runs make no requests."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

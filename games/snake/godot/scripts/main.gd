@@ -6,6 +6,7 @@ extends Node2D
 ## renderer interpolates between ticks so the snake glides smoothly.
 
 const SFX := preload("res://scripts/sfx.gd")
+const SCORES := preload("res://scripts/scores.gd")
 const BG_SHADER := preload("res://shaders/background.gdshader")
 
 const FONT := preload("res://fonts/inter-latin-600-normal.woff2")
@@ -92,6 +93,21 @@ var title_label: Label
 var sub_label: Label
 var hint_label: Label
 
+# The shared high-score table (scripts/scores.gd): in the browser only, a name entry on the game-over screen.
+var scores: Node
+var player_name := ""           # the last name entered, kept in user://neon_snake.cfg
+var entry_open := false
+var entry_closed_at := -100.0
+var entry_ticket := ""
+var entry_score := 0
+var entry_length := 0
+var entry_box: HBoxContainer
+var name_edit: LineEdit
+var save_button: Button
+var skip_button: Button
+var net_label: Label
+var top_grid: GridContainer
+
 var touch_start := Vector2.ZERO
 var touch_active := false
 var swiped := false
@@ -109,6 +125,8 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout.bind(false))
 	sfx = SFX.new()
 	add_child(sfx)
+	scores = SCORES.new()
+	add_child(scores)
 	_reset_game()
 	_show_overlay("NEON SNAKE", "Eat the glowing orbs. Chain them fast for combos.", _hint("play"))
 
@@ -280,6 +298,8 @@ func _build_hud() -> void:
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(sub_label)
 
+	_build_entry(box)
+
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 18)
 	box.add_child(spacer)
@@ -289,6 +309,78 @@ func _build_hud() -> void:
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(hint_label)
+
+
+## The name entry, its status line and the top ten, under the game-over line; hidden until a run
+## with a ticket ends with a score.
+func _build_entry(box: VBoxContainer) -> void:
+	var field := StyleBoxFlat.new()
+	field.bg_color = Color(0.03, 0.05, 0.09, 0.9)
+	field.set_corner_radius_all(10)
+	field.set_border_width_all(2)
+	field.border_color = Color(0.2, 0.55, 0.65, 0.7)
+	field.set_content_margin_all(10)
+	var focused := field.duplicate() as StyleBoxFlat
+	focused.border_color = Color(0.5, 1.6, 1.5)
+	var hover := field.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.06, 0.12, 0.16, 0.95)
+
+	entry_box = HBoxContainer.new()
+	entry_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	entry_box.add_theme_constant_override("separation", 10)
+	entry_box.visible = false
+	box.add_child(entry_box)
+
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "Your name"
+	name_edit.max_length = SCORES.NAME_MAX
+	name_edit.custom_minimum_size = Vector2(240, 0)
+	name_edit.add_theme_font_override("font", FONT)
+	name_edit.add_theme_font_size_override("font_size", 22)
+	name_edit.add_theme_color_override("font_color", Color(0.9, 1.0, 1.0))
+	name_edit.add_theme_color_override("font_placeholder_color", Color(0.55, 0.8, 0.9, 0.45))
+	name_edit.add_theme_color_override("caret_color", Color(0.5, 1.6, 1.5))
+	name_edit.add_theme_stylebox_override("normal", field)
+	name_edit.add_theme_stylebox_override("focus", focused)
+	name_edit.text_submitted.connect(func(_t: String) -> void: _submit_score())
+	name_edit.gui_input.connect(_on_name_input)
+	entry_box.add_child(name_edit)
+
+	save_button = _entry_button("Save", field, hover, focused)
+	save_button.pressed.connect(_submit_score)
+	skip_button = _entry_button("Skip", field, hover, focused)
+	skip_button.pressed.connect(_close_entry)
+
+	net_label = Label.new()
+	net_label.label_settings = _ls(20, Color(1.0, 0.85, 0.5))
+	net_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	net_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	net_label.visible = false
+	box.add_child(net_label)
+
+	top_grid = GridContainer.new()
+	top_grid.columns = 3
+	top_grid.add_theme_constant_override("h_separation", 22)
+	top_grid.add_theme_constant_override("v_separation", 0)
+	top_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	top_grid.visible = false
+	box.add_child(top_grid)
+
+
+func _entry_button(text: String, normal: StyleBox, hover: StyleBox, focus: StyleBox) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(92, 0)
+	b.add_theme_font_override("font", FONT)
+	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))
+	b.add_theme_color_override("font_hover_color", Color(0.5, 1.75, 1.6))
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", hover)
+	b.add_theme_stylebox_override("focus", focus)
+	entry_box.add_child(b)
+	return b
 
 
 # --------------------------------------------------------------------------
@@ -354,6 +446,10 @@ func _hint(what: String) -> String:
 func _start() -> void:
 	if state == State.DEAD:
 		_reset_game()
+	_close_entry()
+	net_label.visible = false
+	top_grid.visible = false
+	scores.start_run()
 	state = State.PLAYING
 	accum = 0.0
 	_hide_overlay()
@@ -378,7 +474,8 @@ func _on_confirm() -> void:
 		State.PAUSED:
 			_toggle_pause()
 		State.DEAD:
-			if dead_time > 0.8:
+			# While the name entry is open its own keys and buttons decide; a tap that closed it doesn't also restart.
+			if dead_time > 0.8 and not entry_open and clock - entry_closed_at > 0.35:
 				_start()
 
 
@@ -461,10 +558,12 @@ func _die() -> void:
 		new_best = true
 		_save_best()
 	_update_score(false)
+	var ticket: String = scores.take_ticket()
 	await get_tree().create_timer(0.9).timeout
 	if state == State.DEAD:
 		var line := "Score %d   ·   Best %d" % [score, best]
 		_show_overlay("NEW BEST!" if new_best else "GAME OVER", line, _hint("again"))
+		_offer_score(ticket)
 
 
 func _win() -> void:
@@ -475,6 +574,91 @@ func _win() -> void:
 		best = score
 		_save_best()
 	_show_overlay("YOU WIN", "You filled the whole board. Score %d" % score, _hint("again"))
+	_offer_score(scores.take_ticket())
+
+
+## The length the snake reached: its cells and the growth still owed, 4 + orbs + 3 × stars.
+## It is the table's measure of progress (worker/scores.ts bounds the score by it).
+func reached_length() -> int:
+	return snake.size() + pending_grow
+
+
+## After a run with a ticket and a score, in the browser: the name entry on the game-over screen.
+func _offer_score(ticket: String) -> void:
+	if ticket == "" or score <= 0:
+		return
+	entry_ticket = ticket
+	entry_score = score
+	entry_length = reached_length()
+	entry_open = true
+	entry_box.visible = true
+	name_edit.text = player_name
+	name_edit.editable = true
+	save_button.disabled = false
+	name_edit.grab_focus()
+	name_edit.caret_column = name_edit.text.length()
+	net_label.visible = false
+	hint_label.text = "Tap Save to enter the high-score table, or Skip" if DisplayServer.is_touchscreen_available() \
+		else "ENTER to save your score to the high-score table   ·   ESC to skip"
+
+
+func _close_entry() -> void:
+	if entry_open:
+		entry_closed_at = clock
+		hint_label.text = _hint("again")
+	entry_open = false
+	entry_ticket = ""
+	entry_box.visible = false
+	if name_edit.has_focus():
+		name_edit.release_focus()
+
+
+func _on_name_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		_close_entry()
+		name_edit.accept_event()
+
+
+## Sends the score with the run's ticket, then shows the rank it got and the top ten.
+func _submit_score() -> void:
+	if not entry_open:
+		return
+	var ticket := entry_ticket
+	var who: String = scores.clean_name(name_edit.text)
+	if who != "":
+		player_name = who
+		_save_best()
+	_close_entry()
+	net_label.text = "Saving…"
+	net_label.visible = true
+	var r: Dictionary = await scores.submit(ticket, who, entry_score, entry_length)
+	if state != State.DEAD:
+		return
+	if r.ok:
+		net_label.text = "%s is number %d on the high-score table" % [str(r.data.get("name", who)), int(r.data.get("rank", 0))]
+		_show_top(await scores.top())
+	else:
+		net_label.text = "The score couldn't be saved."
+
+
+func _show_top(rows: Array) -> void:
+	for c in top_grid.get_children():
+		c.queue_free()
+	if state != State.DEAD or rows.is_empty() or view.y < 620.0:
+		top_grid.visible = false
+		return
+	var dim := Color(0.55, 0.8, 0.9, 0.7)
+	var bright := Color(0.9, 1.0, 1.0)
+	for i in mini(rows.size(), 10):
+		var row: Dictionary = rows[i] if rows[i] is Dictionary else {}
+		var cells := ["%d" % (i + 1), str(row.get("name", "")), str(int(row.get("score", 0)))]
+		for k in 3:
+			var l := Label.new()
+			l.text = cells[k]
+			l.label_settings = _ls(17, Color(1.0, 0.85, 0.5) if i == 0 and k > 0 else (dim if k == 0 else bright))
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if k == 1 else HORIZONTAL_ALIGNMENT_RIGHT
+			top_grid.add_child(l)
+	top_grid.visible = true
 
 
 func _free_cells() -> Array[Vector2i]:
@@ -588,6 +772,20 @@ func _snake_color(k: float) -> Color:
 # --------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if entry_open:
+		if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+			_close_entry()
+			return
+		if event is InputEventKey and event.pressed and event.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
+			_submit_score()
+			return
+		# A gamepad can't type: A saves the remembered name (or Anonymous), B skips.
+		if event is InputEventJoypadButton and event.pressed:
+			if event.button_index == JOY_BUTTON_A:
+				_submit_score()
+			elif event.button_index == JOY_BUTTON_B:
+				_close_entry()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_UP, KEY_W:
@@ -903,9 +1101,13 @@ func _load_best() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load("user://neon_snake.cfg") == OK:
 		best = int(cfg.get_value("scores", "best", 0))
+		player_name = str(cfg.get_value("scores", "name", ""))
 
 
+## Saves the best score and the last name entered for the high-score table.
 func _save_best() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("scores", "best", best)
+	if player_name != "":
+		cfg.set_value("scores", "name", player_name)
 	cfg.save("user://neon_snake.cfg")

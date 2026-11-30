@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../Meta/Agents/Knowledge/schemas/decisions.schema.json",
+  "kind": "decisions",
+  "title": "Neon Snake decisions",
+  "folder": "games/snake",
+  "entities": [
+    {
+      "id": "trusted-scores",
+      "title": "Trust Neon Snake's scores from the browser, within checked limits",
+      "summary": "Neon Snake's shared table takes the score the game sends; the server checks it is plausible but cannot replay the run.",
+      "status": "accepted",
+      "context": "AGENTS.md says the server replays every submitted game. Neon Snake's rules run in GDScript in the browser, with Godot's random numbers and a frame-driven tick, so the server cannot replay a run without a second engine for the rules.",
+      "options": [
+        {
+          "title": "Trusted scores",
+          "consequences": "A ticket per run, used once and within a day, a run of at least five seconds, and a score the run's time and the snake's length could have earned; a determined cheater can still fake a plausible score."
+        },
+        {
+          "title": "Replay-checked",
+          "consequences": "Cheat-proof like Rally's or Hivestorm's, but the rules would have to be written again in TypeScript, deterministic, and kept identical to the GDScript."
+        },
+        {
+          "title": "No shared table",
+          "consequences": "Scores stay on each device."
+        }
+      ],
+      "decision": "Trusted scores, as an exception to the replay rule for this game, as for MEG; the table lives in the D1 database snake-scores.",
+      "rationale": "The owner asked for a shared high-score table for every game with a score; the Godot simulation cannot be replayed on the server, so scores are trusted within checked limits, as accepted for MEG.",
+      "decidedBy": "Owner",
+      "decidedOn": "2026-11-30",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/snake/worker/scores.ts",
+          "symbol": "maxScore"
+        },
+        {
+          "path": "games/meg/.dev/decisions.json",
+          "symbol": "trusted-scores"
+        }
+      ]
+    }
+  ]
+}
