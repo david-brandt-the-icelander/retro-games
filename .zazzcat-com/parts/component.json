@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "retro-games component diagram",
-  "description": "The repository's parts: the games, the workflows that check them, the sign-in library they vendor, the tooling for making and documenting them, and the services outside the repository they rely on.",
+  "description": "The repository's parts: the games, the scripts and step containers that check and build them, the sign-in library they vendor, the tooling for making and describing them, and the services outside the repository they rely on.",
   "sources": [
     {
       "path": "AGENTS.md",
@@ -12,8 +12,12 @@
       "symbol": "Games"
     },
     {
-      "path": ".github/workflows/ci.yml",
-      "symbol": "jobs"
+      "path": ".zazzle/zizd/README.md",
+      "symbol": "retro-games' zizd pipelines"
+    },
+    {
+      "path": ".github/scripts/migration-gate.sh",
+      "symbol": "mode"
     },
     {
       "path": "games/rally/wrangler.jsonc",
@@ -26,69 +30,79 @@
     {
       "path": "games/chess/worker/mail.ts",
       "symbol": "canMail"
+    },
+    {
+      "path": "Meta/Agents/Zspace/check.py",
+      "symbol": "check"
     }
   ],
   "components": [
     {
       "id": "retro-games",
       "name": "retro-games",
-      "responsibility": "Eight games made with the help of AI, and everything needed to test, ship and document them.",
+      "responsibility": "Twenty-six games made with the help of AI (one of them an Advent calendar), and everything needed to check, build, ship and describe them.",
       "area": "."
     },
     {
       "id": "games",
       "name": "Games",
-      "responsibility": "Rally, Shatterbelt, Hivestorm, Samosa, Gambit, MEG, Hedgerow, Neon Snake and Iron Haze, played in the browser (Iron Haze also as desktop downloads, for invited players), and LodeStar, a desktop game.",
+      "responsibility": "One folder per game, each its own project: twenty-five served by their own Cloudflare Worker on icelander.net behind its sign-in, and LodeStar, a desktop game with no server; plus the shared Icelandic word lists.",
       "area": "games",
       "diagram": "games#component"
     },
     {
-      "id": "workflows",
-      "name": "Workflows",
-      "responsibility": "Check every pull request: validate the .dev files, test and build each changed game, and hold back unacknowledged database changes. They deploy nothing.",
+      "id": "scripts",
+      "name": "Repository scripts (.github/scripts)",
+      "responsibility": "The database migration gate, which the zizd deploy step runs before each deploy, and the changed-games list; no GitHub workflow runs either since the workflows were removed.",
       "area": ".github",
       "diagram": ".github#component"
     },
     {
+      "id": "zizd",
+      "name": "zizd step containers",
+      "responsibility": "The build and deploy steps of one pipeline per game for zazzle's builders and deployers: test and build a game, then gate and upload it. Not registered yet: the owner still deploys by hand.",
+      "area": ".zazzle/zizd"
+    },
+    {
       "id": "icelander-auth",
-      "name": "Sign-in library (vendor/icelander-auth)",
-      "responsibility": "Checks icelander.net's sign-in for every game's Worker; a copy kept identical to the icelander.net repository's.",
+      "name": "icelander-auth",
+      "responsibility": "Checks icelander.net's sign-in and roles for every game's Worker; a copy kept identical to the icelander.net repository's.",
       "area": "vendor/icelander-auth"
     },
     {
       "id": "skills",
-      "name": "Clean-room skills (.claude/skills)",
-      "responsibility": "The process and scripts for making a clean-room remake and checking it.",
+      "name": "Clean-room skills",
+      "responsibility": "The process and scripts for making a clean-room remake and checking it (create-retro-game, clean-room-rebuild, zx-spectrum-clean-room).",
       "area": ".claude/skills"
     },
     {
       "id": "validators",
-      "name": "Skills and knowledge catalogue (Meta/Agents)",
-      "responsibility": "How .dev files are written, and the validators that check them; copied from human-assisted-software-development.",
+      "name": "Agent skills and zspace checker (Meta/Agents)",
+      "responsibility": "How the zspace is written (the describe-* and populate-dev skills, the knowledge rules, a fictional example) and the checker, check.py; copied from human-assisted-software-development.",
       "area": "Meta/Agents"
     },
     {
       "id": "hub",
       "name": "Games hub",
-      "responsibility": "icelander.net's games Worker, in another repository: sign-in pages on this host, /me, play time, the multiplayer lobby and the online match relay.",
+      "responsibility": "icelander.net's games Worker at /games, in another repository: /games/me (who is signed in), play time, the multiplayer lobby and the online match relay. The sign-in pages under /auth/ belong to the site's own Worker.",
       "external": true
     },
     {
       "id": "accounts",
       "name": "icelander.net login service",
-      "responsibility": "Says who is signed in to icelander.net and which games: roles they hold; reached through the ACCOUNTS service binding.",
+      "responsibility": "Says who is signed in to icelander.net and which games: roles they hold; reached through each Worker's ACCOUNTS service binding.",
       "external": true
     },
     {
       "id": "cloudflare",
       "name": "Cloudflare",
-      "responsibility": "Runs every game's Worker, D1 database and static assets, and Gambit's Durable Objects.",
+      "responsibility": "Runs every game's Worker, D1 database, Durable Objects and static assets.",
       "external": true
     },
     {
       "id": "github",
       "name": "GitHub",
-      "responsibility": "Hosts the repository, runs the workflows and holds main to pull requests.",
+      "responsibility": "Hosts the repository, holds main to pull requests, and answers the migration gate's questions about pull request descriptions.",
       "external": true
     },
     {
@@ -107,7 +121,13 @@
     },
     {
       "from": "retro-games",
-      "to": "workflows",
+      "to": "scripts",
+      "kind": "contains",
+      "description": "Part of the repository."
+    },
+    {
+      "from": "retro-games",
+      "to": "zizd",
       "kind": "contains",
       "description": "Part of the repository."
     },
@@ -133,7 +153,7 @@
       "from": "games",
       "to": "icelander-auth",
       "kind": "depends-on",
-      "description": "Every web game's Worker checks the sign-in with it."
+      "description": "Every game's Worker checks the sign-in with it."
     },
     {
       "from": "icelander-auth",
@@ -145,13 +165,13 @@
       "from": "games",
       "to": "hub",
       "kind": "depends-on",
-      "description": "Online matches through its relay; /me and play time from the browser."
+      "description": "Rally, Hivestorm, Shatterbelt and Double Cross play online through its relay; Rally and Samosa take the table name from /games/me."
     },
     {
       "from": "games",
       "to": "cloudflare",
       "kind": "depends-on",
-      "description": "Workers, D1 databases, static assets and Durable Objects."
+      "description": "Workers, D1 databases, Durable Objects and static assets."
     },
     {
       "from": "games",
@@ -160,22 +180,29 @@
       "description": "Gambit's invitations by email."
     },
     {
-      "from": "workflows",
+      "from": "zizd",
       "to": "games",
       "kind": "depends-on",
-      "description": "Tests and builds each changed game."
+      "description": "The build step tests and builds one game, named by its pipeline."
     },
     {
-      "from": "workflows",
-      "to": "validators",
+      "from": "zizd",
+      "to": "scripts",
       "kind": "depends-on",
-      "description": "CI runs both validators."
+      "description": "The deploy step runs the migration gate before uploading."
     },
     {
-      "from": "workflows",
+      "from": "zizd",
+      "to": "cloudflare",
+      "kind": "depends-on",
+      "description": "The deploy step uploads the game's Worker and assets with wrangler."
+    },
+    {
+      "from": "scripts",
       "to": "github",
       "kind": "depends-on",
-      "description": "Pull request descriptions, through gh."
+      "description": "The migration gate reads pull request descriptions through gh."
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

@@ -3,63 +3,11 @@
   "title": "Decisions for every game",
   "entities": [
     {
-      "id": "publish-dev-files",
-      "title": "Keep .dev folders out of the deployed games",
-      "summary": "The builds skip .dev when they copy public/, and the game workflow fails a build whose dist/ holds a .dev folder.",
-      "status": "accepted",
-      "context": "build.mjs copies public/ with cpSync(\"public\", site, { recursive: true }), which copies dot-folders, so public/.dev/folder.json lands at dist/games/retro/hivestorm/.dev/folder.json (checked by running the build). Wrangler's assets upload ignores only .assetsignore, _redirects and _headers unless an .assetsignore says otherwise, and Hivestorm has none, so the deploy would serve the file at icelander.net/games/retro/hivestorm/.dev/folder.json. It holds no secret, only a description of the folder. Rally, Shatterbelt and Samosa copied public/ the same way, and Rally's public/.dev/folder.json was already served.",
-      "options": [
-        {
-          "title": "Leave it",
-          "consequences": "A small JSON file describing the page folder is public. Nothing else changes."
-        },
-        {
-          "title": "Skip .dev when copying public/ (build.mjs)",
-          "consequences": "dist/ holds only the game; a change to build.mjs in each game that copies public/."
-        },
-        {
-          "title": "Add an .assetsignore to public/ listing .dev",
-          "consequences": "The file is built but not uploaded; .assetsignore itself is never uploaded."
-        },
-        {
-          "title": "Write no .dev folder in public/",
-          "consequences": "The page folder goes undocumented, against AGENTS.md's rule that every maintained folder documents itself."
-        }
-      ],
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "games/rally/build.mjs",
-          "symbol": "cpSync"
-        },
-        {
-          "path": "games/hivestorm/build.mjs",
-          "symbol": "cpSync"
-        },
-        {
-          "path": "games/shatterbelt/build.mjs",
-          "symbol": "cpSync"
-        },
-        {
-          "path": "games/dictator/build.mjs",
-          "symbol": "cpSync"
-        },
-        {
-          "path": ".github/workflows/game.yml",
-          "symbol": "No .dev files in the build"
-        }
-      ],
-      "decision": "Skip .dev when copying public/ (build.mjs), and check every game's build for .dev folders in CI.",
-      "rationale": ".dev files document the code for its maintainers and are not part of the game. The CI check also catches a game that copies a folder some other way.",
-      "decidedBy": "Owner",
-      "decidedOn": "2026-11-10"
-    },
-    {
       "id": "shared-game-kit",
       "title": "Share code between the web games?",
       "summary": "Moving the copied online play, high-score table, page look and name rules into one packages/game-kit/ ends the rule that the games share no code at build time.",
       "status": "open",
-      "context": "online.ts is identical in Rally, Hivestorm and Shatterbelt; look.ts differs by two lines across four Workers; Samosa's name rules are copied into three games; the score Workers repeat one capability and one Seed state machine. Two open backlog items in games/rally/src ask for a check that the copies agree. Each game is deployed on its own, by the owner running npm run deploy in its folder, and changed-games.sh picks the games a pull request tests by the files changed.",
+      "context": "online.ts is identical in Rally, Hivestorm and Shatterbelt; look.ts differs by two lines across four Workers; Samosa's name rules are copied into three games; the score Workers repeat one capability and one Seed state machine. Two open backlog items in games/rally/src ask for a check that the copies agree. Each game is deployed on its own, by the owner running npm run deploy in its folder.",
       "options": [
         {
           "title": "Share them in packages/game-kit/",
@@ -67,7 +15,7 @@
         },
         {
           "title": "Keep the copies and check they agree",
-          "consequences": "Each game stays independent; a CI check catches drift; the explorer keeps showing the shared behaviour once per game."
+          "consequences": "Each game stays independent; a check catches drift; the explorer keeps showing the shared behaviour once per game."
         }
       ],
       "waitingOn": "The owner",
@@ -85,15 +33,16 @@
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "games#area",
-          "symbol": "folder"
-        },
-        {
           "path": "games/rally/src/online.ts",
           "symbol": "Room"
         },
         {
-          "path": ".github/scripts/changed-games.sh"
+          "path": "games/hivestorm/src/online.ts",
+          "symbol": "Room"
+        },
+        {
+          "path": "games/rally/worker/look.ts",
+          "symbol": "sitePage"
         }
       ],
       "x-icelander-recommendation": "Share them."

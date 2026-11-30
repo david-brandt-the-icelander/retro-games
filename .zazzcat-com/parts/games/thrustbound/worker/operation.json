@@ -1,0 +1,167 @@
+{
+  "kind": "operation",
+  "title": "Thrustbound Worker operations",
+  "description": "The routes the Thrustbound Worker answers itself: the game's page and the shared high-score table in D1 thrustbound-scores; every other path under its route is a static asset.",
+  "sources": [
+    {
+      "path": "games/thrustbound/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/thrustbound/worker/scores.ts",
+      "symbol": "maxScore"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "game-page",
+      "name": "Open the game",
+      "description": "The game's page, for signed-in players.",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/thrustbound/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/thrustbound/ or /games/retro/thrustbound/index.html (/games/retro/thrustbound redirects to /games/retro/thrustbound/)",
+      "authorization": "Signed in to icelander.net with the role games:play (AUTH.requireRole).",
+      "result": "The page from the static assets, marked Cache-Control: private, no-cache.",
+      "failures": [
+        "Signed out: a redirect to icelander.net's sign-in, which returns to the same address.",
+        "Signed in without games:play: 403 \"Not allowed.\"."
+      ]
+    },
+    {
+      "id": "issue-run",
+      "name": "Issue a run's ticket",
+      "description": "Gives a run that has just started a ticket its score can later be sent with.",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "issueRun"
+        },
+        {
+          "path": "games/thrustbound/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/thrustbound/worker/scores.ts",
+        "symbol": "issueRun"
+      },
+      "action": "command",
+      "transport": "POST /games/retro/thrustbound/api/run",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true).",
+      "result": "{ id }: a new random ticket, stored as unused; unused tickets older than a day are deleted first.",
+      "failures": [
+        "Signed out: 401 { code: \"unauthorized\" } from the sign-in library; signed in without games:play: 403 { code: \"forbidden\" }.",
+        "The database out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "submit-score",
+      "name": "Submit a run's score",
+      "description": "Puts a finished run's score on the shared table, if the server finds it plausible; it cannot replay the run.",
+      "details": "The score is trusted within the limits in worker/scores.ts ([the decision](games/thrustbound#decisions/trusted-scores)).",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/index.ts",
+          "symbol": "submitScore"
+        },
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "submitRun"
+        },
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "parseSubmission"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/thrustbound/worker/index.ts",
+        "symbol": "submitScore"
+      },
+      "action": "command",
+      "transport": "POST /games/retro/thrustbound/api/score, body { id, name, score, level }",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true).",
+      "result": "The ticket is marked used, the score is stored with the name, and { score, rank, name } comes back (ties rank the older score first). The name is cleaned to at most 12 letters, digits, spaces and . ' _ -, or \"Anonymous\".",
+      "failures": [
+        "Signed out: 401 { code: \"unauthorized\" } from the sign-in library; signed in without games:play: 403 { code: \"forbidden\" }.",
+        "Body over 2,000 characters: 413 { error: \"too large\" }.",
+        "Not JSON: 400 { error: \"bad request\" }; a malformed id, a score outside 1 to 100,000,000, or a level outside its range (level an integer from 1 to 100,000): 400 with the reason.",
+        "A ticket unknown, already used, or older than a day: 409 { error: \"unknown or used run\" }.",
+        "Less than five seconds since the ticket: 422 { error: \"too soon\" }.",
+        "Not plausible (the level is at most maxLevel and the score at most maxScore for the ticket's age): 422 { error: \"not a score that run could reach\" }; the ticket stays as it was.",
+        "The database out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "list-scores",
+      "name": "Read the table",
+      "description": "The best ten, for the game's own table.",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "loadTop"
+        },
+        {
+          "path": "games/thrustbound/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/thrustbound/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/thrustbound/api/scores",
+      "authorization": "None: the table is public.",
+      "result": "{ scores: [{ name, score, level, created }] }, best first, ties oldest first.",
+      "failures": [
+        "The database out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "scores-page",
+      "name": "The public high-score page",
+      "description": "The best 25 as a web page in icelander.net's look.",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        },
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "loadTop"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/thrustbound/worker/scores-page.ts",
+        "symbol": "scoresPage"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/thrustbound/scores/ (/games/retro/thrustbound/scores redirects to it)",
+      "authorization": "None: anyone, signed in or not.",
+      "result": "An HTML page ranking each entry by name, score and level.",
+      "failures": [
+        "The database out of reach: the error is not caught, so Cloudflare answers with its own error page."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/thrustbound#component",
+      "relationship": "The Worker is a component there; the game calls these routes from the browser."
+    },
+    {
+      "ref": "games/thrustbound#deployment",
+      "relationship": "Where the Worker and the table run."
+    }
+  ]
+}

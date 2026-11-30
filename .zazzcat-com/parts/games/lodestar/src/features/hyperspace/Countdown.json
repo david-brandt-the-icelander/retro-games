@@ -97,5 +97,6 @@
       "to": "idle",
       "trigger": "cancel: docking, entering the docked state, death (deliberate difference 5) or the return to the title"
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

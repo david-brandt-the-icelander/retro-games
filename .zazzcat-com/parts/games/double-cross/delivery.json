@@ -13,13 +13,17 @@
           "symbol": "scripts.deploy"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "GODOT_VERSION"
+          "path": "games/double-cross/README.md",
+          "symbol": "npm run deploy"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "build"
         }
       ],
       "environment": "production",
       "purpose": "The game players reach at icelander.net/games/retro/double-cross/.",
-      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/double-cross with Godot 4.7.2 and its web export templates installed, with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys from GitHub's runners: the Deploy workflow was removed (the owner's decision, 2026-11-21).",
+      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/double-cross with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. Nothing deploys from GitHub. The zizd pipeline named after the game (.zazzle/zizd/) runs the same tests and build in a container, and its deploy step uploads that build only after the database migration gate.",
       "rollback": "No rollback is recorded: check out an earlier commit and run npm run deploy again, or roll back the Worker's version in Cloudflare. There is no database to undo.",
       "x-icelander-steps": [
         "npm test (the Worker), npm run test:godot (maps and the message layer)",

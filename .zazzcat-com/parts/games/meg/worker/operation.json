@@ -1,0 +1,167 @@
+{
+  "kind": "operation",
+  "title": "MEG Worker operations",
+  "description": "The routes the MEG Worker answers itself: the game's page and the shared high-score table in the ScoreTable Durable Object; every other path under its route is a static asset.",
+  "sources": [
+    {
+      "path": "games/meg/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/meg/worker/scores.ts",
+      "symbol": "maxScore"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "game-page",
+      "name": "Open the game",
+      "description": "The game's page, for signed-in players.",
+      "sources": [
+        {
+          "path": "games/meg/worker/index.ts",
+          "symbol": "gamePage"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/meg/worker/index.ts",
+        "symbol": "gamePage"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/meg/ or /games/retro/meg/index.html (/games/retro/meg redirects to /games/retro/meg/)",
+      "authorization": "Signed in to icelander.net with the role games:play (AUTH.requireRole).",
+      "result": "The page from the static assets, marked Cache-Control: private, no-cache.",
+      "failures": [
+        "Signed out: a redirect to icelander.net's sign-in, which returns to the same address.",
+        "Signed in without games:play: 403 \"Not allowed.\"."
+      ]
+    },
+    {
+      "id": "issue-run",
+      "name": "Issue a run's ticket",
+      "description": "Gives a run that has just started a ticket its score can later be sent with. Tickets are not cleared out unless used.",
+      "sources": [
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "ScoreBook.issue"
+        },
+        {
+          "path": "games/meg/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/meg/worker/scores.ts",
+        "symbol": "ScoreBook.issue"
+      },
+      "action": "command",
+      "transport": "POST /games/retro/meg/api/run",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true).",
+      "result": "{ id }: a new random ticket, stored under run:<id> with its start time.",
+      "failures": [
+        "Signed out: 401 { code: \"unauthorized\" } from the sign-in library; signed in without games:play: 403 { code: \"forbidden\" }.",
+        "The Durable Object out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "submit-score",
+      "name": "Submit a run's score",
+      "description": "Puts a finished run's score on the shared table, if the server finds it plausible; it cannot replay the run.",
+      "details": "The score is trusted within the limits in worker/scores.ts ([the decision](games/meg#decisions/trusted-scores)).",
+      "sources": [
+        {
+          "path": "games/meg/worker/index.ts",
+          "symbol": "submitScore"
+        },
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "ScoreBook.submit"
+        },
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "parseSubmission"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/meg/worker/index.ts",
+        "symbol": "submitScore"
+      },
+      "action": "command",
+      "transport": "POST /games/retro/meg/api/score, body { id, name, score, file }",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true).",
+      "result": "The ticket is deleted, the row goes into the best 100 (ties oldest first) and { score, rank, name } comes back; rank is null when the score falls outside the 100. The name is cleaned to at most 12 letters, digits, spaces and . ' _ -, or \"Anonymous\".",
+      "failures": [
+        "Signed out: 401 { code: \"unauthorized\" } from the sign-in library; signed in without games:play: 403 { code: \"forbidden\" }.",
+        "Body over 2,000 characters: 413 { error: \"too large\" }.",
+        "Not JSON: 400 { error: \"bad request\" }; a malformed id, a score outside 1 to 10,000,000, or a file outside its range (file an integer from 1 to 8): 400 with the reason.",
+        "A ticket unknown, or older than a day: 409 { error: \"unknown or used run\" }.",
+        "Less than five seconds since the ticket: 422 { error: \"too soon\" }.",
+        "Not plausible (the score is at most maxScore for the ticket's age and the file reached): 422 { error: \"not a score that run could reach\" }; the ticket stays as it was.",
+        "The Durable Object out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "list-scores",
+      "name": "Read the table",
+      "description": "The best ten, for the game's own table.",
+      "sources": [
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "ScoreBook.top"
+        },
+        {
+          "path": "games/meg/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/meg/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/meg/api/scores",
+      "authorization": "None: the table is public.",
+      "result": "{ scores: [{ name, score, file, created }] }, best first, ties oldest first.",
+      "failures": [
+        "The Durable Object out of reach: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "scores-page",
+      "name": "The public high-score page",
+      "description": "The best 25 as a web page in icelander.net's look.",
+      "sources": [
+        {
+          "path": "games/meg/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        },
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "ScoreBook.top"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/meg/worker/scores-page.ts",
+        "symbol": "scoresPage"
+      },
+      "action": "query",
+      "transport": "GET /games/retro/meg/scores/ (/games/retro/meg/scores redirects to it)",
+      "authorization": "None: anyone, signed in or not.",
+      "result": "An HTML page ranking each entry by name, score and file.",
+      "failures": [
+        "The Durable Object out of reach: the error is not caught, so Cloudflare answers with its own error page."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/meg#component",
+      "relationship": "The Worker is a component there; the game calls these routes from the browser."
+    },
+    {
+      "ref": "games/meg#deployment",
+      "relationship": "Where the Worker and the table run."
+    }
+  ]
+}

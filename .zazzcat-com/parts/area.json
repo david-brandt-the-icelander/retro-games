@@ -5,13 +5,13 @@
     {
       "id": "folder",
       "title": "retro-games",
-      "summary": "Six games made with the help of AI, five of them played in the browser on icelander.net, each documented in .dev folders beside its code.",
-      "purpose": "The repository root holds the games in games/, the workflows that test them in .github/, the database migration procedure in docs/, the sign-in library the games' Workers vendor in vendor/icelander-auth/, the actors the .dev files name in Actors/, the skills and knowledge catalogue the .dev files follow in Meta/Agents/, and the clean-room remake skills in .claude/skills/.",
+      "summary": "Twenty-six games made with the help of AI, all but one served from icelander.net, described in this repository's zspace.",
+      "purpose": "The repository root holds the games in games/, the migration gate and other scripts in .github/scripts/, the zizd step containers that build and deploy a game in .zazzle/zizd/, the database migration procedure in docs/, the sign-in library the games' Workers vendor in vendor/icelander-auth/, the zspace skills and checker in Meta/Agents/, the clean-room remake skills in .claude/skills/, and the zspace itself in .zazzcat-com/.",
       "boundaries": [
         "Every change reaches main through a pull request, and merging deploys nothing: the owner deploys each game from their own machine with npm run deploy in its folder.",
         "vendor/icelander-auth/ is a copy of packages/icelander-auth/ in the icelander.net repository, kept unchanged and checked against its STAMP.json; it is changed there, never here.",
-        "Meta/Agents/Skills and Meta/Agents/Knowledge are copies from the human-assisted-software-development repository, changed there and copied here, except Meta/Agents/Skills/knowledge-driven-development, which LodeStar still uses.",
-        "The games hub that relays online matches and serves /me lives in another repository; the games only connect to it."
+        "Meta/Agents/ is copied from the human-assisted-software-development repository, changed there and copied here, except Meta/Agents/Skills/knowledge-driven-development, which LodeStar still uses.",
+        "The games hub that relays online matches and serves /me, and the login service, live in other repositories; the games only connect to them."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -20,16 +20,24 @@
           "symbol": "Agent instructions"
         },
         {
+          "path": "AGENTS.md",
+          "symbol": "The zspace: this repository's description of itself"
+        },
+        {
           "path": "README.md",
           "symbol": "Games"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Deploying"
         },
         {
           "path": "vendor/icelander-auth/README.md",
           "symbol": "icelander-auth"
         },
         {
-          "path": "README.md",
-          "symbol": "Deploying"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "retro-games' zizd pipelines"
         }
       ],
       "links": [
@@ -40,22 +48,23 @@
         {
           "path": "AGENTS.md",
           "label": "Agent instructions"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "ref": ".#component",
+          "description": "The repository's parts."
         },
         {
-          "path": ".#component",
-          "label": "The repository's parts"
+          "relation": "documents",
+          "ref": ".#deployment",
+          "description": "Where every game runs."
         },
         {
-          "path": ".#deployment",
-          "label": "Where every game runs"
-        },
-        {
-          "path": "games#component",
-          "label": "The games"
-        },
-        {
-          "path": ".#plan",
-          "label": "Plan: a full showcase for the cyberspace explorer"
+          "relation": "relates-to",
+          "ref": ".#plan/explorer-showcase",
+          "description": "The plan for making the repository show everything the explorer can."
         }
       ]
     }

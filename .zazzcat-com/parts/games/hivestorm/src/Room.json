@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Room",
   "title": "Online room connection state diagram",
-  "description": "The life of one connection to a match relay. The connecting state is the promise Room.open returns; callers get a Room only once the relay has welcomed it. The relay that sends welcome, join and leave belongs to the games hub, outside this repository. The machine is Room (src/online.ts).",
+  "description": "The life of one connection to a match relay: the class Room in src/online.ts. The connecting state is the promise Room.open returns; callers get a Room only once the relay has welcomed it. The relay that sends welcome, join and leave belongs to the games hub, outside this repository. Not to be confused with the Durable Object class Room that wrangler.jsonc's migrations delete.",
   "sources": [
     {
       "path": "games/hivestorm/src/online.ts",

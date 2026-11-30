@@ -1,8 +1,8 @@
 {
   "kind": "state",
-  "id": "Game",
+  "id": "GameView",
   "title": "Online game state diagram",
-  "description": "One online game in the D1 table games (kind online): its result and draw_offer. Every change comes from a player's POST games/{id}/action, which the game's GameRoom runs one at a time through RoomCore: applyAction decides, saveGame writes only if the row's updated time is unchanged (otherwise 409 \"The board changed; try again.\" with the current game), and the new game goes to both players' WebSockets. Each accepted action also appends to the transcript (game_events). Only the game's two players may act (403 otherwise). A game against the computer is inserted already finished by POST games/computer and never changes; the reason abandoned exists in the types but no code sets it. The machine is games.result and games.draw_offer for kind online (worker/schema.sql), changed only by applyAction (worker/actions.ts) inside the game's GameRoom.",
+  "description": "One online game in the D1 table games (kind online): its result and draw_offer. Every change comes from a player's POST games/{id}/action, which the game's GameRoom runs one at a time through RoomCore: applyAction decides, saveGame writes only if the row's updated time is unchanged (otherwise 409 \"The board changed; try again.\" with the current game), and the new game goes to both players' WebSockets. Each accepted action also appends to the transcript (game_events). Only the game's two players may act (403 otherwise). A game against the computer is inserted already finished by POST games/computer and never changes; the reason abandoned exists in the types but no code sets it. The machine is GameView (shared/protocol.ts), the type applyAction (worker/actions.ts) reads and returns: its result and drawOffer for kind online, stored as games.result and games.draw_offer (worker/schema.sql) and changed only inside the game's GameRoom.",
   "sources": [
     {
       "path": "games/chess/worker/actions.ts",
@@ -27,9 +27,13 @@
     {
       "path": "games/chess/worker/schema.sql",
       "symbol": "games"
+    },
+    {
+      "path": "games/chess/shared/protocol.ts",
+      "symbol": "GameView"
     }
   ],
-  "machine": "Game",
+  "machine": "GameView",
   "initialState": "inPlay",
   "states": [
     {

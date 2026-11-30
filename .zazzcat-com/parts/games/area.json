@@ -5,17 +5,17 @@
     {
       "id": "folder",
       "title": "Games",
-      "summary": "The games, one folder each, sharing no code at build time.",
-      "purpose": "Groups the games: Rally (rally/), Shatterbelt (shatterbelt/), Hivestorm (hivestorm/), Samosa (dictator/) and Gambit (chess/), each an npm project and a Cloudflare Worker, and LodeStar (lodestar/), a Rust and Godot desktop game, MEG (meg/), an npm project and a Cloudflare Worker whose high-score table is a Durable Object, Hedgerow (hedgerow/), a Godot client served by a Cloudflare Worker with no database, Neon Snake (snake/) and Swarmhold (swarmhold/), likewise Godot clients each served by a Cloudflare Worker with no database, and King Kong (kong-climb/), an arcade climber after a 1981 original in TypeScript on a canvas, served to every signed-in player by a Worker with a replay-checked high-score table in D1. Each game's folder is worked in on its own, with its own install and tests. Double Cross (double-cross/) is a Godot game whose online matches go through the games hub's relay. Gobble Gobble (lundey/, formerly Lundey) is an npm project and a Cloudflare Worker with a D1 high-score table: an arcade maze chase in TypeScript whose Worker serves it to holders of the role games:play (every player).",
+      "summary": "The games, one folder each, sharing no code at build time except the sign-in library and, for Laumufarþegi, the word lists.",
+      "purpose": "Groups twenty-six games, each worked in on its own with its own install and tests: twenty-five npm projects, each served by its own Cloudflare Worker on icelander.net behind the sign-in (TypeScript games such as Rally, Hivestorm, Shatterbelt, Samosa, Gobble Gobble and King Kong; Godot games such as Gambit, Hedgerow, Deep Claim and Iron Haze; party games for phones such as Dulmál, Kvarðinn and Laumufarþegi; Pinochle; and an Advent calendar), and LodeStar, a Rust and Godot desktop game with no server. word-lists/ holds Icelandic word lists for the party games and is not a game.",
       "boundaries": [
-        "A game with a package.json is tested on every pull request that changes it (.github/scripts/changed-games.sh); a change to its .dev folders alone is not. LodeStar has none, so the workflows leave it out. Nothing deploys from GitHub: the owner deploys each game from their own machine with npm run deploy in its folder.",
-        "Rally, Shatterbelt and Hivestorm carry identical copies of src/online.ts, and Rally copies Samosa's name rules; the copies are tracked as debt in games/rally/src#backlog."
+        "Nothing deploys from GitHub: the owner deploys each game from their own machine with npm run deploy in its folder. The zizd pipelines in .zazzle/zizd/ have one pipeline per game except LodeStar, and are not registered yet.",
+        "Rally, Shatterbelt and Hivestorm carry identical copies of src/online.ts, and Rally copies Samosa's name rules; the copies are tracked as debt in games/rally/src#backlog and games#backlog/shared-game-kit."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".github/scripts/changed-games.sh",
-          "symbol": "all"
+          "path": "AGENTS.md",
+          "symbol": "Agent instructions"
         },
         {
           "path": "games/rally/src/online.ts",
@@ -24,16 +24,22 @@
         {
           "path": "games/lodestar/Cargo.toml",
           "symbol": "workspace"
-        }
-      ],
-      "links": [
-        {
-          "path": "games#component",
-          "label": "Component diagram"
         },
         {
-          "path": "games/rally/src#backlog",
-          "label": "Copied-code debt"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Not here"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "documents",
+          "ref": "games#component",
+          "description": "The games as components."
+        },
+        {
+          "relation": "relates-to",
+          "ref": "games#backlog/shared-game-kit",
+          "description": "The copied-code debt."
         }
       ]
     }

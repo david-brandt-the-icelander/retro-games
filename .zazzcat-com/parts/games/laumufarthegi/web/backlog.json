@@ -1,0 +1,39 @@
+{
+  "kind": "backlog",
+  "title": "Laumufarþegi page backlog",
+  "entities": [
+    {
+      "id": "link-to-gone-room",
+      "title": "Say that a room is gone when its link is opened after it was deleted",
+      "summary": "Opening the link of a room that no longer exists (or never did) leaves the page on \"Tengist leik CODE…\", retrying for ever.",
+      "type": "defect",
+      "origin": {
+        "kind": "review",
+        "by": "Coding agent",
+        "date": "2026-11-30",
+        "description": "Found while checking the zspace against the code."
+      },
+      "expected": "The page says the game no longer exists and offers the home page, as it already does when a connected room is deleted (close code 4404).",
+      "observed": "The Room answers the WebSocket upgrade with 404, the browser sees an abnormal close, and connect() retries with backoff (up to 32 s) without end; a stored token for the room is kept.",
+      "reproduction": [
+        "Open BASE/?r=ABCDE for a code no room has.",
+        "Type a name and press Ganga í leikinn."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/laumufarthegi/worker/room.ts",
+          "symbol": "Room.fetch"
+        },
+        {
+          "path": "games/laumufarthegi/web/app.ts",
+          "symbol": "connect"
+        },
+        {
+          "path": "games/laumufarthegi/web/app.ts",
+          "symbol": "screen"
+        }
+      ]
+    }
+  ]
+}

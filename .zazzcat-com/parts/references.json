@@ -5,14 +5,14 @@
     {
       "id": "cyberspace-explorer",
       "title": "Cyberspace explorer",
-      "summary": "The web page that draws a repository's .dev folders.",
+      "summary": "The web page that draws a repository's zspace.",
       "url": "https://cyberspace-explorer.com/?url=https://github.com/david-brandt-the-icelander/retro-games",
-      "relevance": "How the .dev files are read; .#plan is the plan to make this repository show everything it can."
+      "relevance": "How this zspace is read; .#plan is the plan to make this repository show everything it can."
     },
     {
       "id": "human-assisted-software-development",
       "title": "human-assisted-software-development",
-      "summary": "Where the skills and the knowledge catalogue in Meta/Agents come from.",
+      "summary": "Where the skills, the knowledge rules, the fictional example and the zspace checker in Meta/Agents come from.",
       "url": "https://github.com/david-brandt-the-icelander/human-assisted-software-development",
       "relevance": "Change the skills and catalogue there, and copy them here (AGENTS.md)."
     },
@@ -22,6 +22,13 @@
       "summary": "The approach LodeStar's feature, use-case and journey documents follow.",
       "url": "https://github.com/david-brandt-the-icelander/knowledge-driven-development",
       "relevance": "LodeStar's documents beside its code, and Meta/Agents/Skills/knowledge-driven-development."
+    },
+    {
+      "id": "zspace-standard",
+      "title": "The zspace metadata standard",
+      "summary": "The format of .zazzcat-com/zspace.json and every document under .zazzcat-com/parts/.",
+      "url": "https://github.com/david-brandt-the-icelander/cyberspace-explorer/blob/main/docs/standard/zspace-metadata-standard.md",
+      "relevance": "Version 1, draft 6; its schema and reference checker are copied in Meta/Agents/Zspace/ (AGENTS.md)."
     }
   ]
 }

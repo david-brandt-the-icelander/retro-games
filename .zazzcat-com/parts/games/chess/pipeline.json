@@ -3,36 +3,34 @@
   "title": "Gambit pipeline",
   "entities": [
     {
-      "id": "pull-request",
-      "title": "On a pull request",
-      "summary": "Gambit is typechecked, tested in TypeScript and GDScript, and exported; every .dev diagram and knowledge file is validated.",
-      "trigger": "A pull request that changes games/chess outside its .dev folders, or anything under .github/ outside .github/.dev (ci.yml).",
+      "id": "build",
+      "title": "The zizd build step",
+      "summary": "Gambit's zizd pipeline (retro-games:chess) builds and tests it as npm run deploy does, short of the upload.",
+      "trigger": "A commit that changes games/chess, vendor/, .zazzle/zizd/build or deploy, or .github/scripts/migration-gate.sh (.dev folders aside), as the pipeline's paths in .zazzle/zizd/README.md give them.",
       "checks": [
         "npm ci",
-        "Godot 4.7.2 and its web export templates, cached by version",
         "npm test: tsc --noEmit, then the node:test suites in test/",
-        "npm run test:godot: import, then tests/test_rules.gd and tests/test_formats.gd headless",
+        "npm run test:godot: import, then tests/test_rules.gd and tests/test_formats.gd headless, with Godot 4.7.2 from the build image",
         "npm run build: the Godot web export, the engine split into parts, bridge.js and Stockfish",
-        "No .dev folders in dist/: the build must not ship the folders' documentation",
-        "python3 Meta/Agents/Skills/validate_diagrams.py, for the whole repository",
-        "python3 Meta/Agents/Knowledge/validate_knowledge.py, for the whole repository",
-        "The Database migration check, when worker/schema.sql or worker/migrations/ change"
+        "No .dev folders in dist/",
+        "wrangler deploy --dry-run with the game's own wrangler, leaving the bundle and dist/ for the deploy step"
       ],
-      "blocks": "merge",
+      "blocks": "The pipeline's deploy step, which uploads only what this step built.",
       "notChecked": [
         "How the game looks: the reference renders are compared by hand.",
         "The game in a real browser, the GameRoom's WebSockets, Stockfish, and the login service.",
-        "worker/retire-sessions.sql, which the migration check does not watch."
+        "worker/retire-sessions.sql, which the migration gate does not watch."
       ],
+      "details": "The steps themselves, their images and their keys are described once for every game in `.zazzle/zizd/README.md`; this record says only what they do for Gambit.",
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/build/run.sh",
+          "symbol": "npm ci; npm test; npm run test:godot; npm run build"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "chess"
         },
         {
           "path": "games/chess/package.json",
@@ -44,7 +42,7 @@
       "id": "deploy",
       "title": "Deploying, by hand",
       "summary": "The owner runs npm run deploy: npm test, then npm run test:godot, then npm run build, then wrangler deploy.",
-      "trigger": "The owner, on their own machine; nothing deploys from GitHub's runners, on a push to main or otherwise.",
+      "trigger": "The owner, on their own machine; no GitHub workflow deploys.",
       "checks": [
         "npm test",
         "npm run test:godot",
@@ -67,7 +65,14 @@
         }
       ],
       "notChecked": [
-        "The migration gate: .github/scripts/migration-gate.sh ran before every deploy only in the removed Deploy workflow, and npm run deploy does not run it, so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md)."
+        "The migration gate: npm run deploy does not run .github/scripts/migration-gate.sh (only the zizd pipeline's deploy step does), so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md)."
+      ],
+      "relationships": [
+        {
+          "ref": "games/chess#pipeline/build",
+          "relation": "relates-to",
+          "description": "The zizd pipeline runs the same steps short of the upload."
+        }
       ]
     }
   ]

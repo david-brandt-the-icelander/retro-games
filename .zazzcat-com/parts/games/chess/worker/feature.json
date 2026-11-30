@@ -153,10 +153,10 @@
           "symbol": "saveComputerGame"
         }
       ],
-      "behavior": "Finished games are listed newest first, 30 at a time; each opens with its whole transcript. A game against the computer is stored only after the server replays its moves and finds it over (or resigned), with times that only go forward.",
+      "behavior": "Finished games are listed newest first, 30 at a time; each opens with its whole transcript. A game against the computer is stored only after the server replays its moves and finds it over (or resigned); its move times are kept when they rise from zero, and are otherwise all set to the start.",
       "outcome": "A player's games, with their chat and timing, are kept to be replayed.",
       "constraints": [
-        "Games against the computer up to 600 moves, at most 30 days long.",
+        "Games against the computer up to 600 moves; their transcript reaches back at most 30 days, and no entry is later than the moment it is saved.",
         "Only the player's own games."
       ],
       "implementation": [
@@ -193,7 +193,7 @@
       "relationship": "The use cases that exercise them."
     },
     {
-      "ref": "games/chess/worker#Game",
+      "ref": "games/chess/worker#GameView",
       "relationship": "An online game's lifecycle."
     },
     {

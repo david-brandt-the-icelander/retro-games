@@ -14,7 +14,7 @@
         "POST game answers { id, seed }",
         "POST score takes { id, runs, names }, one name or null per player, and answers { entries: [{ player, name, score, wave, rank }] } with player counted from 1",
         "GET scores answers { scores: [{ name, score, wave, players }] }, at most ten",
-        "Errors are JSON { error } with 400, 404, 409, 413, 422 or 500; the sign-in library's refusal is 401",
+        "Errors are JSON { error } with 400, 404, 409, 413, 422 or 500; the sign-in library refuses with JSON { code, message }: 401 signed out, 403 without the games:play role",
         "Responses are never cached (Cache-Control: no-store)",
         "GET scores needs no sign-in"
       ],
@@ -58,7 +58,7 @@
         "Scores are listed best first, ties oldest first (index scores_by_score)",
         "Only the name is stored about a player"
       ],
-      "compatibility": "schema.sql describes a fresh database; the live one changes only through worker/migrations/, applied by hand before merging. Hivestorm has no migration yet.",
+      "compatibility": "schema.sql describes a fresh database; the live one changes only through worker/migrations/, applied to production by hand before the pull request is merged (docs/database-migrations.md). Hivestorm has no migration yet.",
       "definition": "games/hivestorm/worker/schema.sql",
       "evidenceStatus": "source-verified",
       "sources": [

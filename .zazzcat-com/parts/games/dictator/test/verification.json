@@ -12,7 +12,7 @@
         }
       ],
       "criteria": [
-        "No run of words in any source, page, document or .dev file of the game hashes to one of the original's strings",
+        "No run of words in any source, page or document file under games/dictator hashes to one of the original's strings",
         "The hash list is loaded and complete"
       ],
       "checks": [
@@ -33,7 +33,7 @@
           "description": "The verify role runs clean-room-rebuild's overlap.py and zx-spectrum-clean-room's zx_assets.py against the original, outside this repository (docs/TEST-PLAN.md rows 7 and 8)."
         }
       ],
-      "details": "The guard reads every .ts, .mjs, .js, .html, .css, .md, .json, .jsonc and .txt file under games/dictator except node_modules, dist, dist-test, .wrangler, package files and the hash list itself, so the .dev files are checked too."
+      "details": "The guard reads every .ts, .mjs, .js, .html, .css, .md, .json, .jsonc and .txt file under games/dictator except node_modules, dist, dist-test, .wrangler, package files and the hash list itself. The game's zspace documents under .zazzcat-com/ are outside that folder, so it does not read them ([test backlog](games/dictator/test#backlog/guard-skips-zspace))."
     }
   ]
 }

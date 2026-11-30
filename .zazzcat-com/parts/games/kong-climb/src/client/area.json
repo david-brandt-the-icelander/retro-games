@@ -1,0 +1,42 @@
+{
+  "kind": "area",
+  "title": "Browser page",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Browser page",
+      "summary": "Everything that runs in the player's browser around the engine: the attract cycle, the fixed 60 Hz loop, keyboard and touch input, recording a game, drawing the 224 × 256 screen, the sound, the name entry and the browser's side of the high-score table.",
+      "purpose": "Wires the engine to the page (main.ts): asks the server for a seed when a game starts, steps the Game sixty times a second with the controls held and records them, draws it scaled by whole numbers (render.ts, art.ts), makes its music and sounds with Web Audio (audio.ts), and at game over asks for a name and sends the recording (scores.ts, name.ts).",
+      "boundaries": [
+        "Holds no rule of the game: src/engine does.",
+        "Talks only to its own Worker, under api/ on the page's own address (games/kong-climb/worker#contracts, score-api). Every call is best effort: without the server the game still plays, but cannot be entered on the table.",
+        "Never reports a score: it sends the recorded controls, and the server replays them.",
+        "name.ts is also bundled into the Worker, so a name is cleaned the same way on both sides.",
+        "Bundled by build.mjs into kong.js beside public/'s page and stylesheet; who may load it is the Worker's business."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/kong-climb/src/client/main.ts",
+          "symbol": "tick"
+        },
+        {
+          "path": "games/kong-climb/src/client/main.ts",
+          "symbol": "start"
+        },
+        {
+          "path": "games/kong-climb/src/client/scores.ts",
+          "symbol": "submitGame"
+        },
+        {
+          "path": "games/kong-climb/src/client/name.ts",
+          "symbol": "cleanName"
+        },
+        {
+          "path": "games/kong-climb/build.mjs",
+          "symbol": "BASE_PATH"
+        }
+      ]
+    }
+  ]
+}

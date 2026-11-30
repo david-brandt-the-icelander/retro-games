@@ -18,6 +18,10 @@
     {
       "path": "games/kong-climb/worker/scores.ts",
       "symbol": "submitScore"
+    },
+    {
+      "path": "games/kong-climb/build.mjs",
+      "symbol": "BASE_PATH"
     }
   ],
   "components": [
@@ -36,7 +40,7 @@
     {
       "id": "client",
       "name": "Browser page",
-      "responsibility": "src/client and public/: the attract cycle, the fixed-rate loop, keyboard and touch input, the recording of each game, canvas drawing from pixel maps, synthesized sound, name entry, and the browser's side of the table.",
+      "responsibility": "src/client and the page in public/: the attract cycle, the fixed-rate loop, keyboard and touch input, the recording of each game, canvas drawing from pixel maps, synthesized sound, name entry, and the browser's side of the table.",
       "area": "games/kong-climb/src/client"
     },
     {

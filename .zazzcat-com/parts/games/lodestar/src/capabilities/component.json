@@ -327,5 +327,6 @@
       "kind": "depends-on",
       "description": "A system's planet and sun positions."
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

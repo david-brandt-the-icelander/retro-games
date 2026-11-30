@@ -1,0 +1,178 @@
+{
+  "kind": "use-case",
+  "title": "Repository use cases",
+  "description": "How a change to a game gets from a branch to icelander.net.",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "symbol": "Agent instructions"
+    },
+    {
+      "path": "README.md",
+      "symbol": "Deploying"
+    },
+    {
+      "path": "games/rally/package.json",
+      "symbol": "scripts.deploy"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "ship-a-change",
+      "name": "Ship a change to a game",
+      "description": "A change made on a branch goes to main through a pull request; merging deploys nothing, and the owner then deploys each game it changed from their own machine.",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "symbol": "Agent instructions"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Deploying"
+        },
+        {
+          "path": "games/rally/package.json",
+          "symbol": "scripts.deploy"
+        }
+      ],
+      "actor": "Owner",
+      "actorRef": ".#actor/owner",
+      "supportingActors": [
+        {
+          "name": "Coding agent",
+          "actorRef": ".#actor/coding-agent"
+        }
+      ],
+      "goal": "See a change to a game live on icelander.net.",
+      "preconditions": [
+        "The change is on a branch, not on main (AGENTS.md).",
+        "The game's own tests pass in its folder (npm test, or cargo test for LodeStar), and the zspace checker says valid."
+      ],
+      "postconditions": [
+        "The change is on main; merging deployed nothing.",
+        "Each game the owner deployed runs the merged code on icelander.net."
+      ],
+      "flow": [
+        {
+          "id": "check",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Runs the changed game's tests in its folder and the zspace checker, from the repository root.",
+          "sources": [
+            {
+              "path": "AGENTS.md",
+              "symbol": "Agent instructions"
+            },
+            {
+              "path": "Meta/Agents/Zspace/check.py",
+              "symbol": "check"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Pushes the branch and opens a pull request.",
+          "sources": [
+            {
+              "path": "AGENTS.md",
+              "symbol": "Agent instructions"
+            }
+          ]
+        },
+        {
+          "id": "merge",
+          "actor": "Owner",
+          "participantKind": "actor",
+          "actorRef": ".#actor/owner",
+          "action": "Merges the pull request, which deploys nothing.",
+          "sources": [
+            {
+              "path": "AGENTS.md",
+              "symbol": "Agent instructions"
+            },
+            {
+              "path": "README.md",
+              "symbol": "Deploying"
+            }
+          ]
+        },
+        {
+          "id": "deploy",
+          "actor": "Owner",
+          "participantKind": "actor",
+          "actorRef": ".#actor/owner",
+          "action": "Deploys each game the change touched from their own machine: npm run deploy in the game's folder tests it, builds it and runs wrangler deploy.",
+          "sources": [
+            {
+              "path": "README.md",
+              "symbol": "Deploying"
+            },
+            {
+              "path": "games/rally/package.json",
+              "symbol": "scripts.deploy"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "merge",
+          "condition": "The change touches a game's worker/schema.sql or worker/migrations/.",
+          "outcome": "The migration is applied to production by hand and acknowledged in the pull request's description before the merge (Migrate a game's database). No check enforces it any more: the GitHub workflow that ran the migration gate on pull requests was removed.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Database migrations"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "pr"
+            }
+          ]
+        },
+        {
+          "atStep": "deploy",
+          "condition": "A game's tests or build fail.",
+          "outcome": "npm run deploy stops before wrangler deploy, and that game stays as it was.",
+          "sources": [
+            {
+              "path": "games/rally/package.json",
+              "symbol": "scripts.deploy"
+            }
+          ]
+        },
+        {
+          "atStep": "deploy",
+          "condition": "The game is LodeStar.",
+          "outcome": "There is nothing to deploy: it is a desktop game with no Worker.",
+          "sources": [
+            {
+              "path": ".zazzle/zizd/README.md",
+              "symbol": "Not here"
+            }
+          ]
+        }
+      ],
+      "details": "The zizd pipelines in `.zazzle/zizd/` are meant to take over the deploy step, gated by the migration gate, but they are not registered yet. Whether pull requests should be checked again, now that `main` is unprotected and the workflows are gone, is [an open decision](.github#decisions/pull-request-checks)."
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "docs#use-case",
+      "relationship": "What to do when the change touches a game's database."
+    },
+    {
+      "ref": ".github#operation",
+      "relationship": "The migration gate the database alternative relies on."
+    },
+    {
+      "ref": ".#deployment",
+      "relationship": "Where the deploy step puts each game."
+    }
+  ]
+}

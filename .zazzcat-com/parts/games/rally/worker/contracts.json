@@ -12,6 +12,7 @@
       ],
       "guarantees": [
         "Errors are JSON { error } with 400, 404, 409, 413, 422 or 500",
+        "A seed or a score asked for without a sign-in is refused by the shared sign-in library with 401, or 403 without games:play, as JSON { code, message }",
         "Responses are never cached (Cache-Control: no-store)",
         "GET scores needs no sign-in"
       ],

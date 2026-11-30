@@ -32,7 +32,7 @@
       "id": "edge",
       "name": "Cloudflare edge",
       "kind": "host",
-      "description": "Runs the Worker on icelander.net/games/retro/rally*, ahead of the games hub's custom domain."
+      "description": "Runs the Worker on icelander.net/games/retro/rally*, ahead of the games hub's less specific route icelander.net/games/*."
     },
     {
       "id": "worker",
@@ -50,7 +50,7 @@
       "id": "hub",
       "name": "Games hub",
       "kind": "external-service",
-      "description": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in on this host (/auth/…), /me, play time (/play.js), the multiplayer lobby and one WebSocket relay per online match.",
+      "description": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in on this host (/auth/…), /games/me, play time (/play.js), the multiplayer lobby and one WebSocket relay per online match.",
       "condition": "Online matches (opened with ?match=ID), and the default name for a signed-in player"
     },
     {
@@ -106,7 +106,7 @@
       "from": "browser",
       "to": "hub",
       "kind": "connects-to",
-      "description": "WebSocket /games/multiplayer/match/{id} for online matches; GET /me for the default name."
+      "description": "WebSocket /games/multiplayer/match/{id} for online matches; GET /games/me for the default name."
     },
     {
       "from": "worker",

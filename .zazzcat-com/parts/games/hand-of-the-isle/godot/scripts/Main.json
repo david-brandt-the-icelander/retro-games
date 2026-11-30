@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Main",
   "title": "Main game states",
-  "description": "main.gd's state variable. Pause and help are flags inside play, not states.",
+  "description": "main.gd's state variable, on the scene's root node Main. Pause and help are flags inside play, not states.",
   "sources": [
     {
       "path": "games/hand-of-the-isle/godot/scripts/main.gd",
@@ -43,6 +43,12 @@
     },
     {
       "from": "title",
+      "to": "title",
+      "trigger": "World.game_over(winner)",
+      "action": "The attract match has ended; a new rival-against-rival island replaces it after four seconds."
+    },
+    {
+      "from": "title",
       "to": "play",
       "trigger": "_ready",
       "guard": "--play on the command line"
@@ -52,7 +58,7 @@
       "to": "autoplay",
       "trigger": "_ready",
       "guard": "--autoplay on the command line",
-      "action": "Quit when the match ends."
+      "action": "Rivals play both sides from seed 7 (or --seed); the program quits when the match ends."
     },
     {
       "from": "play",

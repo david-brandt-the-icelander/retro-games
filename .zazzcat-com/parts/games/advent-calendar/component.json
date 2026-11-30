@@ -1,0 +1,123 @@
+{
+  "kind": "component",
+  "title": "Advent Calendar component diagram",
+  "description": "The calendar is a static page run in the browser, served behind icelander.net's sign-in and the role games:advent-calendar by a Worker that also tells the page whether its player is a developer and holds back backdrops before their day.",
+  "sources": [
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/advent-calendar/calendar.js",
+      "symbol": "canOpen"
+    },
+    {
+      "path": "games/advent-calendar/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/advent-calendar/art/build.mjs",
+      "symbol": "chrome"
+    }
+  ],
+  "components": [
+    {
+      "id": "calendar",
+      "name": "Advent Calendar",
+      "responsibility": "One game: the page, its art and its Worker, built and deployed together.",
+      "area": "games/advent-calendar"
+    },
+    {
+      "id": "page",
+      "name": "Page and script",
+      "responsibility": "index.html and calendar.js: places the doors, peels them open, plays the 24 scenes with the character rig, remembers opened windows, and shows developers the preview switch and the reset.",
+      "area": "games/advent-calendar"
+    },
+    {
+      "id": "assets",
+      "name": "Art",
+      "responsibility": "assets/: the house, doors, props, characters and 24 backdrops as WebP sheets, with the manifest art.js.",
+      "area": "games/advent-calendar/assets"
+    },
+    {
+      "id": "art",
+      "name": "Art tools",
+      "responsibility": "art/: paints every sheet in SVG and renders it to WebP in headless Chrome; snap.mjs checks the page in Chrome. Not part of the site.",
+      "area": "games/advent-calendar/art"
+    },
+    {
+      "id": "worker",
+      "name": "Advent Calendar Worker",
+      "responsibility": "worker/: every file only for holders of games:advent-calendar, me.json (developer or not), and a window's backdrop refused to non-developers before its day.",
+      "area": "games/advent-calendar/worker"
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "responsibility": "Who is signed in, and their games: roles.",
+      "external": true
+    },
+    {
+      "id": "fonts",
+      "name": "Google Fonts",
+      "responsibility": "The page's three fonts.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "calendar",
+      "to": "page",
+      "kind": "contains",
+      "description": "Copied into dist/ by build.mjs."
+    },
+    {
+      "from": "calendar",
+      "to": "assets",
+      "kind": "contains",
+      "description": "Copied into dist/ by build.mjs."
+    },
+    {
+      "from": "calendar",
+      "to": "art",
+      "kind": "contains",
+      "description": "Run by hand to remake the art."
+    },
+    {
+      "from": "calendar",
+      "to": "worker",
+      "kind": "contains",
+      "description": "Deployed with wrangler."
+    },
+    {
+      "from": "art",
+      "to": "assets",
+      "kind": "depends-on",
+      "description": "Writes the sheets and art.js."
+    },
+    {
+      "from": "page",
+      "to": "assets",
+      "kind": "depends-on",
+      "description": "Loads the house and doors with the page, and a window's sheets when its door is pressed."
+    },
+    {
+      "from": "page",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "GET me.json to learn whether the player is a developer."
+    },
+    {
+      "from": "page",
+      "to": "fonts",
+      "kind": "depends-on",
+      "description": "A stylesheet link to fonts.googleapis.com."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Service binding ACCOUNTS, through vendor/icelander-auth: requireRole(games:advent-calendar) on every request, and hasRole(games:advent-calendar-dev)."
+    }
+  ]
+}

@@ -8,22 +8,18 @@
       "summary": "The deep-claim Worker at icelander.net/games/retro/deep-claim*, with its static game and the D1 database deep-claim-scores.",
       "environment": "production",
       "purpose": "The game players reach at icelander.net/games/retro/deep-claim/.",
-      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/deep-claim (npm test, npm run test:godot, npm run build, wrangler deploy) with Godot 4.7.2 and its web export templates installed, with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys from GitHub's runners: the Deploy workflow was removed (the owner's decision, 2026-11-21). Pull requests are still tested and built by CI, which installs Godot 4.7.2 for the Godot games game.yml lists, deep-claim among them.",
+      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/deep-claim (npm test, npm run test:godot, npm run build, wrangler deploy) with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. Nothing deploys from GitHub. The zizd pipeline named after the game (.zazzle/zizd/) runs the same tests and build in a container, and its deploy step uploads that build only after the database migration gate.",
       "approvals": [
-        "The owner's decision: nothing deploys on its own, and only the owner runs the deploy.",
-        "A pull request, tested by CI, for anything that reaches main: main accepts nothing else."
+        "The owner's decision: only the owner deploys.",
+        "A pull request for anything that reaches main."
       ],
       "rollback": "No rollback is recorded: check out an earlier commit and run npm run deploy again, or roll back the Worker's version in Cloudflare. A deploy changes nothing in the database; its migrations are applied by hand (docs/database-migrations.md), and D1 time travel restores it.",
-      "details": "The Worker's route runs ahead of the games hub's less specific icelander.net/games/*. workers_dev and preview URLs are off, so production is the only address. The D1 database deep-claim-scores is bound as DB; worker/schema.sql is its first migration, applied once by hand, and later changes are files in worker/migrations/ applied by hand before their pull request merges (the Database migration check).",
+      "details": "The Worker's route runs ahead of the games hub's less specific icelander.net/games/*. workers_dev and preview URLs are off, so production is the only address. The D1 database deep-claim-scores is bound as DB; worker/schema.sql is its first migration, and later changes are files in worker/migrations/ applied by hand before their pull request merges and acknowledged in its description (docs/database-migrations.md).",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "games/deep-claim/wrangler.jsonc",
           "symbol": "routes"
-        },
-        {
-          "path": ".github/workflows/game.yml",
-          "symbol": "Install Godot and its web export templates"
         },
         {
           "path": "games/deep-claim/package.json",
@@ -32,6 +28,14 @@
         {
           "path": "games/deep-claim/wrangler.jsonc",
           "symbol": "d1_databases"
+        },
+        {
+          "path": "games/deep-claim/README.md",
+          "symbol": "Deploy"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The deploy step"
         }
       ]
     }

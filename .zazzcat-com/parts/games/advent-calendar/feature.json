@@ -1,0 +1,102 @@
+{
+  "kind": "feature",
+  "title": "Advent Calendar features",
+  "description": "What the calendar offers beyond playing its scenes: windows that open on their day, and preview and reset for developers.",
+  "sources": [
+    {
+      "path": "games/advent-calendar/calendar.js",
+      "symbol": "canOpen"
+    },
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "default.fetch"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "windows-by-date",
+      "name": "A window opens on its day",
+      "description": "Window N opens on N December; opened windows are remembered.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "canOpen"
+        },
+        {
+          "path": "games/advent-calendar/worker/config.ts",
+          "symbol": "lastOpenDay"
+        }
+      ],
+      "behavior": "In December the page lets a door open once the player's own date has reached its number, makes today's door glow, and marks opened windows with a gold star; outside December every door stays shut. The Worker refuses a window's backdrop to anyone but a developer before its day, by the date furthest ahead anywhere (UTC+14), so a window can't be opened early by editing the page.",
+      "outcome": "A player opens one new window a day through December, and can replay any window already open.",
+      "constraints": [
+        "Opened windows are kept in this browser's localStorage only (adv2-seen).",
+        "Before its day a backdrop is refused even if the page is changed to show the door open."
+      ],
+      "implementation": [
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "canOpen"
+        },
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "refresh"
+        },
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/advent-calendar/worker/config.ts",
+          "symbol": "lastOpenDay"
+        }
+      ]
+    },
+    {
+      "id": "developer-tools",
+      "name": "Preview and reset for developers",
+      "description": "Holders of games:advent-calendar-dev can open every window before its date and close them all again.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "setDeveloper"
+        },
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "behavior": "The page asks me.json whether its player is a developer. A developer gets, under the house, the preview switch (every window opens, remembered as adv2-preview) and \"Close and forget all the windows\"; everyone else sees only a line saying when windows open. With no Worker in front (the page opened from a file, or a plain static server), there is no me.json and the page is in developer mode.",
+      "outcome": "The owner and other developers can check every scene at any time of year.",
+      "constraints": [
+        "Only holders of games:advent-calendar-dev, granted at icelander.net/private/admin.",
+        "The test hooks ?open=N&t=SECONDS (one window, held at a moment) and ?sheet=… (every card at given moments) work for developers only."
+      ],
+      "implementation": [
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "setDeveloper"
+        },
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "whoAmI"
+        },
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/advent-calendar/worker/config.ts",
+          "symbol": "DEV_ROLE"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/advent-calendar/worker#operation",
+      "relationship": "The routes that enforce the date rule and say who is a developer."
+    }
+  ]
+}

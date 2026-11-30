@@ -53,7 +53,7 @@
           "ref": "games/chess/worker#feature/server-referee"
         },
         {
-          "ref": "games/chess/worker#Game"
+          "ref": "games/chess/worker#GameView"
         }
       ],
       "criteria": [
@@ -99,7 +99,7 @@
           "symbol": "applyAction"
         }
       ],
-      "details": "The suites drive RoomCore directly; GameRoom's WebSockets, hibernation and the save conflict (409 \"The board changed\") are not tested."
+      "details": "rules.test.ts drives applyAction directly, and api.test.ts a RoomCore in place of the Durable Object; GameRoom's WebSockets, hibernation and the save conflict (409 \"The board changed\") are not tested."
     },
     {
       "id": "sign-in",

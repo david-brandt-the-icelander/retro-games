@@ -12,8 +12,8 @@
       ],
       "guarantees": [
         "baseUrl() is the game's address, ending in /",
-        "returnPath() is this page's path, with ?challenge=ID while an invitation in the address has not been taken",
-        "takeChallenge() returns the invitation id from the address once, then removes it from the address",
+        "returnPath() is this page's path, with ?challenge=ID whenever the page was opened with an invitation",
+        "takeChallenge() returns the invitation id from the address and removes it from the address; the game calls it once, when it starts",
         "bestMove(moves, level, done) calls done with one UCI move, or with \"\" when the engine fails; a cancelled search never calls back",
         "cancelEngine() stops any search; preloadEngine() starts the engine early",
         "navigate(url), setTitle(text) and copy(text) leave the page, set the tab's title and copy to the clipboard"

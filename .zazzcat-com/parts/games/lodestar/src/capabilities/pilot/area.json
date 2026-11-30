@@ -9,7 +9,8 @@
       "purpose": "Declares the saved pilot of RULES A.7 (name, position, galaxy, cash, fuel, lasers, hold, cargo, fitted equipment, missiles, legal status, market and kills), the start pilot from GDD § 5.4, and the rank, legal label and contraband derived from it.",
       "boundaries": [
         "A capability: it uses no feature or use case (tests/layers.rs).",
-        "Saving and loading the pilot is the saving feature's."
+        "Saving and loading the pilot is the saving feature's.",
+        "It has no capability: the pilot is data with derived values (its class diagram), changed by the features and capabilities that own each rule."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

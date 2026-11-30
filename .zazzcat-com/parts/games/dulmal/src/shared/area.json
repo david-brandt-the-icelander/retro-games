@@ -1,0 +1,36 @@
+{
+  "kind": "area",
+  "title": "Dulmál rules and messages",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Dulmál rules and messages",
+      "summary": "The rules as pure functions on a Room, the per-device view that hides the key, the WebSocket messages, and reading and dealing word lists.",
+      "purpose": "game.ts holds the rules (seats and teams, dealing, clues, guesses, turns, the timer, the host) and view(), which builds what one device may see; protocol.ts the messages between the page and the room, the limits and the timer choices; words.ts reads a word list and deals 25 words with no look-alikes together. The room's Durable Object applies them; the page imports only the message types and constants.",
+      "boundaries": [
+        "Nothing here touches the network or storage; the clock, the random numbers, the built-in words and who is online come in through Ctx.",
+        "The key leaves view() only for clue-givers and, once a game is over, for everyone; a big screen never gets it during a game.",
+        "The built-in word list is data/ord.txt, read by the Worker; this folder only parses it."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/dulmal/src/shared/game.ts",
+          "symbol": "Ctx"
+        },
+        {
+          "path": "games/dulmal/src/shared/game.ts",
+          "symbol": "view"
+        },
+        {
+          "path": "games/dulmal/src/shared/protocol.ts",
+          "symbol": "ClientMsg"
+        },
+        {
+          "path": "games/dulmal/src/shared/words.ts",
+          "symbol": "pickWords"
+        }
+      ]
+    }
+  ]
+}

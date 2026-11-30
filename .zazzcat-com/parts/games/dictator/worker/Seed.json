@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Seed",
   "title": "Issued seed state diagram",
-  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The machine is A row of the D1 table games (worker/schema.sql), written by worker/index.ts.",
+  "description": "One row of the D1 table games (worker/schema.sql): the seed the server issues for a reign, so it can replay the reign before listing its score. A seed is claimed at most once. There is no Seed type in the code; worker/index.ts writes the row and derives expiry from its created time.",
   "sources": [
     {
       "path": "games/dictator/worker/index.ts",
@@ -25,8 +25,12 @@
       "description": "Inserted by POST api/game with used = 0; its id and seed go to the browser."
     },
     {
+      "id": "expired",
+      "description": "Still used = 0, but created more than SEED_LIFETIME_MS (24 hours) ago: derived, not stored. A submission is refused with 409 until the row is deleted."
+    },
+    {
       "id": "used",
-      "description": "used = 1: a verified submission claimed it, and its score is recorded.",
+      "description": "used = 1: a verified submission claimed it, and its score is recorded under the same id.",
       "terminal": true
     },
     {
@@ -40,21 +44,33 @@
       "from": "issued",
       "to": "used",
       "trigger": "POST api/score",
-      "guard": "the row is unused and under 24 hours old, and the key log replays exactly one whole reign",
-      "action": "UPDATE games SET used = 1 WHERE id = ? AND used = 0; insert the replayed score."
+      "guard": "the row is unused and under 24 hours old, the request is well-formed, and the key log replays exactly one whole reign",
+      "action": "UPDATE games SET used = 1 WHERE id = ? AND used = 0; insert the replayed score. If another submission claimed it first, answer 409 instead."
     },
     {
       "from": "issued",
       "to": "issued",
       "trigger": "POST api/score",
-      "guard": "the submission does not replay",
-      "action": "Answer 422; the row stays unused."
+      "guard": "a bad id, keys or name, or keys that do not replay exactly one whole reign",
+      "action": "Answer 400 or 422; the row stays unused."
     },
     {
       "from": "issued",
+      "to": "expired",
+      "trigger": "time passes",
+      "guard": "created more than 24 hours ago",
+      "action": "None: the expiry is read from created on the next request."
+    },
+    {
+      "from": "expired",
+      "to": "expired",
+      "trigger": "POST api/score",
+      "action": "Answer 409 unknown or used game."
+    },
+    {
+      "from": "expired",
       "to": "deleted",
-      "trigger": "POST api/game, for any game",
-      "guard": "created more than SEED_LIFETIME_MS (24 hours) ago",
+      "trigger": "POST api/game, for any reign",
       "action": "DELETE FROM games WHERE used = 0 AND created < now − 24 h."
     }
   ]

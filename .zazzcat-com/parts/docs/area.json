@@ -6,10 +6,10 @@
       "id": "folder",
       "title": "Repository documents",
       "summary": "The procedures that apply to every game rather than to one of them.",
-      "purpose": "Holds docs/database-migrations.md: how a game's database changes (a fresh database from worker/schema.sql, the live one only through worker/migrations/), how a migration is applied to production by hand, and how a pull request acknowledges it so the Database migration check lets it through; no gate runs before a deploy any more.",
+      "purpose": "Holds docs/database-migrations.md: how a game's database changes (a fresh database from worker/schema.sql, the live one only through worker/migrations/), how a migration is applied to production by hand, and how a pull request acknowledges it in its description. No check enforces the acknowledgement on pull requests any more; the zizd deploy step will, once registered.",
       "boundaries": [
         "Each game's own documents live in that game's folder (games/chess/docs, games/dictator/docs, games/lodestar/docs), not here.",
-        "The gate that enforces the procedure is .github/scripts/migration-gate.sh, which reads this document's path."
+        "The gate that looks for the acknowledgement is .github/scripts/migration-gate.sh, which names this document in its messages."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

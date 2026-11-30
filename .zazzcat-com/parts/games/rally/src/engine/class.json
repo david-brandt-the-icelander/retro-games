@@ -80,11 +80,13 @@
         "paddles: [Paddle, Paddle]",
         "ball: Ball",
         "score: [number, number]",
+        "firstServer: Side",
         "server: Side",
         "phase: Phase",
         "timer: number",
         "winner: Side | null",
-        "rally: number"
+        "rally: number",
+        "random: () => number"
       ]
     },
     {

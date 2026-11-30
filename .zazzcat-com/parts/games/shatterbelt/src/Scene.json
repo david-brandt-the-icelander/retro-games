@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Scene",
   "title": "Shatterbelt scene state diagram",
-  "description": "What the Shatterbelt page is doing, as the Scene union in src/main.ts. beginOnline() replaces any scene with an online play scene when the host's start message arrives. The machine is scene (src/main.ts).",
+  "description": "What the Shatterbelt page is doing: the Scene union in src/main.ts, held in its scene variable. beginOnline() replaces any scene with an online play scene when the host's start message arrives.",
   "sources": [
     {
       "path": "games/shatterbelt/src/main.ts",
@@ -142,7 +142,7 @@
     {
       "from": "saving",
       "to": "saved",
-      "trigger": "submitGame() answers, or the host's results arrive"
+      "trigger": "submitGame() answers, the host's results arrive, or, online, 120 s pass without them (shown as not saved)"
     },
     {
       "from": "saving",

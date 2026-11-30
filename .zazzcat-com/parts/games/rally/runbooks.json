@@ -58,9 +58,9 @@
         "Add games/rally/worker/migrations/NNNN-what-it-does.sql, numbered from 0002, with a comment saying why",
         "Make the same change in worker/schema.sql",
         "Try it locally: npx wrangler d1 execute rally-scores --local --file worker/migrations/<file>",
-        "Apply it to production before merging, and say so in the pull request's description"
+        "Apply it to production before merging, as docs/database-migrations.md (Applying it to production) says, and acknowledge it in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "Production's changed table shows the change (docs/database-migrations.md, step 4), and the pull request's description acknowledges the migration.",
       "evidenceStatus": "documented",
       "sources": [
         {

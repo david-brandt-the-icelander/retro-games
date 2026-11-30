@@ -25,7 +25,7 @@
     {
       "id": "games-play",
       "title": "games:play",
-      "summary": "The icelander.net role a player needs to open a web game and use its API.",
+      "summary": "The icelander.net role every signed-in player holds; most games' Workers ask for it, and the invite-only games ask for a role of their own (games:<game>).",
       "sources": [
         {
           "path": "games/rally/worker/index.ts",
@@ -40,7 +40,7 @@
     {
       "id": "changed-game",
       "title": "Changed game",
-      "summary": "A game with a package.json that a change touches outside its .dev folders; a change under .github/, outside .github/.dev, changes every game.",
+      "summary": "A game with a package.json that a change touches outside its .dev folders; a change under .github/ changes every game. changed-games.sh computes it, though nothing calls the script since the workflows were removed.",
       "sources": [
         {
           "path": ".github/scripts/changed-games.sh",
@@ -60,17 +60,6 @@
         {
           "path": "docs/database-migrations.md",
           "symbol": "Applying it to production"
-        }
-      ]
-    },
-    {
-      "id": "owner",
-      "title": "The owner",
-      "summary": "The person who decides what goes live and answers open decisions; see .#actor/owner.",
-      "sources": [
-        {
-          "path": "AGENTS.md",
-          "symbol": "Agent instructions"
         }
       ]
     }

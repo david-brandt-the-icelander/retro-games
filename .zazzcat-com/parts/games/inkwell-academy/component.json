@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "Inkwell Academy component diagram",
-  "description": "Inkwell Academy: a Godot game exported for the web, and a Worker that serves it to signed-in players.",
+  "description": "Inkwell Academy: a Godot game exported for the web, and a Worker that serves it to signed-in players holding the invite-only role games:inkwell-academy (an alpha version).",
   "sources": [
     {
       "path": "games/inkwell-academy/wrangler.jsonc",
@@ -18,6 +18,10 @@
     {
       "path": "games/inkwell-academy/build.mjs",
       "symbol": "SITE"
+    },
+    {
+      "path": "games/inkwell-academy/worker/index.ts",
+      "symbol": "ROLE"
     }
   ],
   "components": [
@@ -48,7 +52,7 @@
     {
       "id": "worker",
       "name": "Worker",
-      "responsibility": "Serves the page to signed-in players, joins the engine's parts into index.wasm, and serves the other files as static assets.",
+      "responsibility": "Serves the page to signed-in holders of games:inkwell-academy, joins the engine's parts into index.wasm, and serves the other files as static assets.",
       "area": "games/inkwell-academy/worker"
     },
     {
@@ -93,7 +97,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Checks the sign-in before serving the page."
+      "description": "Checks the sign-in and the role games:inkwell-academy before serving the page."
     },
     {
       "from": "tools",

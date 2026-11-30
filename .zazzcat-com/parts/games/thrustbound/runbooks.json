@@ -4,23 +4,25 @@
   "entities": [
     {
       "id": "create-database",
-      "title": "Create the high-score database",
-      "summary": "The D1 database thrustbound-scores is new: worker/schema.sql is its first migration, applied once by hand before the first deploy that uses it.",
-      "purpose": "deploy",
-      "when": "Before the first deploy of the Worker with the high-score table.",
+      "title": "Set up the high-score database",
+      "summary": "worker/schema.sql is the first migration of the D1 database thrustbound-scores: it makes the tables runs and scores in a fresh database.",
+      "purpose": "setup",
+      "when": "For a working copy, before running the Worker locally (npm run dev); on production only if the database is ever made again, and only when the owner asks.",
       "steps": [
         "cd games/thrustbound",
-        "Try it locally: npx wrangler d1 execute thrustbound-scores --local --file worker/schema.sql",
-        "With the owner's go-ahead and Cloudflare access, apply it once: npx wrangler d1 execute thrustbound-scores --remote -y --file worker/schema.sql",
-        "Check it: npx wrangler d1 execute thrustbound-scores --remote --command \"SELECT name FROM sqlite_master WHERE type = 'table'\"",
-        "Acknowledge the migration in the pull request's description (docs/database-migrations.md)"
+        "Locally: npx wrangler d1 execute thrustbound-scores --local --file worker/schema.sql",
+        "Production, only when the owner asks: follow docs/database-migrations.md, Applying it to production (wrangler whoami, a time-travel bookmark), then npx wrangler d1 execute thrustbound-scores --remote -y --file worker/schema.sql"
       ],
-      "verify": "The tables runs and scores exist, and GET /games/retro/thrustbound/api/scores answers { scores: [...] }.",
+      "verify": "npx wrangler d1 execute thrustbound-scores --local (or --remote) --command \"SELECT name FROM sqlite_master WHERE type = 'table'\" lists runs and scores.",
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "games/thrustbound/worker/schema.sql",
-          "symbol": "scores"
+          "symbol": "runs"
+        },
+        {
+          "path": "games/thrustbound/package.json",
+          "symbol": "scripts.dev"
         },
         {
           "path": "docs/database-migrations.md",
@@ -38,14 +40,18 @@
         "Add games/thrustbound/worker/migrations/NNNN-what-it-does.sql, numbered from 0002 (schema.sql is the first), with a comment saying why",
         "Make the same change in worker/schema.sql",
         "Try it locally: npx wrangler d1 execute thrustbound-scores --local --file worker/migrations/<file>",
-        "Apply it to production before merging, and say so in the pull request's description"
+        "Apply it to production by hand before merging, and acknowledge it in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The pull request's description acknowledges the migration; the zizd deploy step's migration gate refuses to deploy the game while a database change since its last deploy is unacknowledged (docs/database-migrations.md).",
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "docs/database-migrations.md",
           "symbol": "Writing a migration"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The deploy step"
         }
       ]
     }

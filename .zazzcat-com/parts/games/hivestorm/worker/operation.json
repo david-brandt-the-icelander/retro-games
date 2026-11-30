@@ -1,7 +1,7 @@
 {
   "kind": "operation",
   "title": "High-score Worker operations",
-  "description": "The routes the Hivestorm Worker answers; everything else under its route is a static asset.",
+  "description": "The routes the Hivestorm Worker answers; everything else under its route is a static asset, and any other method or path under api/ is 404 { error: \"not found\" } (after the sign-in check for a POST).",
   "sources": [
     {
       "path": "games/hivestorm/worker/index.ts",
@@ -25,10 +25,11 @@
       },
       "action": "query",
       "transport": "GET /games/retro/hivestorm/ or /games/retro/hivestorm/index.html",
-      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole).",
+      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole), the role every signed-in player holds.",
       "result": "The page from the static assets, marked Cache-Control: private, no-cache.",
       "failures": [
-        "Signed out, or the login service out of reach: a redirect to /auth/sign-in that returns to the same address, ?match=ID included."
+        "Signed out, or the login service out of reach: a redirect to /auth/sign-in that returns to the same address, ?match=ID included.",
+        "Signed in without the games:play role: 403 Not allowed."
       ]
     },
     {
@@ -47,10 +48,10 @@
       },
       "action": "command",
       "transport": "POST /games/retro/hivestorm/api/game",
-      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole, with api: true).",
+      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole with api: true, checked for every POST under api/).",
       "result": "{ id, seed }: a new random id and 32-bit seed, stored as unused. Unused seeds older than 24 hours are deleted on the way.",
       "failures": [
-        "Not signed in, or without the role: 401 from the sign-in library.",
+        "Signed out, or the login service out of reach: 401 { code: \"unauthorized\" }; signed in without the role: 403 { code: \"forbidden\" }, both from the sign-in library.",
         "A database error: 500 { error: \"server error\" }."
       ]
     },
@@ -74,7 +75,7 @@
       },
       "action": "command",
       "transport": "POST /games/retro/hivestorm/api/score, body { id, runs, names }",
-      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole, with api: true).",
+      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole with api: true, checked for every POST under api/).",
       "result": "The seed is marked used, and each player who gave a name and scored more than 0 is stored with the replay's score and wave; returns { entries: [{ player, name, score, wave, rank }] }.",
       "failures": [
         "Body over 2,000,000 characters: 413.",
@@ -82,7 +83,7 @@
         "A name with nothing left once cleaned, or every name null: 400.",
         "A seed that is unknown, used or older than 24 hours, or claimed by another submission first: 409.",
         "Runs that do not replay one whole game, or a game with a different number of players than names: 422; the seed stays usable.",
-        "Not signed in, or without the role: 401 from the sign-in library.",
+        "Signed out, or the login service out of reach: 401 { code: \"unauthorized\" }; signed in without the role: 403 { code: \"forbidden\" }, both from the sign-in library.",
         "A database error: 500."
       ]
     },
@@ -126,7 +127,9 @@
       "transport": "GET /games/retro/hivestorm/scores/",
       "authorization": "None: the page is public.",
       "result": "An HTML page with names escaped; /games/retro/hivestorm/scores redirects to it with 301.",
-      "failures": []
+      "failures": [
+        "A database error: not caught by the Worker (the route is outside its try), so Cloudflare answers with its own error."
+      ]
     }
   ],
   "relatedViews": [

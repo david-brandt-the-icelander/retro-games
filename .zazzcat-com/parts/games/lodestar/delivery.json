@@ -8,7 +8,7 @@
       "summary": "Builds stay private until release; nothing deploys LodeStar.",
       "environment": "none: local builds only",
       "purpose": "Development and testing on the developer's machine.",
-      "deployedBy": "Nobody. Nothing deploys from GitHub's runners (the owner deploys each npm game by hand with npm run deploy), and LodeStar has no package.json, so it has no deploy script; exports are made by hand (src/hosting/godot/.dev/runbooks.json).",
+      "deployedBy": "Nobody. LodeStar has no zizd pipeline and no deploy script; exports are made by hand, as the export-linux runbook of src/hosting/godot says.",
       "rollback": "Not applicable: nothing is distributed. A local build is replaced by building an earlier commit.",
       "details": "Distribution at release is decided in the publish phase (DESIGN § Desktop build), with the credit line create-retro-game requires.",
       "evidenceStatus": "source-verified",
@@ -16,12 +16,22 @@
         {
           "path": "games/lodestar/docs/DESIGN.md",
           "symbol": "Desktop build"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Not here"
         }
       ],
       "links": [
         {
-          "path": ".github/scripts/changed-games.sh",
-          "label": "changed-games.sh"
+          "path": "games/lodestar/src/hosting/godot/desktop-build.md",
+          "label": "Desktop build (knowledge document)"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": "games/lodestar/src/hosting/godot#runbooks/export-linux"
         }
       ]
     }

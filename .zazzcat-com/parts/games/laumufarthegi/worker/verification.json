@@ -18,6 +18,7 @@
         "The vendored sign-in library matches its stamp",
         "The page is served to anyone, uncached, and the bare path redirects to BASE/",
         "Starting a room without a sign-in is 401 with the sign-in path; api/me says canHost false; a signed-in player gets 201 with a five-letter code, and api/me gives their name",
+        "With HOST_ROLE set, a signed-in player without the role gets 403 and api/me says canHost false; one with the role starts a room",
         "With HOST_SIGN_IN none anyone starts a room; another site's origin gets 403 and a GET gets 405",
         "The room socket needs a valid code (404), an upgrade (426) and this site's origin (403); other api paths are 404",
         "Paths outside the game are 404"
@@ -27,7 +28,7 @@
           "type": "automated",
           "path": "games/laumufarthegi/test/worker.test.ts",
           "command": "npm test",
-          "description": "Six node:test cases, one per criterion."
+          "description": "Seven node:test cases, one per criterion."
         }
       ],
       "evidenceStatus": "source-verified",

@@ -1,0 +1,36 @@
+{
+  "kind": "area",
+  "title": "Advent Calendar",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Advent Calendar",
+      "summary": "A storybook Advent calendar for phones and desktop browsers: 24 doors in a painted log house, each opening on its December day onto a short animated scene. It is served at icelander.net/games/fresh/advent-calendar/ to invited players only.",
+      "purpose": "Holds the whole calendar: the page (index.html) and its script (calendar.js), the art in assets/ and the code that paints it in art/, the Worker in worker/ that serves every file only to holders of the invite-only role games:advent-calendar, the headers in web/, and the Worker's tests in test/. It is one npm project and one Cloudflare Worker; build.mjs copies the page, its script and assets/ into dist/.",
+      "boundaries": [
+        "The roles games:advent-calendar and games:advent-calendar-dev are declared in the icelander.net repository and granted at icelander.net/private/admin; the login service checks them, not this folder.",
+        "No database and no API beyond me.json: which windows a player has opened, and a developer's preview setting, are kept in the browser's localStorage.",
+        "art/ is not part of the site: its tools need Node 22 and Google Chrome, and assets/ is their committed output."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/advent-calendar/README.md",
+          "symbol": "Files"
+        },
+        {
+          "path": "games/advent-calendar/worker/config.ts",
+          "symbol": "ROLE"
+        },
+        {
+          "path": "games/advent-calendar/wrangler.jsonc",
+          "symbol": "routes"
+        },
+        {
+          "path": "games/advent-calendar/build.mjs",
+          "symbol": "SITE"
+        }
+      ]
+    }
+  ]
+}

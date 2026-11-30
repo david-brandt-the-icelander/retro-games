@@ -76,21 +76,6 @@
           "symbol": "Risks and open questions"
         }
       ]
-    },
-    {
-      "id": "rig-extras",
-      "title": "glTF extras may not arrive as node metadata",
-      "summary": "Rigs would not load.",
-      "likelihood": "low",
-      "impact": "Ships without moving parts.",
-      "mitigation": "A sidecar <ship>.rig.json from the Blender script.",
-      "evidenceStatus": "documented",
-      "sources": [
-        {
-          "path": "games/lodestar/docs/DESIGN.md",
-          "symbol": "Risks and open questions"
-        }
-      ]
     }
   ]
 }

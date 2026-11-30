@@ -1,0 +1,108 @@
+{
+  "kind": "operation",
+  "title": "Advent Calendar Worker operations",
+  "description": "What the Worker answers: every path under /games/fresh/advent-calendar/ goes through it, and only GET and HEAD are allowed.",
+  "sources": [
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/advent-calendar/worker/config.ts",
+      "symbol": "lastOpenDay"
+    }
+  ],
+  "evidenceStatus": "source-verified",
+  "entities": [
+    {
+      "id": "serve-file",
+      "name": "Serve a file of the calendar",
+      "description": "The page, its script and its art, for invited players.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/advent-calendar/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET or HEAD /games/fresh/advent-calendar/… (the bare address redirects to its slash)",
+      "authorization": "Signed in to icelander.net with the invite-only role games:advent-calendar (AUTH.requireRole).",
+      "result": "The static asset, private: Cache-Control private, no-cache for HTML and private, max-age=3600 for the rest.",
+      "failures": [
+        "Signed out: a redirect to icelander.net's sign-in, which returns to the same address.",
+        "Signed in without games:advent-calendar: 403 with a page saying the calendar is for invited players.",
+        "Any other method: 405.",
+        "A path outside /games/fresh/advent-calendar/: 404."
+      ]
+    },
+    {
+      "id": "who-am-i",
+      "name": "Developer or not",
+      "description": "Tells the page whether its player is a developer.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/advent-calendar/calendar.js",
+          "symbol": "whoAmI"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/advent-calendar/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET /games/fresh/advent-calendar/me.json",
+      "authorization": "Signed in with games:advent-calendar.",
+      "result": "{ developer }: true when the player also holds games:advent-calendar-dev (AUTH.hasRole); Cache-Control private, no-store.",
+      "failures": [
+        "Signed out: a redirect to icelander.net's sign-in, which returns to the same address.",
+        "Signed in without games:advent-calendar: 403 with a page saying the calendar is for invited players."
+      ]
+    },
+    {
+      "id": "backdrop",
+      "name": "A window's backdrop",
+      "description": "What a window looks onto, held back before its day.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/advent-calendar/worker/config.ts",
+          "symbol": "lastOpenDay"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/advent-calendar/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET /games/fresh/advent-calendar/assets/bg-NN.webp",
+      "authorization": "Signed in with games:advent-calendar; before day NN only holders of games:advent-calendar-dev.",
+      "result": "The image, as for any other file.",
+      "failures": [
+        "Signed out: a redirect to icelander.net's sign-in, which returns to the same address.",
+        "Signed in without games:advent-calendar: 403 with a page saying the calendar is for invited players.",
+        "Not a developer, and NN is later than lastOpenDay (December's day where the date is furthest ahead, UTC+14; 0 outside December): 403 \"This window isn't open yet.\"."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/advent-calendar#feature",
+      "relationship": "The date rule and the developer features these routes carry."
+    },
+    {
+      "ref": "games/advent-calendar#component",
+      "relationship": "The Worker is a component there."
+    }
+  ]
+}

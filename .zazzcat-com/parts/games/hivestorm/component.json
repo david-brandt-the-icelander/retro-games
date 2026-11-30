@@ -26,7 +26,7 @@
     {
       "id": "client",
       "name": "Browser game",
-      "responsibility": "The engine, drawing, input, sound, menus and, where it has them, online play.",
+      "responsibility": "The engine, drawing, input, sound, the title and table screens, the high-score client and online play.",
       "area": "games/hivestorm/src",
       "diagram": "games/hivestorm/src#component"
     },
@@ -40,7 +40,7 @@
     {
       "id": "hub",
       "name": "Games hub",
-      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in, /me, the multiplayer lobby and one WebSocket relay per online match.",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker), outside this repository: the multiplayer page where online games start, one WebSocket relay per online match, and the /games/play.js script the page loads.",
       "external": true
     },
     {

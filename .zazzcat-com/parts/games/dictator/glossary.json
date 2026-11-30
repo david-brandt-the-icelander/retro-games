@@ -361,7 +361,7 @@
     {
       "id": "games-hub",
       "title": "Games hub",
-      "summary": "The site's games Worker in another repository: the sign-in pages under /auth/, /games/me and /games/play.js.",
+      "summary": "The site's games Worker at icelander.net/games, in another repository: /games/me and /games/play.js.",
       "aliases": [
         "recreations"
       ],
@@ -369,6 +369,10 @@
         {
           "path": "games/dictator/src/scores.ts",
           "symbol": "ME"
+        },
+        {
+          "path": "games/dictator/public/index.html",
+          "symbol": "/games/play.js"
         }
       ]
     }

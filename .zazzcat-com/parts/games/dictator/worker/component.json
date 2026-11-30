@@ -162,7 +162,7 @@
       "from": "signin",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "ACCOUNTS.session(cookie, \"games\") on every request."
+      "description": "ACCOUNTS.session(cookie, \"site\") for the game's page and every POST under the API."
     }
   ]
 }

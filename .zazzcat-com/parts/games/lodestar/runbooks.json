@@ -15,7 +15,7 @@
         "cargo build (the GDExtension library Godot loads)",
         "godot --headless --path . --import, once, before the first run",
         "godot --path . to play, or godot -e --path . for the editor",
-        "From the repository root: python3 Meta/Agents/Skills/validate_diagrams.py and python3 Meta/Agents/Knowledge/validate_knowledge.py"
+        "From the repository root: python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json"
       ],
       "verify": "cargo test passes and the title shows.",
       "evidenceStatus": "documented",
@@ -27,6 +27,10 @@
         {
           "path": "games/lodestar/rust-toolchain.toml",
           "symbol": "channel"
+        },
+        {
+          "path": "games/lodestar/docs/DESIGN.md",
+          "symbol": "Testing"
         }
       ]
     },

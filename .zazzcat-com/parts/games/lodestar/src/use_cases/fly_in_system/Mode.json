@@ -156,5 +156,6 @@
       "trigger": "Press::Quit",
       "action": "Reset the flight state."
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

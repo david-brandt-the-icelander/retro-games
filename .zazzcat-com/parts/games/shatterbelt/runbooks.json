@@ -70,7 +70,7 @@
         "Try it locally: npx wrangler d1 execute shatterbelt-scores --local --file worker/migrations/<file>",
         "Apply it to production before merging, and say so in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The local database takes the migration, the pull request's description acknowledges it (docs/database-migrations.md), and the zizd deploy step's migration gate then lets the game deploy.",
       "evidenceStatus": "documented",
       "sources": [
         {

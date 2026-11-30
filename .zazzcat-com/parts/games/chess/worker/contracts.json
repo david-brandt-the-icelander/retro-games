@@ -13,7 +13,7 @@
       ],
       "guarantees": [
         "Bodies are the shapes in shared/protocol.ts: Me, Lobby, Challenge, Contact, GameView with its events",
-        "Errors are JSON { error } with 400, 401, 403, 404, 409, 422, 429 or 500",
+        "The API's own errors are JSON { error } with 400, 401, 403, 404, 409, 422, 429 or 500; a missing profile picture is a plain-text 404, and the live route's refusals (426, 403) are plain text",
         "Responses are not cached (Cache-Control: no-store), except profile pictures (private, a day)",
         "Every route but me needs a sign-in; a POST must be JSON from this origin",
         "A cookie (site_session) or, for desktop builds, Authorization: Bearer identifies the player"

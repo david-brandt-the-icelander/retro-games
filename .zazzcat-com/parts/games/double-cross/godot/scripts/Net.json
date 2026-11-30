@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Net",
   "title": "Net session",
-  "description": "A browser's session: from the menu, through the briefing room, into matches and back.",
+  "description": "A browser's session in the Net autoload (scripts/net.gd): from the menu, through the briefing room, into matches and back. The state is derived from transport, _welcomed and in_game.",
   "sources": [
     {
       "path": "games/double-cross/godot/scripts/net.gd",
@@ -11,6 +11,14 @@
     {
       "path": "games/double-cross/godot/scripts/net.gd",
       "symbol": "in_game"
+    },
+    {
+      "path": "games/double-cross/godot/scripts/net.gd",
+      "symbol": "_relay_message"
+    },
+    {
+      "path": "games/double-cross/godot/scripts/net.gd",
+      "symbol": "_lost"
     }
   ],
   "states": [
@@ -53,8 +61,8 @@
     {
       "from": "connecting",
       "to": "menu",
-      "trigger": "refused / closed",
-      "action": "The match is missing or not this player's; the reason is shown."
+      "trigger": "refused / connection failed",
+      "action": "The relay refuses (the match is missing or not this player's) or the ENet connection fails; the reason is shown."
     },
     {
       "from": "briefing",

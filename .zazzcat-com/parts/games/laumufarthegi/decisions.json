@@ -6,7 +6,7 @@
       "id": "invited-hosts-open-link",
       "title": "Invited hosts start rooms; anyone with the link plays",
       "summary": "Starting a room needs icelander.net's sign-in with the invite-only role games:laumufarthegi. Everyone else joins a room from its link with just a name and no login.",
-      "status": "decided",
+      "status": "accepted",
       "context": "Every other game on icelander.net/games serves its page only to signed-in players with the games:play role. Laumufarþegi is a party game for a group, often colleagues: the owner wants the host to paste a link in a Teams chat and everyone to join from it at once, without each of them signing in to icelander.net first. Starting rooms with no sign-in at all would leave the Worker open to anyone creating rooms.",
       "options": [
         {

@@ -9,8 +9,8 @@
       "purpose": "Holds the whole game: the Rust workspace (the lodestar-core crate in src/, and the infrastructure, bridge and GDExtension crates beside it), the Godot project that presents it, the clean-room design documents in docs/, the ship assets and the workspace tests. It is built with cargo and run or exported by Godot; there is no server and no web build.",
       "boundaries": [
         "The rules come only from docs/RULES.md and the knowledge documents beside the code; the private baseline the spec was written from is never read or copied here.",
-        "Its feature, use-case and component Markdown documents are the primary record of what is built (knowledge-driven development); these .dev files describe folders and link to them.",
-        "It is not an npm project, so the repository's game workflow (.github/scripts/changed-games.sh lists only games with a package.json) neither tests nor deploys it."
+        "Its feature, use-case and component Markdown documents beside the code are the primary record of what is built, with knowledge-driven development's marks; its zspace documents describe the folders and link to them.",
+        "Nothing builds, tests or deploys it automatically: it is not an npm project, so it has no zizd pipeline (.zazzle/zizd/README.md § Not here), and the repository's GitHub Actions workflows were removed. cargo test is run by hand in its folder."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -29,6 +29,10 @@
         {
           "path": "games/lodestar/README.md",
           "symbol": "Develop"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Not here"
         }
       ],
       "links": [

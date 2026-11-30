@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Screen",
   "title": "MEG screen state diagram",
-  "description": "Which screen the game is on. The page runs one animation loop; the state decides whether the world is simulated, shown behind a menu, or frozen. The machine is the state variable in public/meg.js.",
+  "description": "Which screen the game is on: the module-level variable state in public/meg.js (there is no class). The page runs one animation loop; the state decides whether the world is simulated, shown behind a menu, or frozen.",
   "sources": [
     {
       "path": "games/meg/public/meg.js",

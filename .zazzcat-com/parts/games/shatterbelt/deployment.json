@@ -72,7 +72,7 @@
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
-      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles, asked on every request. The Worker reaches it only through a service binding."
+      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles, asked for the game's page and the two POST routes of the API. The Worker reaches it only through a service binding."
     }
   ],
   "artifacts": [

@@ -93,7 +93,7 @@
     {
       "id": "take-challenge",
       "name": "Take the invitation in the address",
-      "description": "The ?challenge=ID the page was opened with, once.",
+      "description": "The ?challenge=ID the page was opened with.",
       "sources": [
         {
           "path": "games/chess/bridge/main.ts",
@@ -111,7 +111,7 @@
       "action": "command",
       "transport": "window.chessBridge.takeChallenge(), called by Api.challenge_in_address when the game starts",
       "authorization": "None.",
-      "result": "The id (8 to 40 lowercase letters and digits), and the address without it; \"\" if there was none or it was already taken.",
+      "result": "The id (8 to 40 lowercase letters and digits), and the address without it; \"\" if there was none. The bridge keeps the id: a second call returns it again, and returnPath() still carries it, so signing in comes back to the invitation.",
       "failures": [
         "An id of another shape is ignored: \"\"."
       ]
@@ -141,7 +141,7 @@
       "action": "command",
       "transport": "window.chessBridge.navigate(url), called by Api.sign_in with auth/login/{provider}?return= returnPath()",
       "authorization": "None.",
-      "result": "The page is left; an invitation not yet taken survives in the return address.",
+      "result": "The page is left; an invitation the page was opened with survives in the return address, taken or not.",
       "failures": []
     }
   ],

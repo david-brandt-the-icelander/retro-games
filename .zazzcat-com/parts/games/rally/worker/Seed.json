@@ -1,8 +1,8 @@
 {
   "kind": "state",
   "id": "Seed",
-  "title": "Issued seed state diagram",
-  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The machine is A row of the D1 table games (worker/schema.sql), written by worker/index.ts.",
+  "title": "Issued game state diagram",
+  "description": "One row of the D1 table games: a one-player match the server issued a seed for, so it can replay the match before listing its score. A row is claimed at most once. The machine is a games row (worker/schema.sql), which worker/index.ts reads as game in submitScore and writes in issueGame and submitScore. A row older than 24 hours is refused (409) even before it is deleted. Named Seed, as in the other games' Workers: the row has no type of its own in the code.",
   "sources": [
     {
       "path": "games/rally/worker/index.ts",
@@ -54,7 +54,7 @@
       "from": "issued",
       "to": "deleted",
       "trigger": "POST api/game, for any game",
-      "guard": "created more than SEED_LIFETIME_MS (24 hours) ago",
+      "guard": "unused, and created more than SEED_LIFETIME_MS (24 hours) ago",
       "action": "DELETE FROM games WHERE used = 0 AND created < now − 24 h."
     }
   ]

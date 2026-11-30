@@ -254,8 +254,8 @@
         },
         {
           "atStep": "news",
-          "condition": "A faction rises, and the player fights, choosing a helper from the list (1–6).",
-          "outcome": "Overthrown, and the reign ends; or the revolt is crushed, the player may punish the rebels (Y), and the month goes on to the report offer.",
+          "condition": "A faction rises, and the player fights: alone if no group is above the threshold, otherwise with the helper chosen from the list (1–6).",
+          "outcome": "Overthrown, and the reign ends; or the revolt is crushed, the player may punish the rebels (Y), and the month goes on to the report offer. Choosing a group not on the list is a joke: the President runs on foot, without the helicopter.",
           "sources": [
             {
               "path": "games/dictator/src/engine/flow.ts",
@@ -264,6 +264,10 @@
             {
               "path": "games/dictator/src/engine/rules.ts",
               "symbol": "revoltCrushed"
+            },
+            {
+              "path": "games/dictator/src/engine/rules.ts",
+              "symbol": "helpers"
             }
           ]
         },

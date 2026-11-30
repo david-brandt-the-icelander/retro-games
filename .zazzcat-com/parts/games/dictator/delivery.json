@@ -11,10 +11,10 @@
       "deployedBy": "The owner, from their own machine: `npm run deploy` in games/dictator (npm run build, then wrangler deploy; it does not run the tests first), with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys from GitHub's runners: the Deploy workflow was removed (the owner's decision, 2026-11-21).",
       "approvals": [
         "The owner's decision: nothing deploys on its own, and only the owner runs the deploy.",
-        "A pull request, tested by CI, for anything that reaches main: main accepts nothing else."
+        "A pull request for anything that reaches main (AGENTS.md); no pull-request check runs since the GitHub Actions workflows were removed (2026-11-26)."
       ],
       "rollback": "No rollback is recorded: check out an earlier commit and run npm run deploy again, or roll back the Worker's version in Cloudflare. A database migration is not undone by this; migrations are written so the previous code keeps working (docs/database-migrations.md).",
-      "details": "The Worker's routes run ahead of the games hub's less specific icelander.net/games/*. workers_dev and preview_urls are off, so there is no other address. The database was created once by hand from worker/schema.sql; since then it changes only through worker/migrations/.",
+      "details": "The Worker's routes run ahead of the games hub's less specific icelander.net/games/*. workers_dev and preview_urls are off, so there is no other address. The database was created once by hand from worker/schema.sql; since then it changes only through worker/migrations/. A zizd pipeline named dictator (.zazzle/zizd/README.md) describes a build step and a deploy step with the database migration gate; docs/database-migrations.md says the pipelines are not registered yet, so deploys are by hand.",
       "evidenceStatus": "documented",
       "sources": [
         {
@@ -28,6 +28,14 @@
         {
           "path": "games/dictator/package.json",
           "symbol": "scripts.deploy"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "dictator"
+        },
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Database migrations"
         }
       ],
       "relationships": [

@@ -5,7 +5,7 @@
     {
       "id": "godot",
       "title": "Godot Engine 4.7",
-      "summary": "The engine the client is made in (MIT); the build and CI use 4.7.2 with its web export templates.",
+      "summary": "The engine the client is made in (MIT); the README, the zizd build step and the owner's deploy use 4.7.2 with its export templates.",
       "relevance": "project.godot targets 4.7 with the Compatibility renderer; build.mjs exports with the Web preset.",
       "url": "https://docs.godotengine.org/en/stable/",
       "sources": [
@@ -18,7 +18,7 @@
           "symbol": "export-release"
         },
         {
-          "path": ".github/workflows/game.yml",
+          "path": ".zazzle/zizd/build/Dockerfile",
           "symbol": "GODOT_VERSION"
         }
       ]

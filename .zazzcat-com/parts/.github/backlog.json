@@ -9,7 +9,7 @@
       "type": "improvement",
       "acceptanceCriteria": [
         "A script in .github/scripts/ lists every feature with no capability or use case among its related views, and every operation with no capability.",
-        "ci.yml runs it, once the behaviour-chain item in games/ has left it nothing to report."
+        "It is run before finishing, with the zspace checker (AGENTS.md), once the behaviour-chain item in games/ has left it nothing to report."
       ],
       "origin": {
         "kind": "conversation",
@@ -21,7 +21,15 @@
       "evidenceStatus": "proposed",
       "sources": [
         {
-          "path": "Meta/Agents/Skills/validate_diagrams.py"
+          "path": "Meta/Agents/Zspace/check.py",
+          "symbol": "check"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "part-of",
+          "ref": ".#plan/explorer-showcase",
+          "description": "Phase 4 of the plan."
         }
       ]
     }

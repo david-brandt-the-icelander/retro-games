@@ -92,7 +92,7 @@
     {
       "id": "coding-agent",
       "name": "Coding agent",
-      "description": "Agent.",
+      "description": "An AI coding agent working in a checkout of the repository on the owner's behalf, following `AGENTS.md`.",
       "sources": [
         {
           "path": "AGENTS.md",
@@ -117,12 +117,12 @@
       ],
       "actorKind": "agent",
       "goals": [
-        "To get a change checked and onto main through a pull request: [Ship a change to a game](.github#use-case), `ship-a-change`.",
+        "To get a change onto main through a pull request, with the game's tests and the zspace checker passing: [Ship a change to a game](.#use-case), `ship-a-change`.",
         "To apply a game's database migration to production, at the owner's request, without losing a way back: [Migrate a game's database](docs#use-case), `migrate-a-database`."
       ],
       "details": "Evidence: `AGENTS.md` (`Agent instructions`: the single set of instructions for every agent working in the repository; work on a branch and open a pull request), `CLAUDE.md`, `.claude/skills/` (the skills an agent uses to make or audit a game), `docs/database-migrations.md` (written to the agent that applies a migration: \"stop and ask the owner\"), `AGENTS.md` (`LodeStar`: the implementer and spec-and-verify roles)",
       "reach": [
-        "A checkout of the repository: each game's `npm install` and `npm test` (or `cargo test` for LodeStar), the validators in `Meta/`, `git` and `gh` to push a branch and open a pull request, and `wrangler` against the remote databases only when the owner asks."
+        "A checkout of the repository: each game's `npm install` and `npm test` (or `cargo test` for LodeStar), the zspace checker in `Meta/Agents/Zspace/`, `git` and `gh` to push a branch and open a pull request, and `wrangler` against the remote databases only when the owner asks."
       ],
       "notToBeConfusedWith": [
         "The [Owner](.#actor/owner), who decides what goes live and merges. The repository does not tell an agent from a person: both open the same pull requests and run the same checks. The difference is in `AGENTS.md`, which tells agents not to deploy or touch the remote databases unless the owner asks."
@@ -131,7 +131,7 @@
     {
       "id": "owner",
       "name": "Owner",
-      "description": "Person in a role.",
+      "description": "The person who owns the repository and the site: decides what goes live, merges, deploys and answers the open decisions.",
       "sources": [
         {
           "path": "AGENTS.md",
@@ -148,13 +148,13 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To see a change to a game live on icelander.net, after it has been checked: [Ship a change to a game](.github#use-case), `ship-a-change`.",
+        "To see a change to a game live on icelander.net: [Ship a change to a game](.#use-case), `ship-a-change`.",
         "To have a game's live database changed only when they ask, and to decide themselves whether to undo it: [Migrate a game's database](docs#use-case), `migrate-a-database`.",
-        "To answer the questions only they can answer, as open decisions: [the repository's](.#decisions), [every game's](games#decisions), and each game's own `.#decisions`."
+        "To answer the questions only they can answer, as open decisions: [the repository's](.#decisions), [the scripts'](.github#decisions), [every game's](games#decisions), and each game's own `decisions`."
       ],
       "details": "Evidence: `AGENTS.md` (`Agent instructions`: never deploy, or run `wrangler` against the remote databases, unless the owner asks; merging deploys nothing, and the owner deploys each game with `npm run deploy`), `README.md` (`Deploying`: from the owner's own machine), `docs/database-migrations.md` (`Applying it to production`: only when the owner has asked for the change to go live; `When something went wrong`: only the owner decides on a restore), the `decisions` records whose `waitingOn` is the owner (listed by the explorer's Waiting panel)",
       "reach": [
-        "GitHub: pull requests to merge. Their own computer: `npm run deploy` in a game's folder, which deploys it. Cloudflare, with the account's credentials, for what the workflows never do (deploys, database migrations, secrets)."
+        "GitHub: pull requests to merge. Their own computer: `npm run deploy` in a game's folder, which deploys it. Cloudflare, with the account's credentials, for deploys, database migrations and secrets."
       ],
       "notToBeConfusedWith": [
         "The [Coding agent](.#actor/coding-agent), which makes and checks changes and applies migrations at the owner's request, and the [Player](.#actor/player): the code knows players by their icelander.net sign-in and the `games:play` role, and knows nothing of the owner, whose authority comes from GitHub and Cloudflare, outside the games."
@@ -163,7 +163,7 @@
     {
       "id": "pilot",
       "name": "Pilot",
-      "description": "Person in a role.",
+      "description": "A person playing LodeStar, the desktop space trading and combat game, on their own computer.",
       "sources": [
         {
           "path": "games/lodestar/src/use_cases/fly_in_system/mod.rs",
@@ -184,9 +184,7 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To fly their ship in a star system and choose which laser mount fires, fight, trade at stations, jump between systems and keep their progress by saving: [Fly in a system](../games/lodestar/src/use_cases/fly_in_system/fly_in_system.md).",
-        "To see and drive all of it from the keyboard: [the game scene and its keys](../games/lodestar/src/presentation/game/game.md), [the panels](../games/lodestar/src/presentation/ui/ui.md), [the HUD](../games/lodestar/src/presentation/hud/hud.md).",
-        "Goal by goal (start playing, trade, buy equipment, save, launch, fight, jump, dock, abandon ship): [LodeStar's use cases](games/lodestar/src/use_cases/fly_in_system#use-case).",
+        "To fly their ship in a star system, fight, trade at stations, buy equipment, jump between systems and keep their progress by saving, goal by goal from the keyboard: [LodeStar's use cases](games/lodestar/src/use_cases/fly_in_system#use-case).",
         "Over a session: a trading run, and losing the ship ([LodeStar's journeys](games/lodestar#user-journey), `trading-run` and `losing-the-ship`)."
       ],
       "details": "Evidence: `games/lodestar/src/use_cases/fly_in_system/mod.rs` (`InputRecord`, `HeldActions`, `Press`), `games/lodestar/src/presentation/bridge/src/sim_host.rs` (`held_actions`, `SimHost::press` and the other press methods), `games/lodestar/src/presentation/game/game.gd` (`handle_key`), `games/lodestar/project.godot` (`[input]`: the flight, weapon, travel, screen, pause and camera actions)",
@@ -197,7 +195,7 @@
     {
       "id": "player",
       "name": "Player",
-      "description": "Person in a role.",
+      "description": "A person playing one of the games on icelander.net (or one of the desktop downloads), usually signed in to icelander.net with the role the game's Worker asks for.",
       "sources": [
         {
           "path": "games/rally/worker/index.ts",
@@ -247,7 +245,7 @@
     {
       "id": "room-host",
       "name": "Room host",
-      "description": "Person in a role.",
+      "description": "A person who starts a Laumufarþegi room and runs the game in it for the group.",
       "sources": [
         {
           "path": "games/laumufarthegi/worker/index.ts",
@@ -267,7 +265,7 @@
         "To start a Laumufarþegi room and get a group into it from one shared link, for example in a Teams chat: [the page's use cases](games/laumufarthegi/web#use-case), `start-a-room`; [journeys](games/laumufarthegi#user-journey), `host-a-game`.",
         "To set the game up for the group (rounds, timers, difficulty, child-friendly topics), pace it round by round, remove someone who should not be there, and end it: [use cases](games/laumufarthegi/web#use-case), `run-the-game`; [features](games/laumufarthegi/shared#feature), `host-controls`."
       ],
-      "details": "Evidence: `games/laumufarthegi/worker/index.ts` (`mayHost`, `createRoom`: starting a room needs a sign-in to icelander.net with the `games:play` role unless `HOST_SIGN_IN` is `none`), `games/laumufarthegi/shared/game.ts` (`State.hostId`, `newRoom`: whoever starts a room is its host; `act`: settings, start, next, end, kick and resetTopics are the host's alone; `claimHost`: another player becomes host once the host has been away `HOST_GRACE_MS`), `games/laumufarthegi/web/app.ts` (`homeScreen`, `lobbyScreen`, `settingsCard`, `hostBar`)",
+      "details": "Evidence: `games/laumufarthegi/worker/index.ts` (`mayHost`, `createRoom`: starting a room needs a sign-in to icelander.net with the role `HOST_ROLE` (`games:play` by default; `wrangler.jsonc` sets `games:laumufarthegi`) unless `HOST_SIGN_IN` is `none`), `games/laumufarthegi/shared/game.ts` (`State.hostId`, `newRoom`: whoever starts a room is its host; `act`: settings, start, next, end, kick and resetTopics are the host's alone; `claimHost`: another player becomes host once the host has been away `HOST_GRACE_MS`), `games/laumufarthegi/web/app.ts` (`homeScreen`, `lobbyScreen`, `settingsCard`, `hostBar`)",
       "reach": [
         "Laumufarþegi's page at icelander.net/games/laumufarthegi/, on a phone or a computer; signed in to icelander.net with the invite-only role `games:laumufarthegi` (the Worker's `HOST_ROLE`), unless `HOST_SIGN_IN` is `none`. After that, the room's WebSocket, like every player."
       ],
@@ -278,7 +276,7 @@
     {
       "id": "visitor",
       "name": "Visitor",
-      "description": "Person in a role.",
+      "description": "Someone reading Gobble Gobble's public high-score page, without signing in.",
       "sources": [
         {
           "path": "games/lundey/worker/index.ts",
@@ -308,7 +306,7 @@
   ],
   "relatedViews": [
     {
-      "ref": ".github#use-case",
+      "ref": ".#use-case",
       "relationship": "Serves this actor."
     },
     {
@@ -414,6 +412,10 @@
     {
       "ref": "games/lundey/worker#use-case",
       "relationship": "Serves this actor."
+    },
+    {
+      "ref": ".github#decisions",
+      "relationship": "Open decisions waiting on the owner."
     }
   ]
 }

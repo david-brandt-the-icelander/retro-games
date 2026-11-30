@@ -1,0 +1,109 @@
+{
+  "kind": "deployment",
+  "title": "Advent Calendar deployment diagram",
+  "description": "How the calendar runs: one Cloudflare Worker with static assets and no storage, run first for every path on the route icelander.net/games/fresh/advent-calendar*. The browser runs the whole calendar.",
+  "sources": [
+    {
+      "path": "games/advent-calendar/wrangler.jsonc",
+      "symbol": "advent-calendar"
+    },
+    {
+      "path": "games/advent-calendar/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/advent-calendar/package.json",
+      "symbol": "scripts.deploy"
+    },
+    {
+      "path": "vendor/icelander-auth/index.js",
+      "symbol": "createAuth"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "name": "Player's browser",
+      "kind": "client",
+      "description": "Runs the page and keeps the opened windows (and a developer's preview setting) in localStorage.",
+      "actor": ".#actor/player"
+    },
+    {
+      "id": "edge",
+      "name": "Cloudflare edge",
+      "kind": "host",
+      "description": "Runs the Worker on the route icelander.net/games/fresh/advent-calendar* and holds the static assets from ./dist."
+    },
+    {
+      "id": "worker",
+      "name": "advent-calendar Worker",
+      "kind": "process",
+      "description": "worker/index.ts, run first for every path (run_worker_first: true)."
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "kind": "external-service",
+      "description": "In the icelander.net repository: who holds the site_session cookie and their games: roles, asked on every request through a service binding."
+    },
+    {
+      "id": "fonts",
+      "name": "Google Fonts",
+      "kind": "external-service",
+      "description": "Serves the page's fonts."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "page",
+      "name": "index.html, calendar.js and assets/",
+      "source": "games/advent-calendar/index.html",
+      "deployedTo": "edge",
+      "description": "The page, its script and the art, copied into dist/games/fresh/advent-calendar/ by build.mjs."
+    },
+    {
+      "id": "headers",
+      "name": "_headers",
+      "source": "games/advent-calendar/web/_headers",
+      "deployedTo": "edge",
+      "description": "The Content-Security-Policy and the other headers."
+    },
+    {
+      "id": "script",
+      "name": "Worker script",
+      "source": "games/advent-calendar/worker/index.ts",
+      "deployedTo": "worker",
+      "description": "The fetch handler and vendor/icelander-auth, bundled by wrangler."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "edge",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Routes icelander.net/games/fresh/advent-calendar* to the Worker."
+    },
+    {
+      "from": "browser",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS: the page, its art and me.json."
+    },
+    {
+      "from": "browser",
+      "to": "fonts",
+      "kind": "connects-to",
+      "description": "HTTPS: the stylesheet and font files."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS (entrypoint Internal)."
+    }
+  ]
+}

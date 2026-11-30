@@ -99,7 +99,7 @@
       "from": "router",
       "to": "signin",
       "kind": "depends-on",
-      "description": "AUTH.currentUser and AUTH.hasRole (games:play) in mayHost; signInPath for the answer; sameOrigin before starting a room."
+      "description": "AUTH.currentUser and AUTH.hasRole with HOST_ROLE (default games:play; games:laumufarthegi as deployed) in mayHost; signInPath for the answer; sameOrigin before starting a room."
     },
     {
       "from": "router",

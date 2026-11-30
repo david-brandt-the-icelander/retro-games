@@ -7,11 +7,11 @@
       "title": "The repository's vision, stakeholders and roadmap",
       "summary": "Only the owner can say what retro-games is for, who it serves and what comes next.",
       "status": "open",
-      "context": "The explorer's Direction group (vision, stakeholders, risks, roadmap) is empty for the repository; only LodeStar has stakeholders and risks. The README says the games are recreations made with the help of AI, and the root folder record links them to icelander.net, but the knowledge catalogue forbids inventing intent.",
+      "context": "The explorer's Direction group (vision, stakeholders, risks, roadmap) is empty for the repository; only LodeStar has stakeholders and risks. The README says the games are recreations made with the help of AI, served on icelander.net, but intent is not to be invented: a vision comes from the owner.",
       "options": [
         {
           "title": "The owner states them",
-          "consequences": "A sentence or two each becomes vision.json, stakeholders.json and roadmap.json in the root's .dev, with the owner as origin."
+          "consequences": "A sentence or two each becomes the root's vision, stakeholders and roadmap documents, with the owner as origin."
         },
         {
           "title": "Leave the Direction group empty",
@@ -33,29 +33,33 @@
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "README.md"
-        },
-        {
-          "path": ".#area",
-          "symbol": "folder"
+          "path": "README.md",
+          "symbol": "retro-games"
         }
       ],
-      "x-icelander-recommendation": "The owner states them."
+      "x-icelander-recommendation": "The owner states them.",
+      "relationships": [
+        {
+          "relation": "relates-to",
+          "ref": ".#area/folder",
+          "description": "What the repository holds today."
+        }
+      ]
     },
     {
       "id": "document-skills",
-      "title": "Document .claude/skills in .dev folders?",
-      "summary": "The clean-room skills carry the owner's process for making a game and the clean-room scripts, and have no .dev folder.",
+      "title": "Describe .claude/skills in the zspace?",
+      "summary": "The clean-room skills carry the owner's process for making a game and the clean-room scripts, and the zspace says nothing about them beyond a component of the root.",
       "status": "open",
-      "context": "AGENTS.md has every folder document itself, and lists the folders that get diagrams without naming .claude/skills/. Its SKILL.md files describe a journey with an approval gate after each phase, and its scripts are command-line entrypoints. The skills are copied into new games' design work; a .dev folder inside the web template would be copied into each new game.",
+      "context": "AGENTS.md has each folder document itself in the zspace, but .claude/skills/ has no area there. Its SKILL.md files describe a journey with an approval gate after each phase, and its scripts are command-line entrypoints. The zspace lives in .zazzcat-com/, so describing the skills puts nothing inside the web template that new games copy.",
       "options": [
         {
-          "title": "Yes, except inside the web template",
-          "consequences": "The explorer shows the owner's journey for making a game and the clean-room checks as a capability."
+          "title": "Yes",
+          "consequences": "The explorer shows the owner's journey for making a game, and the clean-room checks as a capability with an operation per script."
         },
         {
           "title": "No",
-          "consequences": "The skills stay described only by their SKILL.md files, which the explorer does not show."
+          "consequences": "The skills stay described only by their SKILL.md files and one component of the root."
         }
       ],
       "waitingOn": "The owner",
@@ -74,28 +78,29 @@
       "sources": [
         {
           "path": "AGENTS.md",
-          "symbol": "Architecture diagrams and knowledge files"
+          "symbol": "The zspace: this repository's description of itself"
         },
         {
-          "path": ".claude/skills/create-retro-game/SKILL.md"
+          "path": ".claude/skills/create-retro-game/SKILL.md",
+          "symbol": "create-retro-game"
         }
       ],
-      "x-icelander-recommendation": "Yes, except inside the web template."
+      "x-icelander-recommendation": "Yes."
     },
     {
       "id": "vendor-auth-views",
       "title": "Where vendor/icelander-auth is described",
-      "summary": "The vendored sign-in library must stay identical to its icelander.net copy, so a .dev folder cannot simply be added here.",
+      "summary": "The vendored sign-in library must stay identical to its icelander.net copy, so it is described here only as a component of the root.",
       "status": "open",
       "context": "vendor/icelander-auth/STAMP.json records each file's hash, and AGENTS.md says to change the library in the icelander.net repository and copy it with packages/icelander-auth/sync.sh, never here. Until it is decided, the root's component diagram describes the library.",
       "options": [
         {
           "title": "Describe it upstream",
-          "consequences": "packages/icelander-auth/ in icelander.net gets a .dev folder, and the sync brings it here with the code."
+          "consequences": "icelander.net's own zspace describes packages/icelander-auth/, and this zspace points at it with a related entry."
         },
         {
           "title": "Describe it from the root only",
-          "consequences": "The root component diagram names it, and the folder itself shows nothing in the explorer."
+          "consequences": "The root component diagram names it, and vendor/icelander-auth has no area of its own."
         }
       ],
       "waitingOn": "The owner",
@@ -108,7 +113,8 @@
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "vendor/icelander-auth/STAMP.json"
+          "path": "vendor/icelander-auth/STAMP.json",
+          "symbol": "files"
         },
         {
           "path": "AGENTS.md",

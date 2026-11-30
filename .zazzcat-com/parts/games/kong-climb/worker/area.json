@@ -1,0 +1,42 @@
+{
+  "kind": "area",
+  "title": "Worker",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Worker",
+      "summary": "The Cloudflare Worker: serves the built game to signed-in players, keeps the replay-checked high-score table in D1, and shows the table to anyone.",
+      "purpose": "Answers every request on the game's route (handler.ts): the table as JSON and as a public page in icelander.net's look (scores-page.ts, look.ts); seeds and score submissions for signed-in players (scores.ts), replaying each game with src/engine before recording it; and the page and its files from the static assets, behind icelander.net's sign-in and the role games:play.",
+      "boundaries": [
+        "Its database is kong-climb-scores (binding DB); schema.sql describes a fresh one. Only a name, chosen by the player and cleaned by src/client/name.ts, is kept about anyone.",
+        "Never trusts a score from the browser: it records only what its own replay reaches.",
+        "The sign-in is checked with vendor/icelander-auth, which is icelander.net's and never edited here.",
+        "The standalone environment in wrangler.jsonc (OPEN \"1\", no database, no login service) serves the same game to anyone at the root of a workers.dev address, without the table.",
+        "config.ts holds the address and the role in a module of their own."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/kong-climb/worker/scores.ts",
+          "symbol": "submitScore"
+        },
+        {
+          "path": "games/kong-climb/worker/config.ts",
+          "symbol": "ROLE"
+        },
+        {
+          "path": "games/kong-climb/worker/schema.sql",
+          "symbol": "scores"
+        },
+        {
+          "path": "games/kong-climb/wrangler.jsonc",
+          "symbol": "env.standalone"
+        }
+      ]
+    }
+  ]
+}

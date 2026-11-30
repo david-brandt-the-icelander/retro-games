@@ -8,10 +8,10 @@
       "summary": "The shatterbelt Worker at icelander.net/games/retro/shatterbelt* and icelander.net/retro-games/shatterbelt*, with its static game and the D1 database shatterbelt-scores.",
       "environment": "production",
       "purpose": "The game players reach at icelander.net/games/retro/shatterbelt/ and its public scores page.",
-      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/shatterbelt, with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys from GitHub's runners: the Deploy workflow was removed (the owner's decision, 2026-11-21).",
+      "deployedBy": "The owner, from their own machine: `npm run deploy` in games/shatterbelt, with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys on a push to main. The zizd pipeline for this game (.zazzle/zizd/) also has a deploy step, which uploads the build step's artifacts after its migration gate.",
       "approvals": [
         "The owner's decision: nothing deploys on its own, and only the owner runs the deploy.",
-        "A pull request, tested by CI, for anything that reaches main: main accepts nothing else."
+        "A pull request for anything that reaches main."
       ],
       "rollback": "No rollback is recorded: check out an earlier commit and run npm run deploy again, or roll back the Worker's version in Cloudflare. A database migration is not undone by this; migrations are written so the previous code keeps working (docs/database-migrations.md).",
       "details": "The Worker's routes run ahead of the games hub's less specific icelander.net/games/*. workers_dev and preview URLs are off. Its migrations delete the Durable Object class Room, which held online rooms before they moved to the games hub; both migration entries stay, because Cloudflare applies them in order. The database was first created from worker/schema.sql by hand.",
@@ -28,6 +28,10 @@
         {
           "path": "games/shatterbelt/package.json",
           "symbol": "scripts.deploy"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The deploy step"
         }
       ],
       "relationships": [

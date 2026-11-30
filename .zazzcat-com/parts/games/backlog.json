@@ -11,7 +11,7 @@
         "packages/game-kit/ is its own npm project with tests, holding online/ (online.ts), names/ (Samosa's name rules), scores/ (the client's table calls and the Worker's seed, submit, table and scores page, with each game passing in its replay check and table shape) and page/ (look.ts and the signed-in page).",
         "The four games use it, one game per commit, each passing its tests; stored games still pass the replay check; nothing a player sees changes.",
         "changed-games.sh counts a change under packages/ as a change to every game that uses the kit, and ci.yml tests the kit.",
-        "One Room and one Seed state diagram, and one capability per shared responsibility, in the kit's .dev folders; the copies are deleted and every link to them repointed.",
+        "One Room and one Seed state diagram, and one capability per shared responsibility, in the kit's area of the zspace; the copies are deleted and every link to them repointed.",
         "games#area no longer says the games share no code, and the create-retro-game web template starts from the kit."
       ],
       "origin": {
@@ -36,16 +36,12 @@
           "symbol": "Room"
         },
         {
-          "path": "games/rally/worker/look.ts"
+          "path": "games/rally/worker/look.ts",
+          "symbol": "look.ts"
         },
         {
-          "path": "games/dictator/src/name.ts"
-        },
-        {
-          "path": "games/rally/worker#capability"
-        },
-        {
-          "path": "games/hivestorm/worker#capability"
+          "path": "games/dictator/src/name.ts",
+          "symbol": "name.ts"
         }
       ],
       "compromise": "The shared code was copied into each game rather than shared, and is kept identical by hand.",
@@ -92,10 +88,15 @@
       "evidenceStatus": "proposed",
       "sources": [
         {
-          "path": "games/rally/src#use-case"
-        },
+          "path": "games/rally/src/main.ts",
+          "symbol": "start"
+        }
+      ],
+      "relationships": [
         {
-          "path": "games/chess/godot/scripts#use-case"
+          "relation": "part-of",
+          "ref": ".#plan/explorer-showcase",
+          "description": "Phase 4 of the plan."
         }
       ]
     }

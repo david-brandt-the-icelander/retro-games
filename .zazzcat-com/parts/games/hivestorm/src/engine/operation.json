@@ -14,26 +14,6 @@
   ],
   "entities": [
     {
-      "id": "new-game",
-      "name": "Create a game",
-      "description": "A game on its title screen, holding the seed the next game will start from.",
-      "sources": [
-        {
-          "path": "games/hivestorm/src/engine/game.ts",
-          "symbol": "Game"
-        }
-      ],
-      "entrypoint": {
-        "path": "games/hivestorm/src/engine/game.ts",
-        "symbol": "Game"
-      },
-      "action": "query",
-      "transport": "constructor (new Game(seed)); the page then sets nextSeed to a seed the server issued",
-      "authorization": "None: an in-process class. The page (src/main.ts) and replay() construct it.",
-      "result": "A Game in the attract phase with a full, swaying hive; nextSeed is the seed given.",
-      "failures": []
-    },
-    {
       "id": "step",
       "name": "Step a game",
       "description": "Advances the game by one frame (1/60 s) with one frame's Input.",

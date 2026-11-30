@@ -29,7 +29,7 @@
       },
       "action": "query",
       "transport": "exported function",
-      "authorization": "None: an in-process function. The page (src/main.ts) and the Worker (worker/scores.ts) call it.",
+      "authorization": "None: an in-process function. The page (src/main.ts) calls it directly; the Worker reaches it through replay().",
       "result": "A new State, serving after SERVE_DELAY seconds.",
       "failures": []
     },
@@ -49,7 +49,7 @@
       },
       "action": "command",
       "transport": "exported function",
-      "authorization": "None: an in-process function. The page (src/main.ts) and the Worker (worker/scores.ts) call it.",
+      "authorization": "None: an in-process function. The page (src/main.ts) calls it directly; the Worker reaches it through replay().",
       "result": "The state is changed in place; the serve, paddle, wall, point and win events of the step are returned for sound and the scoreboard.",
       "failures": []
     },
@@ -69,7 +69,7 @@
       },
       "action": "command",
       "transport": "method of Cpu",
-      "authorization": "None: an in-process function. The page (src/main.ts) and the Worker (worker/scores.ts) call it.",
+      "authorization": "None: an in-process method. The page (src/main.ts) calls it for the computer and the demo match; the Worker reaches it through replay().",
       "result": "A Control with a target y and the level's top speed; the computer's plan is updated when it looks at the ball.",
       "failures": []
     },
@@ -89,7 +89,7 @@
       },
       "action": "command",
       "transport": "method of Recorder",
-      "authorization": "None: an in-process function. The page (src/main.ts) and the Worker (worker/scores.ts) call it.",
+      "authorization": "None: an in-process method. Only the page (src/main.ts, controls) records.",
       "result": "A move is appended only when the control changed; the tick count grows by one.",
       "failures": []
     },
@@ -109,7 +109,7 @@
       },
       "action": "query",
       "transport": "exported function",
-      "authorization": "None: an in-process function. The page (src/main.ts) and the Worker (worker/scores.ts) call it.",
+      "authorization": "None: an in-process function. The Worker calls it through verify() (worker/scores.ts); the page never replays.",
       "result": "The score, the points each side won and whether the player won.",
       "failures": [
         "null when the level is not easy, normal or hard.",

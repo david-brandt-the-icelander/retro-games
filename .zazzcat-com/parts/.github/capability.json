@@ -1,78 +1,53 @@
 {
   "kind": "capability",
-  "title": "Workflow capabilities",
-  "description": "What the workflows can do for the repository, and who can set them going. None of them deploys.",
+  "title": "Repository script capabilities",
+  "description": "What the scripts can do for whoever runs them.",
   "sources": [
     {
-      "path": ".github/workflows/ci.yml",
-      "symbol": "on"
+      "path": ".github/scripts/migration-gate.sh",
+      "symbol": "mode"
     },
     {
-      "path": ".github/workflows/migrations.yml",
-      "symbol": "on"
+      "path": ".zazzle/zizd/deploy/run.sh",
+      "symbol": "migration-gate.sh deploy"
     }
   ],
   "entities": [
     {
-      "id": "continuous-integration",
-      "name": "Continuous integration",
-      "description": "Every pull request is checked: its .dev files validated, each game it changes tested and built, and its database changes held until acknowledged. Nothing is deployed; the owner deploys each game from their own machine.",
+      "id": "database-change-gate",
+      "name": "Hold back unacknowledged database changes",
+      "description": "Refuses a deploy, or a pull request, that carries a change to a game's database nobody has acknowledged applying to production.",
       "sources": [
         {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "jobs"
+          "path": ".github/scripts/migration-gate.sh",
+          "symbol": "mode"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "jobs"
-        },
-        {
-          "path": ".github/workflows/migrations.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/deploy/run.sh",
+          "symbol": "migration-gate.sh deploy"
         }
       ],
-      "responsibility": "Test and build each game a change touches, and refuse a merge that changes a database nobody has acknowledged migrating.",
+      "responsibility": "Finds every change to a game's worker/schema.sql or worker/migrations/ since a commit, says how to apply each, and fails unless the pull request that brought it acknowledges the migration.",
       "access": [
-        "Any pull request runs CI and the Database migration check; the workflows check nobody.",
-        "main requires the Database migration check, so it takes only pull requests (AGENTS.md).",
-        "No workflow deploys or needs a secret: ci.yml calls game.yml without deploying."
+        "Whoever runs the script with gh signed in: today the zizd deploy step, before each upload of its game."
       ],
       "operations": [
-        {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "on.pull_request"
-        },
-        {
-          "path": ".github/workflows/migrations.yml",
-          "symbol": "on.pull_request"
-        },
-        {
-          "path": ".github/scripts/changed-games.sh",
-          "symbol": "all"
-        },
         {
           "path": ".github/scripts/migration-gate.sh",
           "symbol": "mode"
         }
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
     {
       "ref": ".github#operation",
-      "relationship": "The ways in."
-    },
-    {
-      "ref": ".github#use-case",
-      "relationship": "Shipping a change uses it."
+      "relationship": "The operation that carries it out."
     },
     {
       "ref": "docs#use-case",
-      "relationship": "Migrating a database is enforced by its pull request check."
-    },
-    {
-      "ref": ".github#component",
-      "relationship": "The workflows and scripts that make it up."
+      "relationship": "Migrating a database is how a change gets acknowledged."
     }
   ]
 }

@@ -3,36 +3,38 @@
   "title": "Laumufarþegi pipeline",
   "entities": [
     {
-      "id": "pull-request",
-      "title": "On a pull request",
-      "summary": "Laumufarþegi is typechecked, tested and built, and every .dev diagram and knowledge file is validated.",
-      "trigger": "A pull request that changes games/laumufarthegi outside its .dev folders, or anything under .github/ outside .github/.dev (ci.yml).",
+      "id": "zizd-build",
+      "title": "The zizd build step",
+      "summary": "The game's zizd pipeline (games/laumufarthegi) builds it with the shared build step; unlike the other games', it also starts on a change to games/word-lists/, whose topic grids it bundles.",
+      "trigger": "A commit that changes games/laumufarthegi/, games/word-lists/, vendor/, the zizd step folders or the migration gate (outside .dev/ folders).",
       "checks": [
         "npm ci",
         "npm test: tsc --noEmit, build.mjs --test, then the node:test suites in dist-test/",
         "npm run build",
-        "No .dev folders in dist/: the build must not ship the folders' documentation",
-        "python3 Meta/Agents/Skills/validate_diagrams.py, for the whole repository",
-        "python3 Meta/Agents/Knowledge/validate_knowledge.py, for the whole repository"
+        "wrangler deploy --dry-run, bundling the Worker without uploading it"
       ],
-      "blocks": "merge",
       "notChecked": [
-        "The page in a real browser, and the Durable Object on Cloudflare's runtime: the tests fake it.",
-        "A change only to games/word-lists/: it does not count as a change to this game."
+        "The page in a real browser, and the Durable Object on Cloudflare's runtime: the tests fake it."
       ],
+      "details": "The step itself is the same for every game and is described once, in [the zizd build step](.zazzle/zizd#pipeline/build). There is no GitHub Actions workflow any more: the workflows were removed on 2026-11-26.",
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "paths"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/build/run.sh"
         },
         {
           "path": "games/laumufarthegi/package.json",
           "symbol": "scripts.test"
+        }
+      ],
+      "relationships": [
+        {
+          "relation": "part-of",
+          "ref": ".zazzle/zizd#pipeline/build"
         }
       ]
     },

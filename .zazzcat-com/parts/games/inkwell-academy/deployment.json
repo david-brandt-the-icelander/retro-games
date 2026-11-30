@@ -38,7 +38,7 @@
       "id": "worker",
       "name": "inkwell-academy Worker",
       "kind": "process",
-      "description": "worker/index.ts: the signed-in game page and the joined engine file; every other path is a static asset from ./dist."
+      "description": "worker/index.ts: the game page for holders of games:inkwell-academy and the joined engine file; every other path is a static asset from ./dist."
     },
     {
       "id": "accounts",
@@ -87,7 +87,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): the page needs a signed-in player."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the page needs a signed-in player holding games:inkwell-academy."
     }
   ]
 }

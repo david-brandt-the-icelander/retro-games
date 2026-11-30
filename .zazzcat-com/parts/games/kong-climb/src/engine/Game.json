@@ -1,0 +1,125 @@
+{
+  "kind": "state",
+  "id": "Game",
+  "title": "King Kong game mode state diagram",
+  "description": "The mode of a Game (the field Game.mode, of type Mode in src/engine/game.ts): what the Game is doing. step() simulates the world only in play; in the other modes it counts frames (Game.modeT) and ignores the controls, and the page draws a screen for it. A new Game starts in interlude: the constructor builds the first stage of level 1 (loadStage) and then shows the tower. The engine has no pause: the page holds a game still by not stepping it. The climber (Hero.state), the drums and the sparks have smaller lifecycles of their own that this diagram leaves out.",
+  "sources": [
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Game.step"
+    },
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Game.loadStage"
+    },
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Game.die"
+    },
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Mode"
+    },
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Game.checkGoal"
+    },
+    {
+      "path": "games/kong-climb/src/engine/game.ts",
+      "symbol": "Game.nextStage"
+    },
+    {
+      "path": "games/kong-climb/src/engine/rules.ts",
+      "symbol": "INTERLUDE_FRAMES"
+    }
+  ],
+  "machine": "Game",
+  "initialState": "interlude",
+  "states": [
+    {
+      "id": "interlude",
+      "description": "The tower screen before a stage: how far up the level the climber is. 170 frames."
+    },
+    {
+      "id": "ready",
+      "description": "The stage, built afresh, shown still with READY. 100 frames."
+    },
+    {
+      "id": "play",
+      "description": "The climber, the ape and his throws, drums, pails, sparks, springs, lifts, belts, telescoping ladders, the hammer, pick-ups, rivets and the bonus clock are all simulated."
+    },
+    {
+      "id": "dying",
+      "description": "The climber falls or collapses; the world is frozen. 160 frames."
+    },
+    {
+      "id": "clear",
+      "description": "A girder, belt or lift stage is won: the bonus has been added and the ape carries the captive off. 230 frames."
+    },
+    {
+      "id": "finale",
+      "description": "The rivet stage is won: the bonus has been added, the ape falls, the climber meets the captive. 420 frames."
+    },
+    {
+      "id": "over",
+      "description": "The last life is lost. step() does nothing more; the page stops stepping the game and asks for a name if the score makes the table.",
+      "terminal": true
+    }
+  ],
+  "transitions": [
+    {
+      "from": "interlude",
+      "to": "ready",
+      "trigger": "step(): INTERLUDE_FRAMES (170) elapse"
+    },
+    {
+      "from": "ready",
+      "to": "play",
+      "trigger": "step(): READY_FRAMES (100) elapse",
+      "action": "emit go"
+    },
+    {
+      "from": "play",
+      "to": "dying",
+      "trigger": "die(): a drum, pail, spark, spring or the ape touches the climber, the lit furnace burns them, a fall of more than FATAL_FALL (24) pixels or off the bottom of the screen, a rising lift carried up to the crush line, or the bonus clock reaching 0",
+      "action": "lives−−; the climber's state is dead and the hammer is dropped; emit death"
+    },
+    {
+      "from": "dying",
+      "to": "ready",
+      "trigger": "step(): DYING_FRAMES (160) elapse",
+      "action": "loadStage(): the same stage built afresh, the bonus back to its start",
+      "guard": "lives > 0"
+    },
+    {
+      "from": "dying",
+      "to": "over",
+      "trigger": "step(): DYING_FRAMES (160) elapse",
+      "guard": "lives ≤ 0"
+    },
+    {
+      "from": "play",
+      "to": "clear",
+      "trigger": "checkGoal(): the climber stands on the stage's goal platform (girders, belts and lifts)",
+      "action": "the hammer, drums, sparks and springs are cleared; the bonus left is added to the score; emit clear"
+    },
+    {
+      "from": "play",
+      "to": "finale",
+      "trigger": "checkGoal(): every rivet of the rivet stage has been pulled",
+      "action": "the hammer, drums, sparks and springs are cleared; the bonus left is added to the score; emit finale"
+    },
+    {
+      "from": "clear",
+      "to": "interlude",
+      "trigger": "step(): CLEAR_FRAMES (230) elapse",
+      "action": "nextStage(): the next stage of the level is built"
+    },
+    {
+      "from": "finale",
+      "to": "interlude",
+      "trigger": "step(): FINALE_FRAMES (420) elapse",
+      "action": "nextStage(): the rivet stage is the last of a level, so the level goes up and its first stage is built"
+    }
+  ]
+}

@@ -95,7 +95,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Checks the sign-in before serving the page."
+      "description": "Service binding ACCOUNTS, through vendor/icelander-auth: requireRole(games:play) for the page, and with api: true for a run's ticket and its score."
     },
     {
       "from": "client",

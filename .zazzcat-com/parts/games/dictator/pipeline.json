@@ -3,39 +3,36 @@
   "title": "Samosa pipeline",
   "entities": [
     {
-      "id": "pull-request",
-      "title": "On a pull request",
-      "summary": "Samosa is typechecked, tested and built, and every .dev diagram and knowledge file is validated.",
-      "trigger": "A pull request that changes games/dictator outside its .dev folders, or anything under .github/ outside .github/.dev (ci.yml, changed-games.sh).",
+      "id": "zizd",
+      "title": "The zizd pipeline dictator",
+      "summary": "zazzle's build step tests and builds Samosa and dry-runs its deploy; its deploy step checks the migration gate and uploads the build.",
+      "trigger": "A commit that changes games/dictator, vendor/, .zazzle/zizd/build, .zazzle/zizd/deploy or .github/scripts/migration-gate.sh (the pipeline's paths).",
       "checks": [
-        "npm ci",
-        "npm test: tsc --noEmit, then build.mjs --test, then the node:test suites in test/ (the clean-room guard among them)",
-        "npm run build",
-        "No .dev folders in dist/: the build must not ship the folders' documentation",
-        "python3 Meta/Agents/Skills/validate_diagrams.py, for the whole repository",
-        "python3 Meta/Agents/Knowledge/validate_knowledge.py, for the whole repository",
-        "The Database migration check, when worker/schema.sql or worker/migrations/ change"
+        "build: npm ci, then npm test (tsc --noEmit, build.mjs --test, the node:test suites in test/, the clean-room guard among them)",
+        "build: npm run build, and no .dev folder in dist/",
+        "build: wrangler deploy --dry-run with the game's own locked wrangler",
+        "deploy: .github/scripts/migration-gate.sh deploy, for samosa-scores, then wrangler deploy of the built bundle"
       ],
-      "blocks": "merge",
+      "blocks": "deploy",
+      "secrets": [
+        "CLOUDFLARE_API_TOKEN and GITHUB_TOKEN, for the deploy step only (names only; the values are in the orchestrator's configuration)"
+      ],
       "notChecked": [
         "Behavior in a real browser, the touch keypad and the screen-reader text as read aloud.",
-        "Parity with the baseline, and the overlap and asset checks: the verify role runs them outside CI.",
+        "Parity with the baseline, and the overlap and asset checks: the verify role runs them outside the repository.",
         "That vendor/icelander-auth is unedited: Samosa's tests don't call its checkVendored.",
-        "A change to vendor/icelander-auth alone: changed-games.sh picks games by changes under games/ or .github/ only, so it runs no game's checks."
+        "The zspace: Meta/Agents/Zspace/check.py is not one of the steps."
       ],
+      "details": "The steps are shared by every game and documented once in `.zazzle/zizd/README.md`; the pipeline file goes in the orchestrator. docs/database-migrations.md says the pipelines are not registered yet: until they are, the owner deploys by hand ([deploying by hand](games/dictator#pipeline/deploy)).",
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "dictator"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "jobs"
-        },
-        {
-          "path": ".github/scripts/changed-games.sh",
-          "symbol": "games"
+          "path": ".zazzle/zizd/build/run.sh",
+          "symbol": "npm test"
         },
         {
           "path": "games/dictator/package.json",
@@ -47,7 +44,7 @@
       "id": "deploy",
       "title": "Deploying, by hand",
       "summary": "The owner runs npm run deploy: npm run build, then wrangler deploy.",
-      "trigger": "The owner, on their own machine; nothing deploys from GitHub's runners, on a push to main or otherwise.",
+      "trigger": "The owner, on their own machine; nothing deploys on a push to main or otherwise.",
       "checks": [
         "npm run build",
         "npx wrangler deploy"
@@ -56,7 +53,7 @@
       "secrets": [
         "A Cloudflare API token for the icelander.net account (CLOUDFLARE_API_TOKEN, or wrangler login), on the owner's machine"
       ],
-      "evidenceStatus": "documented",
+      "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "games/dictator/package.json",
@@ -68,8 +65,8 @@
         }
       ],
       "notChecked": [
-        "The migration gate: .github/scripts/migration-gate.sh ran before every deploy only in the removed Deploy workflow, and npm run deploy does not run it, so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md).",
-        "The tests: Samosa's deploy script builds and deploys without running npm test, so they run only on the pull request."
+        "The migration gate: npm run deploy does not run .github/scripts/migration-gate.sh, so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md).",
+        "The tests: npm run deploy builds and deploys without running npm test."
       ]
     }
   ]
