@@ -3,7 +3,7 @@
 // within limits the server can check, as MEG's is (games/meg/worker/scores.ts): each run has a ticket the
 // server issues when it starts, a ticket is used once and expires after a day, the run must have lasted
 // a few seconds, and the score must be one the run's time and the length the snake reached could have
-// earned. The owner chose this (games/snake/.dev/decisions.json, trusted-scores); a cheater can still
+// earned. The owner chose this (.zazzcat-com/parts/games/snake/decisions.json, trusted-scores); a cheater can still
 // fake a plausible score.
 
 export const PATH = "/games/retro/snake";

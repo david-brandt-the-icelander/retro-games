@@ -1,0 +1,106 @@
+{
+  "kind": "component",
+  "title": "Neon Snake component diagram",
+  "description": "The Godot client runs the whole game in the browser; the page's boot script starts it. The Worker checks the sign-in, serves the files and keeps the shared high-score table in the D1 database snake-scores, which the client reaches from the browser only.",
+  "sources": [
+    {
+      "path": "games/snake/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/snake/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/snake/bridge/boot.ts",
+      "symbol": "Engine"
+    },
+    {
+      "path": "games/snake/worker/scores.ts",
+      "symbol": "ScoreBook"
+    }
+  ],
+  "components": [
+    {
+      "id": "snake",
+      "name": "Neon Snake",
+      "responsibility": "The game, its page and its Worker.",
+      "area": "games/snake"
+    },
+    {
+      "id": "godot",
+      "name": "Godot client",
+      "responsibility": "Rules, drawing, particles, HUD, input and synthesised sound, all in GDScript; in the browser, the name entry for the shared high-score table.",
+      "area": "games/snake/godot",
+      "diagram": "games/snake/godot#component"
+    },
+    {
+      "id": "boot",
+      "name": "Boot script",
+      "responsibility": "Starts the engine from the page, fills the loading bar, reports a browser that can't run it.",
+      "area": "games/snake/bridge"
+    },
+    {
+      "id": "worker",
+      "name": "snake Worker",
+      "responsibility": "The page for signed-in players only; the engine file joined from its parts; the high-score API (a ticket per run, a score per ticket, the top ten) and its public page; everything else a static asset.",
+      "area": "games/snake/worker"
+    },
+    {
+      "id": "auth",
+      "name": "icelander-auth",
+      "responsibility": "icelander.net's shared sign-in check, vendored.",
+      "area": "vendor/icelander-auth"
+    },
+    {
+      "id": "db",
+      "name": "D1 database snake-scores",
+      "responsibility": "The high-score table: run tickets (runs) and scores (scores), schema in worker/schema.sql.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "snake",
+      "to": "godot",
+      "kind": "contains",
+      "description": "The game itself."
+    },
+    {
+      "from": "snake",
+      "to": "boot",
+      "kind": "contains",
+      "description": "The page's script."
+    },
+    {
+      "from": "snake",
+      "to": "worker",
+      "kind": "contains",
+      "description": "The server side."
+    },
+    {
+      "from": "boot",
+      "to": "godot",
+      "kind": "depends-on",
+      "description": "new Engine(config).startGame() on the web export."
+    },
+    {
+      "from": "worker",
+      "to": "auth",
+      "kind": "depends-on",
+      "description": "requireRole(games:play) for the page, and with { api: true } for the high-score POSTs."
+    },
+    {
+      "from": "godot",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "In the browser only: POST api/run when a run starts, POST api/score when it ends, GET api/scores for the top ten (scripts/scores.gd), on the page's origin with its sign-in cookie."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "Binding DB: issues and claims tickets, inserts scores, reads the top (worker/scores.ts)."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -61,4 +61,4 @@ The pilot turns and throttles their ship, and everything in the space around it 
 - Code: [`mod.rs`](mod.rs) (`HeldControls`), [`attitude.rs`](attitude.rs) (`Attitude`, `roll_magnitude`, `pitch_magnitude`), [`speed.rs`](speed.rs) (`apply_speed_keys`), [`motion.rs`](motion.rs) (`move_substep`, `move_object`, `own_motion_tick`), [`tidy.rs`](tidy.rs) (`tidy`, `tidy_due`, `tidy_if_due`).
 - Built on: the [bubble](../bubble/mod.rs) (`Bubble`, `Object`), [space](../space/mod.rs) (`Vec3`, `SignMagnitude`) and [ships](../ships/mod.rs) (`top_speed`).
 - Used by: the [fly in a system](../../use_cases/fly_in_system/fly_in_system.md) use case.
-- Diagrams: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagrams: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/flight/class.json).

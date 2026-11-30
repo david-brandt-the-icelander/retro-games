@@ -1,0 +1,116 @@
+{
+  "kind": "deployment",
+  "title": "Deep Claim deployment diagram",
+  "description": "How Deep Claim runs: one Cloudflare Worker with static assets and a D1 database for the shared high-score table. The browser runs the whole game.",
+  "sources": [
+    {
+      "path": "games/deep-claim/wrangler.jsonc",
+      "symbol": "deep-claim"
+    },
+    {
+      "path": "games/deep-claim/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/deep-claim/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "vendor/icelander-auth/index.js",
+      "symbol": "createAuth"
+    },
+    {
+      "path": "games/deep-claim/worker/schema.sql",
+      "symbol": "scores"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "name": "Player's browser",
+      "kind": "client",
+      "description": "Runs the Godot engine (WebAssembly, WebGL 2) and the whole game; keeps the ten best hauls in its own storage, and sends each run's haul to the shared table when the player gives a name.",
+      "actor": ".#actor/player"
+    },
+    {
+      "id": "edge",
+      "name": "Cloudflare edge",
+      "kind": "host",
+      "description": "Runs the Worker on icelander.net/games/retro/deep-claim*, ahead of the games hub's less specific route icelander.net/games/*."
+    },
+    {
+      "id": "worker",
+      "name": "deep-claim Worker",
+      "kind": "process",
+      "description": "worker/index.ts: the signed-in game page, the joined engine file, the high-score API under api/ and the public page scores/; every other path is a static asset from ./dist."
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "kind": "external-service",
+      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles. The Worker reaches it only through a service binding."
+    },
+    {
+      "id": "db",
+      "name": "D1 deep-claim-scores",
+      "kind": "database",
+      "description": "Run tickets and plausibility-checked scores (worker/schema.sql, its first migration)."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "export",
+      "name": "Godot web export",
+      "source": "games/deep-claim/godot/project.godot",
+      "deployedTo": "edge",
+      "description": "index.html, index.js, index.pck and the engine split into index.wasm.0 and index.wasm.1, served as static assets."
+    },
+    {
+      "id": "page",
+      "name": "Page files",
+      "source": "games/deep-claim/web/boot.js",
+      "deployedTo": "edge",
+      "description": "boot.js, shell.css, favicon.svg and _headers (a strict Content-Security-Policy), copied into dist/."
+    },
+    {
+      "id": "script",
+      "name": "Worker script",
+      "source": "games/deep-claim/worker/index.ts",
+      "deployedTo": "worker",
+      "description": "The fetch handler, bundled by wrangler with vendor/icelander-auth."
+    },
+    {
+      "id": "schema",
+      "name": "Database schema",
+      "source": "games/deep-claim/worker/schema.sql",
+      "deployedTo": "db",
+      "description": "The two tables runs and scores, applied by hand once when the database was set up; later changes go in worker/migrations/."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "edge",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Routes icelander.net/games/retro/deep-claim* to the Worker."
+    },
+    {
+      "from": "browser",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS: the page, its assets, the engine, and the score API under api/ (same origin, with the sign-in cookie)."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page, a run's ticket and its score need a signed-in player."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    }
+  ]
+}

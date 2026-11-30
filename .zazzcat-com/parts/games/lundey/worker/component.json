@@ -1,0 +1,176 @@
+{
+  "kind": "component",
+  "title": "Gobble Gobble Worker component diagram",
+  "description": "The Gobble Gobble Worker: one fetch handler that serves the game to signed-in players, runs the high-score API, and shows the table to anyone. It replays every submitted game with the game's own engine before it lists a score.",
+  "sources": [
+    {
+      "path": "games/lundey/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/lundey/worker/config.ts",
+      "symbol": "BASE"
+    },
+    {
+      "path": "games/lundey/worker/scores-page.ts",
+      "symbol": "scoresPage"
+    },
+    {
+      "path": "games/lundey/worker/schema.sql",
+      "symbol": "scores"
+    },
+    {
+      "path": "vendor/icelander-auth/index.js",
+      "symbol": "createAuth"
+    }
+  ],
+  "components": [
+    {
+      "id": "worker",
+      "name": "Gobble Gobble Worker",
+      "responsibility": "The game's files for signed-in players, the high-score API, and the public table.",
+      "area": "games/lundey/worker"
+    },
+    {
+      "id": "handler",
+      "name": "Fetch handler (index.ts)",
+      "responsibility": "Routes every request under /games/lundey: the public table and its page first, then the sign-in for everything else; issues seeds, replays and records submitted games, serves the assets privately, and writes the 403 page.",
+      "area": "games/lundey/worker"
+    },
+    {
+      "id": "config",
+      "name": "Address, role and limits (config.ts)",
+      "responsibility": "BASE /games/lundey, ROLE games:play, the API and scores paths, the table's and the page's sizes, a seed's lifetime and the largest body.",
+      "area": "games/lundey/worker"
+    },
+    {
+      "id": "scores-page",
+      "name": "Scores page (scores-page.ts, look.ts)",
+      "responsibility": "The top 25 as a page of icelander.net, in the site's look.",
+      "area": "games/lundey/worker"
+    },
+    {
+      "id": "schema",
+      "name": "Database shape (schema.sql, migrations/)",
+      "responsibility": "The tables games (issued seeds) and scores (replayed scores) for a fresh database, and the first rows the owner asked for.",
+      "area": "games/lundey/worker"
+    },
+    {
+      "id": "engine",
+      "name": "Engine",
+      "responsibility": "replay(): plays a recorded game again from its seed.",
+      "area": "games/lundey/src/engine",
+      "diagram": "games/lundey/src/engine#component"
+    },
+    {
+      "id": "name",
+      "name": "Name cleaning (src/name.ts)",
+      "responsibility": "cleanName, shared with the browser.",
+      "area": "games/lundey/src"
+    },
+    {
+      "id": "signin",
+      "name": "Sign-in (vendor/icelander-auth)",
+      "responsibility": "The shared library: reads the site_session cookie, asks the login service who holds it, and answers with the player, a redirect to /auth/sign-in on this host, or for the API a 401 (requireRole).",
+      "area": "vendor/icelander-auth"
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "responsibility": "Who is signed in, and which games: roles they hold (service binding ACCOUNTS).",
+      "external": true
+    },
+    {
+      "id": "assets",
+      "name": "Cloudflare static assets",
+      "responsibility": "The built files from dist/, with the response headers from _headers (binding ASSETS).",
+      "external": true
+    },
+    {
+      "id": "db",
+      "name": "D1 gobble-gobble-scores",
+      "responsibility": "Issued seeds and replayed scores (binding DB).",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "worker",
+      "to": "handler",
+      "kind": "contains",
+      "description": "The fetch handler."
+    },
+    {
+      "from": "worker",
+      "to": "config",
+      "kind": "contains",
+      "description": "Shared by the handler, the scores page and the tests."
+    },
+    {
+      "from": "worker",
+      "to": "scores-page",
+      "kind": "contains",
+      "description": "The public page."
+    },
+    {
+      "from": "worker",
+      "to": "schema",
+      "kind": "contains",
+      "description": "The database's shape and first rows."
+    },
+    {
+      "from": "handler",
+      "to": "config",
+      "kind": "depends-on",
+      "description": "The addresses it answers under, the role it asks for, and its limits."
+    },
+    {
+      "from": "handler",
+      "to": "scores-page",
+      "kind": "depends-on",
+      "description": "GET /games/lundey/scores/."
+    },
+    {
+      "from": "handler",
+      "to": "engine",
+      "kind": "depends-on",
+      "description": "replay() for every POST api/score."
+    },
+    {
+      "from": "handler",
+      "to": "name",
+      "kind": "depends-on",
+      "description": "cleanName for every POST api/score."
+    },
+    {
+      "from": "handler",
+      "to": "signin",
+      "kind": "depends-on",
+      "description": "AUTH.requireRole for every request but the table and its page."
+    },
+    {
+      "from": "signin",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Asks who holds the cookie, on every such request."
+    },
+    {
+      "from": "handler",
+      "to": "assets",
+      "kind": "depends-on",
+      "description": "env.ASSETS.fetch, once the player is known to hold games:play."
+    },
+    {
+      "from": "handler",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "env.DB: issue and claim seeds, insert and list scores."
+    },
+    {
+      "from": "schema",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "Applied to it by hand with wrangler d1 execute."
+    }
+  ]
+}

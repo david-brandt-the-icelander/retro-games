@@ -62,7 +62,7 @@ A sends the score; Esc, Skip or B skips. The screen then shows the rank the scor
 the desktop and in headless runs the game makes no network calls.
 
 **Trust.** Godot's simulation can't be replayed on the server, so unlike the TypeScript games the score is
-trusted from the browser within limits the server checks (the owner's decision, `.dev/decisions.json`,
+trusted from the browser within limits the server checks (the owner's decision, `.zazzcat-com/parts/games/thrustbound/decisions.json`,
 `trusted-scores`, as for MEG): a ticket is used once and expires after a day, a run must last at least five
 seconds, the level must be one the time allows (one level per 8 seconds at most), and the score at most
 what the time and level could earn: aliens at 150 points each at the fastest spawn rate, a 1,000-point

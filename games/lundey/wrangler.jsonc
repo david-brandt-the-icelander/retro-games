@@ -20,6 +20,6 @@
     // The login service's public keys (icelander.net docs/accounts.md, "Keys").
     "ACCOUNTS_JWKS": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"kid\":\"k2026a\",\"x\":\"WIEomi0LTalJvQndhD7abl8ty3YcliQ0vEz4XjLXayc\"}]}"
   },
-  // The high-score table, created on 2026-11-30 (README, "High scores"; .dev/runbooks.json, create-score-table).
+  // The high-score table, created on 2026-11-30 (README, "High scores"; .zazzcat-com/parts/games/lundey/runbooks.json, create-score-table).
   "d1_databases": [{ "binding": "DB", "database_name": "gobble-gobble-scores", "database_id": "eac625c4-62d3-4021-a404-a61890e3de19" }]
 }

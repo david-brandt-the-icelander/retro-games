@@ -3,7 +3,7 @@
 // random numbers), so a score is trusted from the browser, within limits the server can check: each
 // run has a ticket issued by the server when it starts, a ticket is used once and expires after a day,
 // the run must have lasted a few seconds, and the score must be one the run's time and the level it
-// reached could have earned. The owner chose this (games/rampart/.dev/decisions.json, trusted-scores);
+// reached could have earned. The owner chose this (.zazzcat-com/parts/games/rampart/decisions.json, trusted-scores);
 // a cheater can still fake a plausible score.
 
 export const PATH = "/games/retro/rampart";

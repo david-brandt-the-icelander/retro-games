@@ -1,0 +1,40 @@
+{
+  "kind": "area",
+  "title": "UI",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "UI",
+      "summary": "The pictures, the font, the drawing of the 224 × 288 screen, the controls and the sound.",
+      "purpose": "Turns the engine's Game and the page's View into what the player sees and hears, and keys, swipes, on-screen buttons and a gamepad into one Input a step or into name-entry keys.",
+      "boundaries": [
+        "Decides nothing about the game: the engine does. Renderer.draw reads a Game and a View and changes neither.",
+        "No image, font or sound files: every picture is a pixel map in art.ts, the font is made in font.ts, and every sound is made with Web Audio in sound.ts. All of it was made for this game (docs/PROVENANCE.md).",
+        "Does not run itself: the page (src/main.ts) owns the loop, calls Controls.read once a step and Renderer.draw once a frame."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.draw"
+        },
+        {
+          "path": "games/lundey/src/ui/art.ts",
+          "symbol": "PALETTE"
+        },
+        {
+          "path": "games/lundey/src/ui/font.ts",
+          "symbol": "BASE"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.read"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.play"
+        }
+      ]
+    }
+  ]
+}

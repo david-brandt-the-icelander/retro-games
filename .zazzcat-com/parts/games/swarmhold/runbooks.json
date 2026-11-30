@@ -1,0 +1,51 @@
+{
+  "kind": "runbooks",
+  "title": "Swarmhold runbooks",
+  "entities": [
+    {
+      "id": "set-up-database",
+      "title": "Set up the high-score database",
+      "summary": "The D1 database swarmhold-scores is new: worker/schema.sql is its first migration, applied once by hand.",
+      "purpose": "operate",
+      "when": "Before the first deploy with the high-score table, on the database named in wrangler.jsonc.",
+      "steps": [
+        "Check that wrangler reaches icelander.net's account, as docs/database-migrations.md says",
+        "In games/swarmhold: npx wrangler d1 execute swarmhold-scores --remote -y --file worker/schema.sql",
+        "Check the tables: npx wrangler d1 execute swarmhold-scores --remote --command \"SELECT name FROM sqlite_master WHERE type = 'table'\""
+      ],
+      "verify": "The tables runs and scores exist, and GET /games/retro/swarmhold/api/scores answers { scores: [...] }.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "games/swarmhold/worker/schema.sql",
+          "symbol": "runs"
+        },
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Applying it to production"
+        }
+      ]
+    },
+    {
+      "id": "change-database",
+      "title": "Change the database",
+      "summary": "A schema change after the first is a migration applied by hand before merging.",
+      "purpose": "operate",
+      "when": "worker/schema.sql has to change.",
+      "steps": [
+        "Add games/swarmhold/worker/migrations/NNNN-what-it-does.sql, starting at 0002 (schema.sql is the first), with a comment saying why",
+        "Make the same change in worker/schema.sql",
+        "Try it locally: npx wrangler d1 execute swarmhold-scores --local --file worker/migrations/<file>",
+        "Apply it to production before merging, as docs/database-migrations.md says, and say so in the pull request's description"
+      ],
+      "verify": "The Database migration check passes.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Writing a migration"
+        }
+      ]
+    }
+  ]
+}

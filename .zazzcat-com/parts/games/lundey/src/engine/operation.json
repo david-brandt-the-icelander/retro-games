@@ -1,0 +1,212 @@
+{
+  "kind": "operation",
+  "title": "Engine operations",
+  "description": "The functions through which the page, the Worker and the tests drive, record and replay a game.",
+  "sources": [
+    {
+      "path": "games/lundey/src/engine/game.ts",
+      "symbol": "Game.step"
+    },
+    {
+      "path": "games/lundey/src/engine/game.ts",
+      "symbol": "Game.newGame"
+    },
+    {
+      "path": "games/lundey/src/engine/replay.ts",
+      "symbol": "replay"
+    },
+    {
+      "path": "games/lundey/src/engine/autopilot.ts",
+      "symbol": "autopilot"
+    }
+  ],
+  "entities": [
+    {
+      "id": "make-game",
+      "name": "Make a game",
+      "description": "A Game in its attract phase, with the burrow full and everyone at their starts.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/game.ts",
+        "symbol": "Game"
+      },
+      "action": "query",
+      "transport": "constructor (new Game(seed))",
+      "authorization": "None: in-process code. The page, replay() and the tests construct it.",
+      "result": "A Game whose nextSeed is the seed: the next game started with a start press plays from it. best is 0.",
+      "failures": []
+    },
+    {
+      "id": "step",
+      "name": "Step a game",
+      "description": "Moves the game on by one sixtieth of a second with one step's Input.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.step"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/game.ts",
+        "symbol": "Game.step"
+      },
+      "action": "command",
+      "transport": "method of Game",
+      "authorization": "None: in-process code. The page calls it sixty times a second during a game or a demo; replay() and the tests call it directly.",
+      "result": "The game is changed in place. start begins a game in the attract phase; pause toggles the pause in ready and play; dir is the way the puffin will turn when it can. What happened is collected for takeEvents().",
+      "failures": [
+        "start does nothing outside the attract phase, the game-over screen included.",
+        "pause does nothing in a demo or outside the ready and play phases.",
+        "While paused, nothing moves and dir is not taken."
+      ]
+    },
+    {
+      "id": "new-game",
+      "name": "Start a game or a demo",
+      "description": "Starts a game from level 1, as a player's game or as a demo.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/game.ts",
+        "symbol": "Game.newGame"
+      },
+      "action": "command",
+      "transport": "method of Game (newGame(demo = false, seed = nextSeed))",
+      "authorization": "None: in-process code. step() calls it on a start press; the page calls newGame(true, seed) for the demo.",
+      "result": "A new Rng from the seed, score 0, three puffins, level 1, a full burrow, the pause cleared and the ready phase begun; a player's game also collects a start event.",
+      "failures": []
+    },
+    {
+      "id": "take-events",
+      "name": "Take the events",
+      "description": "Hands over what has happened since the last call.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.takeEvents"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/game.ts",
+        "symbol": "Game.takeEvents"
+      },
+      "action": "command",
+      "transport": "method of Game",
+      "authorization": "None: in-process code. The page calls it after every step and plays a sound for each event of a player's game.",
+      "result": "The collected GameEvents, in order; the Game's list is emptied.",
+      "failures": []
+    },
+    {
+      "id": "target",
+      "name": "Ask where a hunter is heading",
+      "description": "The tile a hunter aims at just now.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.target"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/game.ts",
+        "symbol": "Game.target"
+      },
+      "action": "query",
+      "transport": "method of Game",
+      "authorization": "None: in-process code. The Game itself uses it at each tile's middle; it is public so the tests can check each hunter's aim.",
+      "result": "{ col, row }: the tile above the den's door for a routed hunter, its corner while scattering (not the fox in its rush), otherwise its own aim at the puffin. It may lie off the board.",
+      "failures": []
+    },
+    {
+      "id": "record",
+      "name": "Record a step",
+      "description": "Adds one step's Input to a recording.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "Recorder.push"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/replay.ts",
+        "symbol": "Recorder.push"
+      },
+      "action": "command",
+      "transport": "method of Recorder",
+      "authorization": "None: in-process code. The page pushes every input it steps a player's game with, from the start press on (src/main.ts, stepGame).",
+      "result": "runs grows by a [bits, 1] pair, or the last pair's count by one when the bits repeat; steps counts the inputs.",
+      "failures": []
+    },
+    {
+      "id": "replay",
+      "name": "Replay a recorded game",
+      "description": "Plays a recording again from its seed and answers what it reached.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "replay"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/replay.ts",
+        "symbol": "replay"
+      },
+      "action": "query",
+      "transport": "exported function (replay(seed, runs))",
+      "authorization": "None: in-process code. The Worker calls it for each score submitted (worker/index.ts, submitScore); the tests call it directly.",
+      "result": "{ score, level, steps } reached by a new Game from the seed, stepped with the runs.",
+      "failures": [
+        "null when runs is not an even-length array of at most MAX_RUNS pairs, a value is not 0 to 31 with a way of at most 4, a count is not a whole number of at least 1, or the steps add up to more than MAX_STEPS.",
+        "null when the first step does not start a game, a step is left after game over, or the game has not ended at the last step."
+      ]
+    },
+    {
+      "id": "autopilot",
+      "name": "Ask the simple player for a direction",
+      "description": "Which way a simple player would point the puffin now.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/autopilot.ts",
+          "symbol": "autopilot"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/lundey/src/engine/autopilot.ts",
+        "symbol": "autopilot"
+      },
+      "action": "query",
+      "transport": "exported function",
+      "authorization": "None: in-process code. The page calls it on every step of a demo; the tests use it to play whole games.",
+      "result": "A direction, 0 to 3. It reads the Game and changes nothing.",
+      "failures": [
+        "-1 outside the ready and play phases, or when no way is open."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/lundey/src/engine#capability",
+      "relationship": "The capabilities these belong to."
+    },
+    {
+      "ref": "games/lundey/src/engine#feature",
+      "relationship": "The features they reach."
+    },
+    {
+      "ref": "games/lundey/src/engine#Game",
+      "relationship": "The phases step() moves a game through."
+    },
+    {
+      "ref": "games/lundey/worker#operation",
+      "relationship": "The score submission that calls replay."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "kind": "verification",
+  "title": "Gobble Gobble verification",
+  "entities": [
+    {
+      "id": "no-original-names",
+      "title": "Nothing shipped names the arcade original or its cast",
+      "summary": "A test fails if the title, the cast or the maker of the arcade original appears anywhere in src/, public/ or worker/.",
+      "subject": [
+        {
+          "path": "games/lundey/docs/PROVENANCE.md"
+        },
+        {
+          "ref": "games/lundey#decisions/stands-in-for-request"
+        }
+      ],
+      "criteria": [
+        "No word, hyphenless word or pair of words in a .ts, .html, .css, .svg or .sql file under src/, public/ or worker/ (outside .dev folders) hashes to one of the listed SHA-256 hashes of the original's names",
+        "The guard catches a planted name"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "games/lundey/test/art.test.ts",
+          "symbol": "nothing the game ships names the arcade original or its cast",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/art.test.ts",
+          "symbol": "the guard does catch a planted name",
+          "command": "npm test"
+        },
+        {
+          "type": "manual",
+          "description": "The overlap check in docs/PROVENANCE.md (Overlap check), run against a list of the original's on-screen words kept outside the repository."
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/test/art.test.ts",
+          "symbol": "FORBIDDEN"
+        },
+        {
+          "path": "games/lundey/docs/PROVENANCE.md",
+          "symbol": "Overlap check"
+        }
+      ],
+      "x-icelander-notChecked": [
+        "The README and docs/, which name the original on purpose as the inspiration.",
+        "Likeness of the pictures, tunes and burrow to the original's: judged by the people who made them and recorded in docs/PROVENANCE.md (Distinctiveness), not tested."
+      ]
+    }
+  ]
+}

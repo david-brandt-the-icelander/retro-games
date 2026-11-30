@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), and the engineer who tests the client
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), and the engineer who tests the client
 
 ## What this is for
 
@@ -36,4 +36,4 @@
 ## Where it lives
 
 - Code: [`game.tscn`](game.tscn), [`game.gd`](game.gd), [`script_runner.gd`](script_runner.gd); the input map in [`project.godot`](../../../project.godot).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json); the presentation's [component diagram](../.dev/component-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/game/class.json); the presentation's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/component.json).

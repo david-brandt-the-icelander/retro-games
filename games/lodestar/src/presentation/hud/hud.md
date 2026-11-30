@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -30,4 +30,4 @@ Everything the pilot needs in flight, kept to the corners and edges so the ship 
 ## Where it lives
 
 - Code: [`hud.gd`](hud.gd); its words in [`../text/words.gd`](../text/words.gd) and its look in [`../ui/look.gd`](../ui/look.gd).
-- The presentation's [component diagram](../.dev/component-diagram.json).
+- The presentation's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/component.json).

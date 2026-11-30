@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the features and use cases built on it
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the features and use cases built on it
 
 ## What this is for
 
@@ -75,4 +75,4 @@ These use the computations above; they belong to the hyperspace feature and the 
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) re-exports [`galaxy.rs`](galaxy.rs) (`Seed`, `Galaxy`, the nearest-system search), [`system.rs`](system.rs) (`System`, `PlanetStyle`, `Point`), [`names.rs`](names.rs) (the GDD's syllables, word lists and labels; `name`, `inhabitants`), [`navigation.rs`](navigation.rs) (`distance`, `in_range`, `fuel_after_jump`, `Selection`, `select`, `reach_jump`, the mis-jump test and position) and [`chart.rs`](chart.rs) (`ChartCursor`, `Arrow`, `HeldArrows`, the chart geometry and `local_chart`).
-- Diagrams: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagrams: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/universe/class.json).

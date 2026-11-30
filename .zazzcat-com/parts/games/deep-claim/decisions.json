@@ -1,0 +1,42 @@
+{
+  "kind": "decisions",
+  "title": "Deep Claim decisions",
+  "entities": [
+    {
+      "id": "trusted-scores",
+      "title": "Trust Deep Claim's scores from the browser, within checked limits",
+      "summary": "Deep Claim's shared table takes the haul the game sends; the server checks it is plausible but cannot replay the run.",
+      "status": "accepted",
+      "context": "AGENTS.md says the server replays every submitted game. Deep Claim is a Godot game whose physics, rockfall and drones are not deterministic and not available to the Worker, so a run cannot be replayed on the server.",
+      "options": [
+        {
+          "title": "Trusted scores",
+          "consequences": "A ticket per run, used once within a day, a run of at least 5 s, and a score the run's time and shaft reached could have earned; a determined cheater can still fake a plausible score."
+        },
+        {
+          "title": "Replay-checked",
+          "consequences": "Cheat-proof like the TypeScript games, but the simulation would have to be rewritten deterministically and run on the server."
+        },
+        {
+          "title": "No shared table",
+          "consequences": "Hauls stay on each device."
+        }
+      ],
+      "decision": "Trusted scores, as an exception to the replay rule for this game, kept in the D1 database deep-claim-scores.",
+      "rationale": "The owner asked for a shared high-score table for every game with a score; the Godot simulation cannot be replayed on the server, so scores are trusted within checked limits, as accepted for MEG.",
+      "decidedBy": "Owner",
+      "decidedOn": "2026-11-30",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/deep-claim/worker/scores.ts",
+          "symbol": "submitScore"
+        },
+        {
+          "path": "games/meg#decisions",
+          "symbol": "trusted-scores"
+        }
+      ]
+    }
+  ]
+}

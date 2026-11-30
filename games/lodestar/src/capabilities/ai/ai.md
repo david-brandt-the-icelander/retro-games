@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -80,4 +80,4 @@ The space around the pilot is alive: raiders turn to attack or break away, hurt 
 - Code: [`mod.rs`](mod.rs) (`think`, `due`, the AI byte helpers, `Thought`, `Hit`), [`steering.rs`](steering.rs) (`pointing`, `steer`), [`ship.rs`](ship.rs) (`think_ship` and the pod, station and drone thinks), [`missile.rs`](missile.rs) (`think_missile`, `retarget_missiles`), [`anger.rs`](anger.rs) (`anger`), [`launch.rs`](launch.rs) (`launch_child`).
 - Built on: the [bubble](../bubble/mod.rs), [ships](../ships/mod.rs), [space](../space/mod.rs), the [cockpit](../cockpit/mod.rs) and the main generator in [random](../random/mod.rs).
 - Used by: the [combat capability](../combat/combat.md).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/ai/class.json).

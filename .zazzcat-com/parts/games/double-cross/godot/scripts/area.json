@@ -1,0 +1,19 @@
+{
+  "kind": "area",
+  "title": "Double Cross scripts",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Scripts",
+      "summary": "All of the game's GDScript.",
+      "purpose": "Two autoloads (Net, Maps) and the classes the match is made of.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/double-cross/godot/scripts/main.gd",
+          "symbol": "_ready"
+        }
+      ]
+    }
+  ]
+}

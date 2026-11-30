@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), and the writer who checks the game's text
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), and the writer who checks the game's text
 
 ## What this is for
 

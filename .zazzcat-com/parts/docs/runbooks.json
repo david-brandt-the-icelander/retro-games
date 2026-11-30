@@ -1,0 +1,94 @@
+{
+  "kind": "runbooks",
+  "title": "Database runbooks",
+  "entities": [
+    {
+      "id": "apply-migration",
+      "title": "Apply a migration to production",
+      "summary": "Apply a game's new migration files by hand, before its pull request is merged.",
+      "purpose": "operate",
+      "when": "A pull request adds a file to a game's worker/migrations/, and the owner has asked for it to go live.",
+      "steps": [
+        "In the game's folder, check that npx wrangler whoami names the repository's account; otherwise stop and ask the owner",
+        "Record a restore point: npx wrangler d1 time-travel info <database>, and copy the bookmark into a comment on the pull request",
+        "Apply each new migration file once, in filename order: npx wrangler d1 execute <database> --remote -y --file worker/migrations/<file>",
+        "Look at a table the migration changed",
+        "Add the acknowledgement line to the pull request's description",
+        "Merge: merging deploys nothing; the game goes live when it is deployed from the owner's machine with npm run deploy in its folder"
+      ],
+      "verify": "The Database migration check passes on the pull request.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Applying it to production"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": "games/chess#runbooks/change-database",
+          "relation": "relates-to",
+          "description": "The game's own steps for writing the migration."
+        },
+        {
+          "ref": "games/dictator#runbooks/change-database",
+          "relation": "relates-to",
+          "description": "The game's own steps for writing the migration."
+        },
+        {
+          "ref": "games/hivestorm#runbooks/change-database",
+          "relation": "relates-to",
+          "description": "The game's own steps for writing the migration."
+        },
+        {
+          "ref": "games/rally#runbooks/change-database",
+          "relation": "relates-to",
+          "description": "The game's own steps for writing the migration."
+        },
+        {
+          "ref": "games/shatterbelt#runbooks/change-database",
+          "relation": "relates-to",
+          "description": "The game's own steps for writing the migration."
+        }
+      ]
+    },
+    {
+      "id": "unacknowledged-on-main",
+      "title": "A database change reached main unacknowledged",
+      "summary": "No gate runs before a deploy any more, so nothing stops the game going live without its migration.",
+      "purpose": "recover",
+      "when": "A change to a game's worker/schema.sql or worker/migrations/ is on main and no pull request's description acknowledges it (one pushed without a pull request, say).",
+      "steps": [
+        "Apply the migration as in Apply a migration to production",
+        "Only then deploy the game, when the owner asks: npm run deploy in its folder"
+      ],
+      "verify": "A table the migration changed looks as the migration says, before the game is deployed.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "When something went wrong"
+        }
+      ]
+    },
+    {
+      "id": "migration-broke-production",
+      "title": "A migration broke production",
+      "summary": "Restoring the bookmark undoes every write since it, so only the owner decides on it.",
+      "purpose": "rollback",
+      "when": "A game misbehaves after its migration was applied.",
+      "steps": [
+        "Tell the owner",
+        "If the owner decides to restore: npx wrangler d1 time-travel restore <database> --bookmark=<bookmark>, in the game's folder"
+      ],
+      "verify": "The game works against the restored database.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "When something went wrong"
+        }
+      ]
+    }
+  ]
+}

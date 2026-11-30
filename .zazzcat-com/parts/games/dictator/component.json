@@ -1,0 +1,95 @@
+{
+  "kind": "component",
+  "title": "Samosa component diagram",
+  "description": "Samosa, a remake of a 1983 ZX Spectrum strategy game. The folder is named dictator; the game and its Worker are named samosa. The Worker replays each reign from its key log before it goes on the table.",
+  "sources": [
+    {
+      "path": "games/dictator/wrangler.jsonc",
+      "symbol": "samosa"
+    },
+    {
+      "path": "games/dictator/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/dictator/src/main.ts",
+      "symbol": "offerTable"
+    },
+    {
+      "path": "games/dictator/public/index.html",
+      "symbol": "/games/play.js"
+    }
+  ],
+  "components": [
+    {
+      "id": "game",
+      "name": "Samosa",
+      "responsibility": "One game: the browser client and its Worker, built and deployed together.",
+      "area": "games/dictator"
+    },
+    {
+      "id": "client",
+      "name": "Browser game",
+      "responsibility": "The engine, the screens drawn on an emulated Spectrum display, input, sound, the title and its extras, and the browser's side of the high-score table.",
+      "area": "games/dictator/src",
+      "diagram": "games/dictator/src#component"
+    },
+    {
+      "id": "worker",
+      "name": "High-score Worker",
+      "responsibility": "The high-score API and public scores page; replays each game before listing it.",
+      "area": "games/dictator/worker",
+      "diagram": "games/dictator/worker#component"
+    },
+    {
+      "id": "hub",
+      "name": "Games hub",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker). Samosa uses its sign-in pages (/auth/…), /games/me and the play-time script /games/play.js; it has no online play.",
+      "external": true
+    },
+    {
+      "id": "db",
+      "name": "D1 database samosa-scores",
+      "responsibility": "Issued seeds and verified scores.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "game",
+      "to": "client",
+      "kind": "contains",
+      "description": "Built by build.mjs into dist/."
+    },
+    {
+      "from": "game",
+      "to": "worker",
+      "kind": "contains",
+      "description": "Deployed with wrangler."
+    },
+    {
+      "from": "client",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "Asks for a seed (POST api/game), submits the game (POST api/score) and loads the table (GET api/scores)."
+    },
+    {
+      "from": "worker",
+      "to": "client",
+      "kind": "depends-on",
+      "description": "Replays reigns headless with playGame() from src/engine and cleans names with src/name.ts."
+    },
+    {
+      "from": "client",
+      "to": "hub",
+      "kind": "depends-on",
+      "description": "Loads /games/play.js on the page, and reads /games/me for a signed-in player's name."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "Stores seeds and verified scores."
+    }
+  ]
+}

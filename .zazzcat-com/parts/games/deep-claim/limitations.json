@@ -1,0 +1,45 @@
+{
+  "kind": "limitations",
+  "title": "Deep Claim limitations",
+  "entities": [
+    {
+      "id": "trusted-scores",
+      "title": "Shared scores are trusted within limits",
+      "summary": "The server can't replay a run, so it accepts any score its ticket's age and the shaft reached could plausibly have earned.",
+      "impact": "A determined cheater can put a made-up but plausible haul on the shared table; the owner removes such rows by hand.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/deep-claim/worker/scores.ts",
+          "symbol": "maxScore"
+        }
+      ]
+    },
+    {
+      "id": "no-glow-on-web",
+      "title": "No bloom on the web",
+      "summary": "The web export uses the Compatibility renderer, which draws the game's bright colours without the HDR glow the desktop renderer adds.",
+      "impact": "The browser game looks flatter than it does in the Godot editor.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/deep-claim/godot/project.godot",
+          "symbol": "renderer/rendering_method"
+        }
+      ]
+    },
+    {
+      "id": "large-download",
+      "title": "A 40 MB first load",
+      "summary": "The Godot engine is about 39.5 MB of WebAssembly, fetched before the title screen appears.",
+      "impact": "The first visit on a slow or metered connection takes a while; the browser caches it for an hour.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/deep-claim/worker/index.ts",
+          "symbol": "joinedWasm"
+        }
+      ]
+    }
+  ]
+}

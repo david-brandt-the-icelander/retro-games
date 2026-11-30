@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -43,4 +43,4 @@ Every screen of the game is a plain glass panel driven from the keyboard ([UI-DE
 ## Where it lives
 
 - Code: [`hub.gd`](hub.gd) and its pages [`market_page.gd`](market_page.gd), [`equip_page.gd`](equip_page.gd), [`chart_page.gd`](chart_page.gd), [`system_page.gd`](system_page.gd), [`pilot_page.gd`](pilot_page.gd), [`hold_page.gd`](hold_page.gd); [`title.gd`](title.gd), [`pause_panel.gd`](pause_panel.gd), [`tunnel.gd`](tunnel.gd); the shared look in [`look.gd`](look.gd).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json); the presentation's [component diagram](../.dev/component-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/ui/class.json); the presentation's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/component.json).

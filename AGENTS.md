@@ -10,25 +10,21 @@ The games' engines must stay deterministic: the server replays every submitted g
 
 Read [`docs/database-migrations.md`](docs/database-migrations.md) before changing a game's database. A game's `worker/schema.sql` describes a fresh database; the live one changes only through files in its `worker/migrations/`. A pull request that changes either fails its "Database migration" check until production's database has been migrated and the pull request's description says so. No gate runs again before a deploy.
 
-## Architecture diagrams and knowledge files
+## The zspace: this repository's description of itself
 
-Each folder documents itself in a `.dev/` directory next to its code, as JSON following the skills in `Meta/Agents/Skills/` and the knowledge catalogue in `Meta/Agents/Knowledge/` (human-assisted software development). Read a folder's `.dev` files before changing it. `populate-dev` decides what a folder needs; the diagrams are:
+Each folder documents itself in this repository's zspace, `.zazzcat-com/zspace.json`, in the directory form: one document per file, at `.zazzcat-com/parts/<area>/<id>.json`. An area is a folder of the repository (`games/chess/worker`, `games/lodestar/src/features/death`); the root area's files are directly in `parts/`, and a state diagram's file is named after its machine. The format is [the zspace metadata standard](https://github.com/david-brandt-the-icelander/cyberspace-explorer/blob/main/docs/standard/zspace-metadata-standard.md) (version 1); its JSON Schema and reference checker are copied in `Meta/Agents/Zspace/`. The standard's section 6 says which kind of document to write for what. The zspace replaces the `.dev/` folders and the root `Actors/` folder, which no longer exist.
 
-- `describe-component-diagram`: the folder is a cohesive capability, adapter, boundary or subsystem (a game, its `src`, `src/engine`, `src/ui`, `src/zx`, `worker`, or Gambit's `godot`, `godot/scripts`, `godot/chess`, `bridge`, `shared`).
-- `describe-class-diagram`: the folder itself declares more than one class.
-- `describe-state-diagram`: the folder implements a state machine. One `<Identifier>.state-diagram.json` per machine, named after the class or type it belongs to.
-- `describe-deployment-diagram`: the folder holds something independently deployable (each game, with its `wrangler.jsonc`).
-
-What a folder does, offers and exposes goes in its use cases, user journeys, capabilities, features and operations (`describe-use-case`, `describe-user-journey`, `describe-capability`, `describe-feature`, `describe-operation`). What it intends, promises and needs (requirements, backlog items, decisions, blockers, contracts, verification, delivery, configuration, runbooks, limitations and the rest) goes in knowledge files, written with `describe-knowledge`. Wanted work is a `backlog` item in the folder that will own it, and a question only the owner can answer is a `decisions` record with `status: open`.
-
-Every actor a use case, journey or diagram names has a file in `Actors/` at the repository root, written with `describe-actor` and linked from whatever names it; delete an actor nothing links to. Update the `.dev` files and actors in the same commit as the code they describe, and delete one that stops applying. Before finishing, run both validators from the repository root, with the `jsonschema` package installed:
+- Read an area's documents before changing it. Update them in the same commit as the code they describe, and delete one that stops applying. The skills in `Meta/Agents/Skills/` (`populate-dev` decides what a folder needs) say how to write each kind.
+- What an area does, offers and exposes goes in its views (`use-case`, `user-journey`, `capability`, `feature`, `operation`); how it is built in `component`, `class`, `state` (one document per machine, its `id` the machine's name, without `/` or `#`) and `deployment`; who uses it in the root's `actor` view. What it intends, promises and needs (requirements, backlog, decisions, blockers, contracts, verification, delivery, configuration, runbooks, limitations and the rest) goes in knowledge documents. Wanted work is a `backlog` record in the area that will own it, and a question only the owner can answer is a `decisions` record with `status: open`.
+- Actors are records of the root's `actor` view (`.zazzcat-com/parts/actor.json`), and other documents refer to them (`.#actor/pilot`). References are `<area>#<document>[/<record>]`; a path to the system's own files is a locator.
+- Your own fields are `x-<id>-<name>`; this repository's id is `icelander`. Nothing else outside the standard's names is allowed.
+- Before finishing, run the checker from the repository root, with the `jsonschema` package installed:
 
 ```bash
-python3 Meta/Agents/Skills/validate_diagrams.py
-python3 Meta/Agents/Knowledge/validate_knowledge.py
+python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json
 ```
 
-The skills and the catalogue come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills` and `Agents/Knowledge`). Change them there and copy them here, so there is one version. `Meta/Agents/Skills/knowledge-driven-development` is the exception: LodeStar still uses it.
+The skills, the knowledge rules, the fictional example and the checker in `Meta/Agents/` come from <https://github.com/david-brandt-the-icelander/human-assisted-software-development> (`Agents/Skills`, `Agents/Knowledge`, `Agents/Examples`, `Agents/Zspace`). Change them there and copy them here, so there is one version. `Meta/Agents/Skills/knowledge-driven-development` is the exception: LodeStar still uses it.
 
 ## LodeStar
 

@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -102,4 +102,4 @@ One function per step, for the flight tick to call on each slot in order:
 - Code: [`mod.rs`](mod.rs), [`steps.rs`](steps.rs) (the C.4 steps), [`lasers.rs`](lasers.rs), [`missiles.rs`](missiles.rs), [`countermeasures.rs`](countermeasures.rs) (E.C.M., area blast, end-of-tick bookkeeping), [`damage.rs`](damage.rs), [`contact.rs`](contact.rs), [`explosion.rs`](explosion.rs), [`kills.rs`](kills.rs) (kills, bounties, legal status).
 - Built on: the [AI capability](../ai/ai.md), the [bubble](../bubble/mod.rs), the [cockpit](../cockpit/mod.rs), the [pilot](../pilot/mod.rs), the [market](../market/market.md) (scooping and losing stacks), [ships](../ships/mod.rs) and the main generator in [random](../random/mod.rs).
 - Used by: the [fly in a system](../../use_cases/fly_in_system/fly_in_system.md) use case.
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/combat/class.json).

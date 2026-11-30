@@ -1,0 +1,161 @@
+{
+  "kind": "component",
+  "title": "Gobble Gobble engine component diagram",
+  "description": "The game itself, stepped sixty times a second, with no drawing, no sound and no page: one fixed burrow, every number by level, the Game, a seeded generator, the recording and replay of a whole game, and a simple player for the demo. The page and the Worker both bundle it: the page to play, the Worker to replay a submitted game.",
+  "sources": [
+    {
+      "path": "games/lundey/src/engine/game.ts",
+      "symbol": "Game"
+    },
+    {
+      "path": "games/lundey/src/engine/maze.ts",
+      "symbol": "LAYOUT"
+    },
+    {
+      "path": "games/lundey/src/engine/rules.ts",
+      "symbol": "levelTable"
+    },
+    {
+      "path": "games/lundey/src/engine/rng.ts",
+      "symbol": "Rng"
+    },
+    {
+      "path": "games/lundey/src/engine/replay.ts",
+      "symbol": "replay"
+    },
+    {
+      "path": "games/lundey/src/engine/autopilot.ts",
+      "symbol": "autopilot"
+    }
+  ],
+  "components": [
+    {
+      "id": "engine",
+      "name": "Gobble Gobble engine",
+      "responsibility": "The game, with no drawing, no sound and no page.",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "game",
+      "name": "Game (game.ts)",
+      "responsibility": "The phases of a game, the puffin, the four hunters and how each aims, the scatter-and-hunt clock, the den, the terns, treats, score, lives and levels; step(input) moves everything on by one sixtieth of a second and collects the step's events.",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "maze",
+      "name": "Burrow (maze.ts)",
+      "responsibility": "The one fixed burrow, drawn by hand as its left half and mirrored; what is at a tile, which tiles are open, the tunnels' wrap, and where everyone starts and where treats appear.",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "rules",
+      "name": "Rules (rules.ts)",
+      "responsibility": "Every number the game plays by: the board's size, speeds by level (LevelTable), the scatter-and-hunt spans, den counts, phase lengths, points, treats and interludes.",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "rng",
+      "name": "Rng (rng.ts)",
+      "responsibility": "mulberry32: the only source of chance in a game.",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "replay",
+      "name": "Recording and replay (replay.ts)",
+      "responsibility": "Packs each step's Input into five bits and runs of the same bits (Recorder), and plays a recorded game again from its seed, refusing controls that do not play exactly one whole game (replay).",
+      "area": "games/lundey/src/engine"
+    },
+    {
+      "id": "autopilot",
+      "name": "Autopilot (autopilot.ts)",
+      "responsibility": "A simple player: heads for the nearest eel, feather or treat, shies from hunters within six tiles and goes after mobbed ones. Plays the demo and the tests.",
+      "area": "games/lundey/src/engine"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "engine",
+      "to": "game",
+      "kind": "contains",
+      "description": "The game."
+    },
+    {
+      "from": "engine",
+      "to": "maze",
+      "kind": "contains",
+      "description": "Its burrow."
+    },
+    {
+      "from": "engine",
+      "to": "rules",
+      "kind": "contains",
+      "description": "Its numbers."
+    },
+    {
+      "from": "engine",
+      "to": "rng",
+      "kind": "contains",
+      "description": "Random numbers."
+    },
+    {
+      "from": "engine",
+      "to": "replay",
+      "kind": "contains",
+      "description": "Recording and replaying."
+    },
+    {
+      "from": "engine",
+      "to": "autopilot",
+      "kind": "contains",
+      "description": "The demo's player."
+    },
+    {
+      "from": "game",
+      "to": "maze",
+      "kind": "depends-on",
+      "description": "The tiles, which are open, the tunnels and the starting places."
+    },
+    {
+      "from": "game",
+      "to": "rules",
+      "kind": "depends-on",
+      "description": "Speeds, spans, counts, lengths and points."
+    },
+    {
+      "from": "game",
+      "to": "rng",
+      "kind": "depends-on",
+      "description": "A mobbed hunter's way at each tile, and how long a treat stays."
+    },
+    {
+      "from": "maze",
+      "to": "rules",
+      "kind": "depends-on",
+      "description": "The board's size and the directions."
+    },
+    {
+      "from": "replay",
+      "to": "game",
+      "kind": "depends-on",
+      "description": "Steps a new Game with the recorded inputs."
+    },
+    {
+      "from": "autopilot",
+      "to": "game",
+      "kind": "depends-on",
+      "description": "Reads the Game: the puffin, the hunters, what is left to eat."
+    },
+    {
+      "from": "autopilot",
+      "to": "maze",
+      "kind": "depends-on",
+      "description": "Which tiles are open, for its distances."
+    },
+    {
+      "from": "autopilot",
+      "to": "rules",
+      "kind": "depends-on",
+      "description": "Directions."
+    }
+  ]
+}

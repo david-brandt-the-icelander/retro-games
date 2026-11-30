@@ -1,0 +1,152 @@
+{
+  "kind": "use-case",
+  "title": "Worker use cases",
+  "description": "What someone does with the Worker directly, without the game.",
+  "sources": [
+    {
+      "path": "games/lundey/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/lundey/worker/scores-page.ts",
+      "symbol": "scoresPage"
+    }
+  ],
+  "entities": [
+    {
+      "id": "read-the-table",
+      "name": "Read the public high-score table",
+      "description": "Anyone opens /games/lundey/scores/ and sees the best 25 games, without signing in.",
+      "sources": [
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/lundey/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        }
+      ],
+      "actor": "Visitor",
+      "goal": "See who has the best scores, and how far they got.",
+      "preconditions": [
+        "The Worker is deployed and its database exists (games/lundey#blockers)."
+      ],
+      "postconditions": [
+        "Nothing changes: the visitor has seen the table."
+      ],
+      "flow": [
+        {
+          "id": "open",
+          "actor": "Visitor",
+          "action": "Opens icelander.net/games/lundey/scores/, from the game's HIGH SCORES link or a link someone shared.",
+          "sources": [
+            {
+              "path": "games/lundey/public/index.html",
+              "symbol": "scores"
+            },
+            {
+              "path": "games/lundey/worker/config.ts",
+              "symbol": "SCORES_PAGE"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/visitor"
+        },
+        {
+          "id": "read",
+          "actor": "Worker",
+          "action": "Reads the best 25 rows from the database, best first and ties oldest first, without asking for a sign-in.",
+          "sources": [
+            {
+              "path": "games/lundey/worker/index.ts",
+              "symbol": "top"
+            },
+            {
+              "path": "games/lundey/worker/config.ts",
+              "symbol": "PAGE_SIZE"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "show",
+          "actor": "Worker",
+          "action": "Answers a page in icelander.net's look: place, name, score, level and date for each row, a link to play and a note on what is kept.",
+          "sources": [
+            {
+              "path": "games/lundey/worker/scores-page.ts",
+              "symbol": "scoresPage"
+            },
+            {
+              "path": "games/lundey/worker/look.ts",
+              "symbol": "sitePage"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "open",
+          "condition": "The address is typed without its trailing slash.",
+          "outcome": "301 to /games/lundey/scores/.",
+          "sources": [
+            {
+              "path": "games/lundey/worker/index.ts",
+              "symbol": "default.fetch"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "No game has been signed yet.",
+          "outcome": "The page says no score has been recorded yet.",
+          "sources": [
+            {
+              "path": "games/lundey/worker/scores-page.ts",
+              "symbol": "scoresPage"
+            }
+          ]
+        },
+        {
+          "atStep": "read",
+          "condition": "The database cannot be read.",
+          "outcome": "503, \"The table could not be read.\"",
+          "sources": [
+            {
+              "path": "games/lundey/worker/index.ts",
+              "symbol": "default.fetch"
+            }
+          ]
+        },
+        {
+          "atStep": "show",
+          "condition": "The visitor follows Play Gobble Gobble without being signed in.",
+          "outcome": "The game's page sends them to icelander.net's sign-in first (games/lundey/worker#operation, get-file).",
+          "sources": [
+            {
+              "path": "games/lundey/worker/index.ts",
+              "symbol": "AUTH"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/visitor"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/lundey/worker#operation",
+      "relationship": "scores-page and list-scores."
+    },
+    {
+      "ref": "games/lundey/worker#feature",
+      "relationship": "The public scores page."
+    },
+    {
+      "ref": "games/lundey#user-journey",
+      "relationship": "The journey this is part of."
+    }
+  ]
+}

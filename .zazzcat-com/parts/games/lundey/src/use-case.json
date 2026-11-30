@@ -1,0 +1,441 @@
+{
+  "kind": "use-case",
+  "title": "Browser game use cases",
+  "description": "What a player does with the page, step by step.",
+  "sources": [
+    {
+      "path": "games/lundey/src/main.ts",
+      "symbol": "step"
+    },
+    {
+      "path": "games/lundey/src/main.ts",
+      "symbol": "send"
+    }
+  ],
+  "entities": [
+    {
+      "id": "play-a-game",
+      "name": "Play a game of Gobble Gobble",
+      "description": "A player starts a game, clears what levels they can, and ends with a score.",
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "step"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.step"
+        }
+      ],
+      "actor": "Player",
+      "goal": "Clear as many levels as they can and score as much as they can.",
+      "preconditions": [
+        "The page is open: the Worker serves it only to a signed-in player who holds games:play (games/lundey/worker).",
+        "The title, demo or table screen is showing."
+      ],
+      "postconditions": [
+        "The game is over and the page is back between games: the name entry if the score can sign the table, otherwise the table screen.",
+        "If the score beat the best kept in this browser, it is the new best."
+      ],
+      "flow": [
+        {
+          "id": "between-games",
+          "actor": "Page",
+          "action": "Shows the title, a demo and the table in turn, with HIGH SCORE at the top, and has asked the server for a ticket.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "step"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "fetchTicket"
+            },
+            {
+              "path": "games/lundey/src/ui/render.ts",
+              "symbol": "Renderer.title"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "start",
+          "actor": "Player",
+          "action": "Presses Enter or Space, taps the screen, or presses PLAY or the gamepad's A or Start.",
+          "sources": [
+            {
+              "path": "games/lundey/src/ui/input.ts",
+              "symbol": "Controls"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "count-in",
+          "actor": "Page",
+          "action": "Starts a game on the ticket's seed with three puffins on level 1, starts recording the controls, plays the start tune under GET SET! and asks for the next ticket.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "startGame"
+            },
+            {
+              "path": "games/lundey/src/engine/game.ts",
+              "symbol": "Game.newGame"
+            },
+            {
+              "path": "games/lundey/src/ui/sound.ts",
+              "symbol": "Sound.play"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "steer",
+          "actor": "Player",
+          "action": "Points the puffin with the arrow keys or WASD, a swipe, the on-screen cross or the gamepad, eats eels and feathers, routs mobbed hunters, takes treats, and pauses when they like.",
+          "sources": [
+            {
+              "path": "games/lundey/src/ui/input.ts",
+              "symbol": "Controls.read"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "run",
+          "actor": "Page",
+          "action": "Steps the game sixty times a second with each step's controls, records them, draws each frame, plays a sound for each event and keeps the background hum.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "frame"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "stepGame"
+            },
+            {
+              "path": "games/lundey/src/ui/render.ts",
+              "symbol": "Renderer.draw"
+            },
+            {
+              "path": "games/lundey/src/ui/sound.ts",
+              "symbol": "Sound.background"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "carry-on",
+          "actor": "Page",
+          "action": "Goes on to the next level when one is cleared, with an interlude after levels 2, 5, 9, 13 and 17, and to the next puffin when one is caught.",
+          "sources": [
+            {
+              "path": "games/lundey/src/engine/game.ts",
+              "symbol": "Game.afterClear"
+            },
+            {
+              "path": "games/lundey/src/engine/game.ts",
+              "symbol": "Game.afterFall"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "over",
+          "actor": "Page",
+          "action": "Shows GAME OVER when the last puffin falls, keeps the score as this browser's best if it is higher, and after three seconds goes to the name entry if the game can sign the table, otherwise to the table screen.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "stepGame"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "step"
+            },
+            {
+              "path": "games/lundey/src/scores.ts",
+              "symbol": "qualifies"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "between-games",
+          "condition": "The server cannot be reached, so there is no ticket and no table.",
+          "outcome": "The table screen says the table is offline; a game still plays, from a seed of the page's own, and cannot sign the table.",
+          "sources": [
+            {
+              "path": "games/lundey/src/scores.ts",
+              "symbol": "call"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "startGame"
+            },
+            {
+              "path": "games/lundey/src/ui/render.ts",
+              "symbol": "Renderer.tableScreen"
+            }
+          ]
+        },
+        {
+          "atStep": "between-games",
+          "condition": "The browser refuses storage, as a private window may.",
+          "outcome": "The best on this device starts at 0 and a new best is not kept; the table still sets HIGH SCORE.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "load"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "save"
+            }
+          ]
+        },
+        {
+          "atStep": "steer",
+          "condition": "The tab is hidden during the count-in or play.",
+          "outcome": "The page queues a pause, taken on the next step. The game waits, paused, until the player presses pause again.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "visibilitychange"
+            },
+            {
+              "path": "games/lundey/src/ui/input.ts",
+              "symbol": "Controls.queuePause"
+            }
+          ]
+        },
+        {
+          "atStep": "run",
+          "condition": "The page was held up for more than a quarter of a second.",
+          "outcome": "Only a quarter of a second of steps is made up; the rest is dropped, so the game never races to catch up.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "frame"
+            }
+          ]
+        },
+        {
+          "atStep": "over",
+          "condition": "The game had a ticket and its score would make the ten-row table.",
+          "outcome": "The player signs the table (sign-the-table).",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "beginEntry"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/player"
+    },
+    {
+      "id": "sign-the-table",
+      "name": "Sign the high-score table",
+      "description": "After a game good enough for the table, the player gives a name and the server checks the game before listing it.",
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "beginEntry"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "send"
+        },
+        {
+          "path": "games/lundey/src/scores.ts",
+          "symbol": "submitGame"
+        }
+      ],
+      "actor": "Player",
+      "goal": "Put their name and score on the table every player sees.",
+      "preconditions": [
+        "A game started on a ticket the server issued has just ended with a score above 0 that beats the table's tenth row, or the table has fewer than ten rows or could not be read (qualifies)."
+      ],
+      "postconditions": [
+        "The server has replayed the game, used the ticket and listed the name with the score and level the replay reached; or nothing is listed and the player was told the table could not be reached.",
+        "The name is remembered in this browser for next time."
+      ],
+      "flow": [
+        {
+          "id": "entry",
+          "actor": "Page",
+          "action": "Shows WHAT A GOBBLE!, the score and SIGN THE TABLE, with the last name signed in this browser already in the ten slots.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "beginEntry"
+            },
+            {
+              "path": "games/lundey/src/ui/render.ts",
+              "symbol": "Renderer.entryScreen"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "name",
+          "actor": "Player",
+          "action": "Types a name, or moves along the slots with left and right and picks letters with up and down (a swipe or the cross on a touch screen), and presses Enter, taps or presses PLAY.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "entryKey"
+            },
+            {
+              "path": "games/lundey/src/ui/input.ts",
+              "symbol": "Controls.entryKey"
+            }
+          ],
+          "participantKind": "actor",
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "send",
+          "actor": "Page",
+          "action": "Cleans the name, remembers it, and sends the ticket's id, the recorded runs and the name to POST api/score, showing CHECKING YOUR GAME....",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "send"
+            },
+            {
+              "path": "games/lundey/src/name.ts",
+              "symbol": "cleanName"
+            },
+            {
+              "path": "games/lundey/src/scores.ts",
+              "symbol": "submitGame"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "check",
+          "actor": "Worker",
+          "action": "Replays the game from the ticket's seed, uses the ticket, and records the name with the replay's score and level, answering its rank.",
+          "sources": [
+            {
+              "path": "games/lundey/worker/index.ts",
+              "symbol": "submitScore"
+            },
+            {
+              "path": "games/lundey/src/engine/replay.ts",
+              "symbol": "replay"
+            }
+          ],
+          "participantKind": "system"
+        },
+        {
+          "id": "placed",
+          "actor": "Page",
+          "action": "Shows the name and IS NUMBER n, reads the table again, and after three seconds shows the table screen.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "send"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "refreshTable"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "endEntry"
+            }
+          ],
+          "participantKind": "system"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "name",
+          "condition": "The player presses Escape or PAUSE.",
+          "outcome": "Nothing is sent; the table screen follows. The ticket is not used and lapses after a day.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "entryKey"
+            },
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "endEntry"
+            }
+          ]
+        },
+        {
+          "atStep": "send",
+          "condition": "Nothing usable is left of the name once cleaned.",
+          "outcome": "Nothing is sent; the table screen follows.",
+          "sources": [
+            {
+              "path": "games/lundey/src/main.ts",
+              "symbol": "send"
+            },
+            {
+              "path": "games/lundey/src/name.ts",
+              "symbol": "cleanName"
+            }
+          ]
+        },
+        {
+          "atStep": "check",
+          "condition": "The server cannot be reached, does not answer in 15 seconds, or refuses the submission (a used or unknown ticket, controls that do not replay a whole game, a bad name).",
+          "outcome": "THE TABLE COULD NOT BE REACHED; nothing is listed, and the table screen follows after three seconds.",
+          "sources": [
+            {
+              "path": "games/lundey/src/scores.ts",
+              "symbol": "call"
+            },
+            {
+              "path": "games/lundey/src/ui/render.ts",
+              "symbol": "Renderer.entryScreen"
+            }
+          ]
+        }
+      ],
+      "actorRef": ".#actor/player"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/lundey/src#feature",
+      "relationship": "The page's features the steps rely on."
+    },
+    {
+      "ref": "games/lundey/src/ui#feature",
+      "relationship": "The controls, the screens and the sounds."
+    },
+    {
+      "ref": "games/lundey/src/engine#feature",
+      "relationship": "The game being played."
+    },
+    {
+      "ref": "games/lundey/src/engine#Game",
+      "relationship": "The phases the game goes through."
+    },
+    {
+      "ref": "games/lundey/worker#operation",
+      "relationship": "The page and the API the page calls."
+    },
+    {
+      "ref": "games/lundey/worker#use-case",
+      "relationship": "Reading the table without playing."
+    },
+    {
+      "ref": "games/lundey#user-journey",
+      "relationship": "The journeys these use cases are part of."
+    }
+  ]
+}

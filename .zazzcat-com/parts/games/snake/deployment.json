@@ -1,0 +1,116 @@
+{
+  "kind": "deployment",
+  "title": "Neon Snake deployment diagram",
+  "description": "How Neon Snake runs: one Cloudflare Worker with static assets and the D1 database snake-scores for the shared high-score table. The browser runs the whole game.",
+  "sources": [
+    {
+      "path": "games/snake/wrangler.jsonc",
+      "symbol": "snake"
+    },
+    {
+      "path": "games/snake/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/snake/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "vendor/icelander-auth/index.js",
+      "symbol": "createAuth"
+    },
+    {
+      "path": "games/snake/worker/schema.sql",
+      "symbol": "scores"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "name": "Player's browser",
+      "kind": "client",
+      "description": "Runs the Godot web export (WebGL 2, Compatibility renderer), keeps the best score and the last name entered, and sends each scored run to the high-score table.",
+      "actor": ".#actor/player"
+    },
+    {
+      "id": "edge",
+      "name": "Cloudflare edge",
+      "kind": "host",
+      "description": "Runs the Worker on icelander.net/games/retro/snake*, ahead of the games hub's route."
+    },
+    {
+      "id": "worker",
+      "name": "snake Worker",
+      "kind": "process",
+      "description": "worker/index.ts: the sign-in check for the page, the joined engine file, the high-score API under /games/retro/snake/api/ and the page /games/retro/snake/scores/; every other path is a static asset from ./dist."
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "kind": "external-service",
+      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles. The Worker reaches it only through a service binding."
+    },
+    {
+      "id": "db",
+      "name": "D1 database snake-scores",
+      "kind": "database",
+      "description": "Cloudflare D1, database_id 6311b77c-2bce-4e29-b5da-27215f090434: the tables runs (tickets) and scores. Created by the owner; worker/schema.sql is its first migration, applied by hand."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "export",
+      "name": "Godot web export",
+      "source": "games/snake/godot/project.godot",
+      "deployedTo": "edge",
+      "description": "index.html, index.js, index.pck and the engine as index.wasm.0 and .1 (each under Cloudflare's 25 MiB limit), built by build.mjs."
+    },
+    {
+      "id": "page",
+      "name": "boot.js, styles and headers",
+      "source": "games/snake/bridge/boot.ts",
+      "deployedTo": "edge",
+      "description": "The boot script (esbuild), shell.css, favicon.svg and _headers (a strict Content-Security-Policy)."
+    },
+    {
+      "id": "script",
+      "name": "Worker script",
+      "source": "games/snake/worker/index.ts",
+      "deployedTo": "worker",
+      "description": "The fetch handler, bundled by wrangler."
+    },
+    {
+      "id": "schema",
+      "name": "Database schema",
+      "source": "games/snake/worker/schema.sql",
+      "deployedTo": "db",
+      "description": "The two tables and the index scores_by_score, applied by hand with wrangler d1 execute (docs/database-migrations.md); never by a deploy."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "edge",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Routes icelander.net/games/retro/snake* to the Worker."
+    },
+    {
+      "from": "browser",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS: the page, its assets and the engine; in the game, the high-score API on the same origin."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page needs a signed-in player."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "connects-to",
+      "description": "D1 binding DB: tickets, scores and the top of the table."
+    }
+  ]
+}

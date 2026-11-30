@@ -1,0 +1,50 @@
+{
+  "kind": "area",
+  "title": "Neon Snake",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Neon Snake",
+      "summary": "Snake made new, in Godot 4 for the web: a glowing snake that glides between cells, combos for quick bites, timed bonus stars, and a board that fits any window.",
+      "purpose": "Holds the whole game: the Godot project in godot/, the page's boot script in bridge/, the Worker that checks the sign-in, serves the game and keeps the shared high-score table in worker/, the page's styles and headers in web/, and the Worker's tests in test/. It is one npm project, one Cloudflare Worker and one D1 database (snake-scores).",
+      "boundaries": [
+        "The only server-side state is the high-score table in the D1 database snake-scores; the game itself runs in the browser, and the best score also lives there (Godot's user://, IndexedDB on the web).",
+        "Scores are trusted within limits the server checks (decisions.json, trusted-scores); the run is not replayed.",
+        "The sign-in is icelander.net's; the Worker checks it with the shared library in vendor/icelander-auth/, never edited here."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/snake/README.md",
+          "symbol": "Develop"
+        },
+        {
+          "path": "games/snake/wrangler.jsonc",
+          "symbol": "main"
+        },
+        {
+          "path": "games/snake/worker/schema.sql",
+          "symbol": "runs"
+        }
+      ],
+      "links": [
+        {
+          "path": "games/snake#component",
+          "label": "Component diagram"
+        },
+        {
+          "path": "games/snake#deployment",
+          "label": "Deployment diagram"
+        },
+        {
+          "path": "games/snake#decisions",
+          "label": "Decisions"
+        },
+        {
+          "path": "games/snake#runbooks",
+          "label": "Runbooks"
+        }
+      ]
+    }
+  ]
+}

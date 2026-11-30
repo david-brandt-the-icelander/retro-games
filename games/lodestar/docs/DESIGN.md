@@ -21,7 +21,7 @@ The main decisions:
 | Engine binding | Godot 4.7 with godot-rust (`gdext`, GDExtension); scenes and presentation scripts in GDScript | Rust for the rules, Godot for the picture; godot-rust is mature on desktop |
 | Platform | Desktop only: Windows, macOS, Linux, keyboard and mouse. No web build | godot-rust in Godot's web export is still experimental; desktop removes the sign-in gate, file-size limits and browser-owned keys |
 | Renderer | Forward+, with Compatibility as the fallback for old GPUs | Full glow, shadows and MSAA on desktop |
-| Source layout | Layered, after [A hundred and fifty diagrams before breakfast](https://icelander.net/v1/processes/a-hundred-and-fifty-diagrams-before-breakfast): use cases, features and capabilities in Rust, presentation in Godot, infrastructure and hosting around them, with `.dev/` diagrams beside the code | Agents find their way by the folders, and the diagrams stay true |
+| Source layout | Layered, after [A hundred and fifty diagrams before breakfast](https://icelander.net/v1/processes/a-hundred-and-fifty-diagrams-before-breakfast): use cases, features and capabilities in Rust, presentation in Godot, infrastructure and hosting around them, with diagrams in the repository's zspace (`.zazzcat-com/parts/games/lodestar/`) | Agents find their way by the folders, and the diagrams stay true |
 
 The title must not echo the original's. Choosing it is part of the GDD phase; `lodestar` is a working label.
 
@@ -146,7 +146,7 @@ games/lodestar/
 - Presentation scripts reach the sim only through the bridge's `SimHost`; they may call a feature or capability command directly for a simple operation, as the essay allows.
 - `journeys/` exists only once a journey has evidence. No folder is created empty, and no component is made of an asset folder.
 - Feature, use-case and journey documents follow [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development): present tense, every statement marked. They link to `docs/RULES.md` for exact mechanics rather than restating them.
-- Every folder with something architectural to say gets its `.dev/` diagrams from the repository's skills in `Meta/Agents/Skills/`, in the same commit as the code. Actors named by documents or diagrams get files in the repository's `Actors/`.
+- Every folder with something architectural to say gets its diagrams, as zspace documents, from the repository's skills in `Meta/Agents/Skills/`, in the same commit as the code. Actors named by documents or diagrams are records of the zspace's root `actor` view.
 
 The layout is confirmed by the spike, which is the pilot: one feature end to end through every layer. Anything the spike shows to be wrong is changed here before more code follows.
 
@@ -409,7 +409,7 @@ The sim is proven to match the baseline's mechanics by replaying data-swapped tr
 | Unit tests | Every rule in RULES, as it is written | `cargo test` in the workspace; Godot scene tests run headless with `godot --headless -s tests/run.gd` |
 | Layer test | Dependencies point inward only | A Rust test in `lodestar-core` that parses `use crate::` paths; the crate graph enforces the rest |
 | Deferred-work gate | No `TODO`, `FIXME`, `HACK` or `XXX` comment, no `TODO/` folder | A test run by `cargo test`, as knowledge-driven development requires |
-| Diagrams and actors | Every `.dev/` diagram and actor link is well-formed | `python3 Meta/Agents/Skills/validate_diagrams.py` from the repository root |
+| Diagrams and actors | The zspace is valid: every diagram, actor and reference is well-formed | `python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json` from the repository root |
 | Parity | The sim's mechanics match the baseline | The verify role, in scratch only, gives a copy of the TypeScript baseline our galaxy, market, ship stats and text, records scripted games (launch, trade, fight, dock, hyperspace, the ambush, death) as inputs plus a state hash per tick; Godot replays them and stops at the first differing tick. Differences are bugs unless RULES lists them as deliberate |
 | Overlap check | No original text or names | `overlap.py` from `clean-room-rebuild` over `docs/` and `text/`, with the original's names as `--names`; must be clean before every push |
 | Guard test | No original name ever slips in later | The hash list from `make_guard_hashes.py`, checked against every text file in CI; proven once by planting a name |
@@ -423,7 +423,7 @@ The sim is proven to match the baseline's mechanics by replaying data-swapped tr
 
 The work follows `create-retro-game`'s phases, each ending at a gate where you approve before the next starts. One technical spike runs alongside the early phases, because it uses only the Cheetah and our own code, so it can be pushed before any rules exist.
 
-1. **Spike, the pilot (in parallel with phases 0–2).** The Rust workspace with `SimHost` ticking an empty bubble at 12 Hz through godot-rust; the Cheetah imported through the rig script (UV fix, compressed textures, parts moving), with exhaust, flying near a blooming sun under the orbit camera; desktop exports for the three platforms; the first `.dev/` diagrams and the layer and deferred-work tests. *Gate:* it runs on Windows, macOS and Linux; frame rate measured; the layout confirmed or changed.
+1. **Spike, the pilot (in parallel with phases 0–2).** The Rust workspace with `SimHost` ticking an empty bubble at 12 Hz through godot-rust; the Cheetah imported through the rig script (UV fix, compressed textures, parts moving), with exhaust, flying near a blooming sun under the orbit camera; desktop exports for the three platforms; the first diagrams (zspace documents) and the layer and deferred-work tests. *Gate:* it runs on Windows, macOS and Linux; frame rate measured; the layout confirmed or changed.
 2. **Phase 0, provenance.** `docs/PROVENANCE.md` inventories what the baseline holds that must change. *Gate:* you confirm the slug and folder.
 3. **Phase 1, RULES.** The behaviour spec from the baseline, including the camera and mount changes as deliberate differences. *Gate:* overlap check clean; you approve.
 4. **Phase 2, GDD.** Three title proposals, setting, every name, the new galaxy generator, market and ship stats. *Gate:* you choose the title and names.
@@ -462,6 +462,6 @@ The biggest design risk is now the camera: seeing all around your ship changes h
 - The [`retro-games` repo](https://github.com/david-brandt-the-icelander/retro-games): `README.md`, `.claude/skills/create-retro-game/SKILL.md`, `AGENTS.md`, `Meta/Agents/Skills/`.
 - The Cheetah: `ACNX-7_Cheetah_viewer.html` (embedded GLB inspected) and the owner's comparison images.
 - [endoflife.date: Godot](https://endoflife.date/godot) (4.7.2 current).
-- [A hundred and fifty diagrams before breakfast](https://icelander.net/v1/processes/a-hundred-and-fifty-diagrams-before-breakfast) and the [processes](https://github.com/david-brandt-the-icelander/processes) repository: the layered layout, `.dev/` diagrams and actors.
+- [A hundred and fifty diagrams before breakfast](https://icelander.net/v1/processes/a-hundred-and-fifty-diagrams-before-breakfast) and the [processes](https://github.com/david-brandt-the-icelander/processes) repository: the layered layout, diagrams and actors.
 - [Knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development): the status marks for feature, use-case and journey documents.
 - [godot-rust](https://godot-rust.github.io/) (`gdext`): Rust bindings for Godot 4 through GDExtension.

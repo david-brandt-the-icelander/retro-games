@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the engineer who wires the sim to the machine it runs on, and through it the [pilot](../../../../Actors/pilot.md)
+**Written for:** the engineer who wires the sim to the machine it runs on, and through it the [pilot](../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -30,4 +30,4 @@ The rules own their interfaces and never touch a disk ([DESIGN § Project layout
 ## Where it lives
 
 - Code: [`src/pilot_files.rs`](src/pilot_files.rs) (`PilotFiles`, with its tests), [`src/lib.rs`](src/lib.rs).
-- Used by the [presentation bridge](../presentation/bridge/bridge.md); shown in the game's [component diagram](../../.dev/component-diagram.json).
+- Used by the [presentation bridge](../presentation/bridge/bridge.md); shown in the game's [component diagram](../../../../.zazzcat-com/parts/games/lodestar/component.json).

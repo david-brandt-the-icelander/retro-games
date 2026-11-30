@@ -1,0 +1,61 @@
+{
+  "kind": "state",
+  "id": "Seed",
+  "title": "Issued seed state diagram",
+  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The machine is A row of the D1 table games (worker/schema.sql), written by worker/scores.ts.",
+  "sources": [
+    {
+      "path": "games/kong-climb/worker/scores.ts",
+      "symbol": "issueGame"
+    },
+    {
+      "path": "games/kong-climb/worker/scores.ts",
+      "symbol": "submitScore"
+    },
+    {
+      "path": "games/kong-climb/worker/schema.sql",
+      "symbol": "games"
+    }
+  ],
+  "machine": "Seed",
+  "initialState": "issued",
+  "states": [
+    {
+      "id": "issued",
+      "description": "Inserted by POST api/game with used = 0; its id and seed go to the browser."
+    },
+    {
+      "id": "used",
+      "description": "used = 1: a submission replayed to a whole game and claimed it.",
+      "terminal": true
+    },
+    {
+      "id": "deleted",
+      "description": "Removed while unused and more than 24 hours old.",
+      "terminal": true
+    }
+  ],
+  "transitions": [
+    {
+      "from": "issued",
+      "to": "used",
+      "trigger": "POST api/score",
+      "guard": "the row is unused and under 24 hours old, the name is usable, and the controls replay a whole game that ends on their last frame",
+      "action": "UPDATE games SET used = 1 WHERE id = ? AND used = 0; insert the replayed score if it is above 0."
+    },
+    {
+      "from": "issued",
+      "to": "issued",
+      "trigger": "POST api/score",
+      "guard": "the submission does not replay, or the name is unusable",
+      "action": "Answer 422 or 400; the row stays unused."
+    },
+    {
+      "from": "issued",
+      "to": "deleted",
+      "trigger": "POST api/game, for any game",
+      "guard": "created more than SEED_LIFETIME_MS (24 hours) ago",
+      "action": "DELETE FROM games WHERE used = 0 AND created < now − 24 h."
+    }
+  ]
+}

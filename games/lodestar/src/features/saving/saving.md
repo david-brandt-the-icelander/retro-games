@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -86,4 +86,4 @@ A pilot's ship, cash, cargo and record are worth something only if they last. Th
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs), [`name.rs`](name.rs) (`NamePrompt`, `NameKey`, `validate_name`), [`record.rs`](record.rs) (`encode`, `decode`, `decode_over`, `LoadError`), [`pilots.rs`](pilots.rs) (`Pilots`, `PilotStore`, `MemoryStore`, `SaveOutcome`); the pilot's fields are the [pilot capability](../../capabilities/pilot/mod.rs).
-- Diagrams: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagrams: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/saving/class.json).

@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -47,4 +47,4 @@ Between runs the pilot spends money on the ship: fuel, missiles, a bigger hold, 
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`Item`, `Bought`, `Refused` and the operations).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/equipment/class.json).

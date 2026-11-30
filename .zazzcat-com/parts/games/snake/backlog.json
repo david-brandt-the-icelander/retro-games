@@ -1,0 +1,55 @@
+{
+  "kind": "backlog",
+  "title": "Neon Snake backlog",
+  "entities": [
+    {
+      "id": "online-high-scores",
+      "title": "A high-score table on icelander.net/games",
+      "summary": "A shared, public high-score table for Neon Snake, like the other games with a score; before it, the game kept only each player's own best, in their browser.",
+      "type": "feature",
+      "acceptanceCriteria": [
+        "A run started in the browser gets a ticket; its score can be submitted once, and the Worker checks it against the run's time and the snake's length before recording it (trusted within limits, as MEG's: decisions.json, trusted-scores).",
+        "The game offers a name entry on the game-over screen and shows the rank and the top ten; the table is public at /games/retro/snake/scores/."
+      ],
+      "origin": {
+        "kind": "code",
+        "reference": "games/snake/worker/scores.ts",
+        "description": "ScoreBook keeps the table in the D1 database snake-scores."
+      },
+      "status": "done",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/snake/worker/scores.ts",
+          "symbol": "ScoreBook.submit"
+        },
+        {
+          "path": "games/snake/godot/scripts/scores.gd",
+          "symbol": "submit"
+        }
+      ]
+    },
+    {
+      "id": "list-scores-on-site",
+      "title": "Link the high-score table from icelander.net/games",
+      "summary": "site/games.json in the icelander.net repository should get a scores entry for Neon Snake pointing at /games/retro/snake/scores/.",
+      "type": "feature",
+      "acceptanceCriteria": [
+        "Neon Snake's card on icelander.net/games links to its high-score page."
+      ],
+      "origin": {
+        "kind": "code",
+        "reference": "games/snake/worker/scores-page.ts",
+        "description": "The public page exists; the site's list doesn't link it yet."
+      },
+      "status": "open",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/snake/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
 
 ## What this is for
 
@@ -32,5 +32,5 @@ When a fight is lost, a pilot with an escape pod abandons ship: the old hull dri
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`Escape`, `launch_pod`, `Aftermath`, `aftermath`).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/escape_pod/class.json).
 - Uses: the bubble, cockpit, equipment, flight, pilot, random, ships, space and universe capabilities; the [death](../death/death.md), [docking](../docking/docking.md), [hyperspace](../hyperspace/hyperspace.md) and [spawning](../spawning/spawning.md) features.
