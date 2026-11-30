@@ -83,6 +83,7 @@ Progress (the highest file reached), the sound setting, the high-score table and
 | `public/_headers` | The Content-Security-Policy and other headers: scripts and styles from this origin and Google Fonts only, nothing inline |
 | `worker/index.ts` | The Worker: sends anyone signed out to sign in before serving the page; the high-score API under `api/` and the public scores page; everything else is a static asset |
 | `worker/scores.ts` | The shared table: run tickets, the plausibility limits, names, and the `ScoreTable` Durable Object that keeps the best hundred |
+| `worker/seed.ts` | The table's starting entries, merged in once, among any scores already there, the first time the table is used after a deploy |
 | `worker/scores-page.ts`, `worker/look.ts` | The public scores page, in icelander.net's look |
 | `test/` | The sign-in, the high-score table and its API, and checks that the page works under its Content-Security-Policy and that the script parses |
 | `build.mjs` | Copies `public/` into `dist/games/retro/meg/` as served, and builds the tests |

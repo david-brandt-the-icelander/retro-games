@@ -30,7 +30,14 @@ Each game has its own D1 database, named in its `wrangler.jsonc`:
 | Hivestorm | `games/hivestorm` | `hivestorm-scores` |
 | Rally | `games/rally` | `rally-scores` |
 | Shatterbelt | `games/shatterbelt` | `shatterbelt-scores` |
+| Deep Claim | `games/deep-claim` | `deep-claim-scores` |
+| Neon Snake | `games/snake` | `snake-scores` |
+| Rampart | `games/rampart` | `rampart-scores` |
+| Swarmhold | `games/swarmhold` | `swarmhold-scores` |
+| Thrustbound | `games/thrustbound` | `thrustbound-scores` |
 | Gobble Gobble | `games/lundey` | `gobble-gobble-scores` (not created yet: its README, "High scores") |
+
+Deep Claim, Neon Snake, Rampart, Swarmhold and Thrustbound keep trusted scores (a ticket per run and plausibility limits, as MEG's), since their Godot simulations can't be replayed; their databases were created on 2026-11-30 with `worker/schema.sql` as the first migration.
 
 MEG (`games/meg`) has no D1 database: its high-score table is a Durable Object, created by the migration in its `wrangler.jsonc` when it deploys, so nothing in it is migrated by hand.
 

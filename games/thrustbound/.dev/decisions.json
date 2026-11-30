@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../Meta/Agents/Knowledge/schemas/decisions.schema.json",
+  "kind": "decisions",
+  "title": "Thrustbound decisions",
+  "folder": "games/thrustbound",
+  "entities": [
+    {
+      "id": "trusted-scores",
+      "title": "Trust Thrustbound's scores from the browser, within checked limits",
+      "summary": "Thrustbound's shared table takes the score the game sends; the server checks it is plausible but cannot replay the run.",
+      "status": "accepted",
+      "context": "AGENTS.md says the server replays every submitted game. Thrustbound's simulation runs in Godot (GDScript, floating-point physics and an unseeded random generator), so it cannot be replayed on the server without rewriting the game.",
+      "options": [
+        {
+          "title": "Trusted scores",
+          "consequences": "A ticket per run, used once and within a day, a run of at least five seconds, and a score and level the run's time could have earned (worker/scores.ts maxScore, maxLevel); a determined cheater can still fake a plausible score."
+        },
+        {
+          "title": "Replay-checked",
+          "consequences": "Cheat-proof like the TypeScript games, but needs the whole simulation rewritten as a deterministic engine the Worker can run."
+        },
+        {
+          "title": "No shared table",
+          "consequences": "Scores stay on each device."
+        }
+      ],
+      "decision": "Trusted scores, in a D1 database (thrustbound-scores), as an exception to the replay rule for this game, as accepted for MEG.",
+      "rationale": "The owner asked for a shared high-score table for every game with a score; the Godot simulation cannot be replayed on the server, so scores are trusted within checked limits, as accepted for MEG.",
+      "decidedBy": "Owner",
+      "decidedOn": "2026-11-30",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/thrustbound/worker/scores.ts",
+          "symbol": "submitRun"
+        },
+        {
+          "path": "games/thrustbound/wrangler.jsonc",
+          "symbol": "d1_databases"
+        }
+      ]
+    }
+  ]
+}

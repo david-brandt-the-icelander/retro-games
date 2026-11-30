@@ -12,6 +12,13 @@ var fuel_needed := 6
 var segments := 1
 var state := "title"
 var paused := false
+## The shared high-score table on the game-over screen (online.gd): "" when there is none (the desktop,
+## or no ticket for the run), else "entry", "saving", "saved", "failed" or "skipped".
+var online := ""
+var online_rank := 0
+var online_name := ""
+var online_top: Array = []
+var online_top_failed := false
 
 var msg := ""
 var sub := ""
@@ -90,17 +97,64 @@ func _draw() -> void:
 
 	if state == "gameover":
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0.03, 0.55))
-		_txt("GAME OVER", Vector2(0, 320), 84, Color(2.4, 0.6, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 1280, 10)
-		_txt("Score %d" % score, Vector2(0, 375), 26, white, HORIZONTAL_ALIGNMENT_CENTER, 1280)
-		if score >= hiscore and score > 0:
-			_txt("NEW HI-SCORE!", Vector2(0, 415), 24, Color(2.2, 1.8, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 1280)
-		if fmod(t, 1.0) < 0.65:
-			_txt("PRESS ENTER", Vector2(0, 500), 24, Color(0.9, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		if online != "":
+			_draw_online_gameover(white, dim)
+		else:
+			_txt("GAME OVER", Vector2(0, 320), 84, Color(2.4, 0.6, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 1280, 10)
+			_txt("Score %d" % score, Vector2(0, 375), 26, white, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			if score >= hiscore and score > 0:
+				_txt("NEW HI-SCORE!", Vector2(0, 415), 24, Color(2.2, 1.8, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+			if fmod(t, 1.0) < 0.65:
+				_txt("PRESS ENTER", Vector2(0, 500), 24, Color(0.9, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
 
 	if paused:
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0.03, 0.5))
 		_txt("PAUSED", Vector2(0, 350), 64, Color(0.6, 1.6, 2.2), HORIZONTAL_ALIGNMENT_CENTER, 1280, 10)
 		_txt("Esc to resume", Vector2(0, 395), 20, Color(0.8, 0.85, 0.95), HORIZONTAL_ALIGNMENT_CENTER, 1280)
+
+
+## The game-over screen with the shared table: the name entry (score_entry.gd sits in the gap at
+## y 318-422), then the rank the score got and the top ten.
+func _draw_online_gameover(white: Color, dim: Color) -> void:
+	var gold := Color(1.0, 0.85, 0.45)
+	_txt("GAME OVER", Vector2(0, 170), 84, Color(2.4, 0.6, 0.8), HORIZONTAL_ALIGNMENT_CENTER, 1280, 10)
+	var line := "Score %d   ·   Level %d" % [score, level]
+	if score >= hiscore and score > 0:
+		line += "   ·   NEW HI-SCORE!"
+	_txt(line, Vector2(0, 222), 24, white, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	if online == "entry":
+		_txt("PUT YOUR NAME ON THE HIGH-SCORE TABLE", Vector2(0, 298), 16, dim, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		_txt("Enter to save   ·   Esc to skip", Vector2(0, 458), 15, dim, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+		return
+	var status := ""
+	var col := white
+	match online:
+		"saving":
+			status = "Saving your score…"
+		"saved":
+			status = "%s is number %d on the high-score table!" % [online_name, online_rank]
+			col = Color(2.2, 1.8, 0.5)
+		"failed":
+			status = "Your score couldn't be saved."
+			col = Color(2.2, 0.7, 0.8)
+		"skipped":
+			status = "HIGH SCORES"
+			col = dim
+	_txt(status, Vector2(0, 285), 24 if online != "skipped" else 16, col, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	if online_top_failed:
+		_txt("The high-score table couldn't be loaded.", Vector2(0, 340), 16, dim, HORIZONTAL_ALIGNMENT_CENTER, 1280)
+	var y := 330.0
+	for i in mini(online_top.size(), 10):
+		var row: Dictionary = online_top[i]
+		var mine: bool = online == "saved" and i + 1 == online_rank
+		var c := gold if mine else white
+		_txt("%d" % (i + 1), Vector2(330, y), 18, dim, HORIZONTAL_ALIGNMENT_RIGHT, 40)
+		_txt(str(row.name), Vector2(395, y), 18, c)
+		_txt("%06d" % int(row.score), Vector2(640, y), 18, c, HORIZONTAL_ALIGNMENT_RIGHT, 150)
+		_txt("LEVEL %d" % int(row.level), Vector2(820, y), 14, dim, HORIZONTAL_ALIGNMENT_RIGHT, 130)
+		y += 27.0
+	if fmod(t, 1.0) < 0.65:
+		_txt("PRESS ENTER", Vector2(0, 680), 22, Color(0.9, 0.95, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1280)
 
 
 func _draw_title() -> void:

@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index";
+import { SEED_KEY, SEED_ROWS } from "../worker/seed";
 import { ScoreBook, ScoreTable, cleanName, maxScore, parseSubmission, KEEP, type Storage } from "../worker/scores";
 
 const mapStore = (): Storage & { m: Map<string, unknown> } => {
@@ -78,9 +79,33 @@ test("api: tickets and scores need a sign-in; the table and its page are public"
   assert.equal((await call("/api/score", { method: "POST", headers: signedIn, body: "not json" })).status, 400);
   const scores = await call("/api/scores");
   assert.equal(scores.status, 200);
-  assert.deepEqual(await scores.json(), { scores: [] });
+  // The table opens with its starting entries (worker/seed.ts).
+  const top = (await scores.json() as { scores: { name: string }[] }).scores;
+  assert.deepEqual(top.map((r) => r.name), SEED_ROWS.slice(0, 10).map((r) => r.name));
   const page = await call("/scores/");
   assert.equal(page.status, 200);
-  assert.match(await page.text(), /No score recorded yet/);
+  assert.match(await page.text(), /Master/);
   assert.equal((await call("/scores")).status, 301);
+});
+
+test("seed: merged once among the scores already there, best first", async () => {
+  const c = clock(), store = mapStore(), book = new ScoreBook(store, c.now);
+  const id = await book.issue();
+  c.t += 600_000;
+  await book.submit(sub(id, 9_000, 4, "Real"));
+  await book.seedOnce(SEED_ROWS, SEED_KEY);
+  await book.seedOnce(SEED_ROWS, SEED_KEY);
+  const rows = await book.top(1000);
+  assert.equal(rows.length, SEED_ROWS.length + 1);
+  assert.ok(rows.some((r) => r.name === "Real" && r.score === 9_000));
+  assert.deepEqual(rows.map((r) => r.score), [...rows.map((r) => r.score)].sort((a, b) => b - a));
+});
+
+test("seed: the starting entries are scores a run could reach, below Master", () => {
+  const master = SEED_ROWS.find((r) => r.name === "Master")!;
+  for (const r of SEED_ROWS) {
+    assert.ok(r.score <= master.score && r.file >= 1 && r.file <= 8, r.name);
+    assert.equal(cleanName(r.name), r.name);
+  }
+  assert.equal(new Set(SEED_ROWS.map((r) => r.name)).size, SEED_ROWS.length);
 });
