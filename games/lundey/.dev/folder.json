@@ -13,7 +13,7 @@
         "Keeps Lundey's folder, address (icelander.net/games/lundey/) and Worker name (lundey); the game itself is called Gobble Gobble (decisions.json, stands-in-for-request).",
         "The rules, speeds, timings and targeting follow the original's documented behaviour; the maze, the cast, the art, the sound, the screens and every word were made for this game, and nothing names the original's cast (docs/PROVENANCE.md; test/art.test.ts guards it).",
         "Open to every signed-in player: the page, its files and the score API need icelander.net's sign-in and the role games:play, checked with the shared library in vendor/icelander-auth/, never edited here. Only the table and its page are public.",
-        "One database, gobble-gobble-scores, holding only issued seeds and scores with a name the player chose; not created yet (blockers.json, score-database). No Durable Object and no secrets.",
+        "One database, gobble-gobble-scores, holding only issued seeds and scores with a name the player chose; created and seeded on 2026-11-30. No Durable Object and no secrets.",
         "On its own: no online play and no lobby, and the page loads nothing from the games hub."
       ],
       "evidenceStatus": "source-verified",

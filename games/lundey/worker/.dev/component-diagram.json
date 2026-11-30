@@ -22,7 +22,7 @@
     { "id": "signin", "name": "Sign-in (vendor/icelander-auth)", "responsibility": "The shared library: reads the site_session cookie, asks the login service who holds it, and answers with the player, a redirect to /auth/sign-in on this host, or for the API a 401 (requireRole).", "folder": "vendor/icelander-auth" },
     { "id": "accounts", "name": "icelander.net login service", "responsibility": "Who is signed in, and which games: roles they hold (service binding ACCOUNTS).", "external": true },
     { "id": "assets", "name": "Cloudflare static assets", "responsibility": "The built files from dist/, with the response headers from _headers (binding ASSETS).", "external": true },
-    { "id": "db", "name": "D1 gobble-gobble-scores", "responsibility": "Issued seeds and replayed scores (binding DB). Not created yet.", "external": true }
+    { "id": "db", "name": "D1 gobble-gobble-scores", "responsibility": "Issued seeds and replayed scores (binding DB).", "external": true }
   ],
   "relationships": [
     { "from": "worker", "to": "handler", "kind": "contains", "description": "The fetch handler." },

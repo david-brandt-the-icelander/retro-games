@@ -3,7 +3,7 @@
   "kind": "deployment",
   "title": "Gobble Gobble deployment diagram",
   "folder": "games/lundey",
-  "description": "How Gobble Gobble is set to run: one Cloudflare Worker named lundey, with static assets, on the route icelander.net/games/lundey*, behind icelander.net's sign-in for holders of the role games:play (every player), with the D1 database gobble-gobble-scores for its high-score table. The browser runs the whole game; the Worker serves the files, issues seeds, replays submitted games and shows the table to anyone. No Durable Object and no secrets. The owner deploys it by hand with npm run deploy (delivery.json); the database is not created yet (blockers.json, score-database).",
+  "description": "How Gobble Gobble is set to run: one Cloudflare Worker named lundey, with static assets, on the route icelander.net/games/lundey*, behind icelander.net's sign-in for holders of the role games:play (every player), with the D1 database gobble-gobble-scores for its high-score table. The browser runs the whole game; the Worker serves the files, issues seeds, replays submitted games and shows the table to anyone. No Durable Object and no secrets. The owner deploys it by hand with npm run deploy (delivery.json); the database was created and seeded on 2026-11-30.",
   "sources": [
     { "path": "games/lundey/wrangler.jsonc", "symbol": "routes" },
     { "path": "games/lundey/wrangler.jsonc", "symbol": "services" },
@@ -43,7 +43,7 @@
       "id": "db",
       "name": "D1 gobble-gobble-scores",
       "kind": "database",
-      "description": "Issued seeds (games) and replayed scores (scores), from worker/schema.sql and worker/migrations/. Not created yet: wrangler.jsonc has no database_id."
+      "description": "Issued seeds (games) and replayed scores (scores), from worker/schema.sql and worker/migrations/. Created and seeded on 2026-11-30; its database_id is in wrangler.jsonc."
     },
     {
       "id": "accounts",

@@ -16,7 +16,7 @@
     { "id": "page", "name": "Page (public/)", "responsibility": "index.html with the canvas and touch buttons, gobble.css, icon.svg and _headers.", "folder": "games/lundey/public" },
     { "id": "worker", "name": "Worker", "responsibility": "Serves the built game to players who hold games:play; issues seeds, replays submitted games and keeps the table; shows the table to anyone.", "folder": "games/lundey/worker", "diagram": "games/lundey/worker/.dev/component-diagram.json" },
     { "id": "accounts", "name": "icelander.net login service", "responsibility": "Who is signed in to icelander.net, and which games: roles they hold.", "external": true },
-    { "id": "db", "name": "D1 gobble-gobble-scores", "responsibility": "Issued seeds and replayed scores. Not created yet.", "external": true }
+    { "id": "db", "name": "D1 gobble-gobble-scores", "responsibility": "Issued seeds and replayed scores.", "external": true }
   ],
   "relationships": [
     { "from": "game", "to": "client", "kind": "contains", "description": "Bundled by build.mjs into dist/games/lundey/game.js." },

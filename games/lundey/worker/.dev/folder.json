@@ -10,7 +10,7 @@
       "summary": "The Cloudflare Worker: serves the built game to signed-in players, keeps the replay-checked high-score table in D1, and shows it to anyone.",
       "purpose": "Stands in front of every file of the game, checking icelander.net's sign-in and the role games:play (every player) before handing the request to Cloudflare's static assets; issues seeds, replays submitted games with src/engine and records the scores they reach; and answers the table as JSON and as a public page in icelander.net's look.",
       "boundaries": [
-        "Its database is gobble-gobble-scores (binding DB), which has not been created yet (games/lundey/.dev/blockers.json, score-database). schema.sql describes a fresh one; the live one changes only through migrations/.",
+        "Its database is gobble-gobble-scores (binding DB), which was created and seeded on 2026-11-30 (database_id eac625c4-62d3-4021-a404-a61890e3de19). schema.sql describes a fresh one; the live one changes only through migrations/.",
         "Never trusts a score from the browser: it keeps only what its own replay reaches. Only a name, chosen by the player and cleaned by src/name.ts, is kept about anyone.",
         "Public: the table (api/scores and scores/). Signed in with games:play: everything else, the page and the two POSTs included.",
         "The sign-in is checked with vendor/icelander-auth, which is icelander.net's and never edited here. The sign-in pages themselves (/auth/…) are not this Worker's: its route covers only icelander.net/games/lundey*.",

@@ -31,7 +31,7 @@
       "title": "Create and seed the score database",
       "summary": "The owner's steps to make the D1 database gobble-gobble-scores, give its id to the Worker, and put the tables and the first rows in it.",
       "purpose": "setup",
-      "when": "Once, before the first deploy (blockers.json, score-database). Only the owner, or an agent the owner has asked, with the icelander.net Cloudflare account.",
+      "when": "Once, before the first deploy; done on 2026-11-30. Only the owner, or an agent the owner has asked, with the icelander.net Cloudflare account.",
       "steps": [
         "cd games/lundey, and check npx wrangler whoami names the icelander.net account",
         "npx wrangler d1 create gobble-gobble-scores",
@@ -50,7 +50,6 @@
         { "path": "docs/database-migrations.md", "symbol": "Applying it to production" }
       ],
       "relationships": [
-        { "relation": "relates-to", "path": "games/lundey/.dev/blockers.json", "entityId": "score-database" },
         { "relation": "relates-to", "path": "games/lundey/worker/.dev/contracts.json", "entityId": "database" }
       ]
     },

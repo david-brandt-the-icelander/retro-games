@@ -1,6 +1,6 @@
 # Gobble Gobble
 
-> **To be served at [icelander.net/games/lundey](https://icelander.net/games/lundey/)** (the game was called Lundey and keeps its address), for every signed-in player (role `games:play`). `worker/index.ts` is a Cloudflare Worker that serves the built page behind the site's sign-in, and the shared high-score table from the D1 database `gobble-gobble-scores`. `npm test` checks the game and the Worker, and the owner publishes it from their own machine with `npm run deploy` (nothing deploys from GitHub). It has not been deployed yet, and its database has not been created yet ("High scores", below).
+> **To be served at [icelander.net/games/lundey](https://icelander.net/games/lundey/)** (the game was called Lundey and keeps its address), for every signed-in player (role `games:play`). `worker/index.ts` is a Cloudflare Worker that serves the built page behind the site's sign-in, and the shared high-score table from the D1 database `gobble-gobble-scores`. `npm test` checks the game and the Worker, and the owner publishes it from their own machine with `npm run deploy` (nothing deploys from GitHub). It has not been deployed yet; its database was created and seeded on 2026-11-30.
 
 An arcade maze chase for one player. You are a puffin in its burrow on a night-time island, gobbling sand eels while a fox, a mink, a skua and a raven hunt you. It plays by the rules and timing of the 1980 arcade maze games: a fixed, symmetric maze with tunnels off both sides, four power-ups, four hunters who each aim in their own way and take turns to scatter and hunt, points that double for each hunter routed on one power-up, treats twice a level, levels that speed up, an extra life at 10,000, and short interludes between some levels. The maze, the characters, the pictures, the tunes and every word on the screen were made for this game.
 
@@ -29,10 +29,10 @@ When a game ends with a score that makes the top ten, the player signs the table
 
 Scores are checked the way Hivestorm's are. The browser never reports a score: before a game it asks the server for a seed (`POST api/game`), records the controls on every step as runs of the same input, and when the game ends sends them with the name (`POST api/score`). The server plays the whole game again with the same engine from that seed (`src/engine/replay.ts`) and records the score the replay reaches, if the controls start a game on their first step and end it on their last. Each seed counts once. The engine uses only whole-number arithmetic and its own seeded random numbers, so the replay is exact. Without a seed (the server unreachable), the game still plays, but can't be entered.
 
-**The database is not created yet.** Before the first deploy, in this folder:
+**The database** was created and seeded on 2026-11-30, in this folder, with:
 
 ```bash
-npx wrangler d1 create gobble-gobble-scores          # then put the database_id it prints into wrangler.jsonc
+npx wrangler d1 create gobble-gobble-scores          # its database_id is in wrangler.jsonc
 npx wrangler d1 execute gobble-gobble-scores --remote -y --file worker/schema.sql
 npx wrangler d1 execute gobble-gobble-scores --remote -y --file worker/migrations/0002-first-rows.sql
 ```
