@@ -1,345 +1,513 @@
-// Draws a Game on a canvas, 224 × 256 logical pixels at whole-number scale. Every sprite is built from
-// rectangles here: nothing is loaded and nothing is copied from anywhere.
-import { H, W, surface, type Platform } from "../engine/levels";
-import type { Barrel, Fire, Game, Hero, Spring } from "../engine/game";
+// Draws King Kong on a 224 × 256 canvas, scaled up by whole numbers with no smoothing. Every picture
+// comes from art.ts; the layouts of the HUD, the tower screen and the attract screens are this game's own
+// (docs/DESIGN.md, "Screens").
+import { type Drum, type Game } from "../engine/game";
+import { METERS, surface, W, H, type Ladder, type Platform } from "../engine/levels";
+import { HAMMER_WARN } from "../engine/rules";
+import {
+  ADVANCE,
+  APE,
+  BLUE_SWAP,
+  CAPTIVE,
+  DRUM,
+  DRUM_SIDE,
+  FLAMES,
+  FURNACE,
+  glyph,
+  HAMMER,
+  HAMMER_SIDE,
+  HEART,
+  HERO,
+  ITEMS,
+  LIFE,
+  PAIL,
+  PAL,
+  PUFF,
+  RIVET,
+  SPARK,
+  SPRING,
+  WILD_SWAP,
+  type Sprite,
+} from "./art";
 
 type Ctx = CanvasRenderingContext2D;
 
-const C = {
-  girder: "#d23a43",
-  girderHi: "#ff7a73",
-  girderLo: "#7a1b26",
-  ladder: "#46d8e6",
-  skin: "#f6b98a",
-  red: "#e03030",
-  blue: "#2f5fe0",
-  brown: "#8a4b1b",
-  tan: "#d99a5b",
-  white: "#f4f4f4",
-  yellow: "#ffd84a",
-  orange: "#ff8a1f",
-  pink: "#ff7ac0",
-  steel: "#9aa3b2",
-};
+// ---- sprites and text ----------------------------------------------------------------------------------------
 
-const rect = (c: Ctx, color: string, x: number, y: number, w: number, h: number) => {
-  c.fillStyle = color;
-  c.fillRect(Math.round(x), Math.round(y), w, h);
-};
+const cache = new Map<string, HTMLCanvasElement>();
 
-export function text(c: Ctx, s: string, x: number, y: number, color = C.white, align: CanvasTextAlign = "left", size = 8) {
-  c.font = `bold ${size}px "Courier New", monospace`;
-  c.textAlign = align;
-  c.textBaseline = "alphabetic";
-  c.fillStyle = color;
-  c.fillText(s, Math.round(x), Math.round(y));
-}
-
-// ---- the stage ---------------------------------------------------------------------------------------------
-
-function girder(c: Ctx, p: Platform) {
-  const hole = (x: number) => ((x - p.x1) % 8) >= 2 && ((x - p.x1) % 8) < 6;
-  for (let x = Math.floor(p.x1); x < p.x2; x++) {
-    const y = Math.round(surface(p, x + 0.5));
-    rect(c, C.girder, x, y, 1, 7);
-    rect(c, C.girderHi, x, y, 1, 1);
-    rect(c, C.girderLo, x, y + 6, 1, 1);
-    if (hole(x)) rect(c, "#000", x, y + 2, 1, 3);
-    else if (((x - p.x1) % 8) === 1 || ((x - p.x1) % 8) === 6) rect(c, C.girderLo, x, y + 3, 1, 1);
-  }
-}
-
-function belt(c: Ctx, p: Platform, frame: number) {
-  for (let x = Math.floor(p.x1); x < p.x2; x++) {
-    rect(c, "#5a6370", x, p.y1, 1, 6);
-    rect(c, C.steel, x, p.y1, 1, 1);
-  }
-  const off = ((Math.round(frame * p.belt * 1.5) % 8) + 8) % 8;
-  for (let x = p.x1 + off; x < p.x2 - 3; x += 8) {
-    rect(c, C.yellow, x, p.y1 + 2, 3, 1);
-    rect(c, C.yellow, x + (p.belt > 0 ? 2 : 0), p.y1 + 1, 1, 3);
-  }
-  rect(c, C.orange, p.x1 - 3, p.y1 - 1, 4, 8);
-  rect(c, C.orange, p.x2 - 1, p.y1 - 1, 4, 8);
-}
-
-function lift(c: Ctx, p: Platform) {
-  rect(c, C.yellow, p.x1, p.y1, p.x2 - p.x1, 3);
-  rect(c, "#a07a10", p.x1, p.y1 + 3, p.x2 - p.x1, 2);
-  rect(c, C.steel, p.x1 + 6, p.y1 - 40, 1, 40);
-}
-
-function ladder(c: Ctx, x: number, top: number, bottom: number, broken: boolean) {
-  const t = broken ? top + (bottom - top) * 0.45 : top;
-  rect(c, C.ladder, x - 3, t, 1, bottom - t);
-  rect(c, C.ladder, x + 2, t, 1, bottom - t);
-  for (let y = Math.ceil(bottom) - 3; y > t; y -= 4) rect(c, C.ladder, x - 3, y, 6, 1);
-}
-
-function oilDrum(c: Ctx, g: Game) {
-  const x = g.def.oilX as number;
-  const y = surface(g.plat(0), x);
-  rect(c, "#2a62c8", x - 8, y - 20, 16, 20);
-  rect(c, "#6fa0f0", x - 8, y - 20, 16, 2);
-  rect(c, "#17408a", x - 8, y - 2, 16, 2);
-  text(c, "OIL", x, y - 8, C.white, "center", 7);
-  if (g.thrown > 1 || g.oilFire > 0) flame(c, x, y - 20, g.frame, 1);
-}
-
-function flame(c: Ctx, x: number, y: number, frame: number, scale: number) {
-  const f = (frame >> 2) & 1;
-  const w = [8, 6, 4, 2];
-  for (let i = 0; i < 4; i++) {
-    const ww = w[i] * scale + (i === 1 && f ? 2 : 0);
-    rect(c, i < 2 ? C.orange : C.yellow, x - ww / 2, y - 3 * (i + 1) * scale, ww, 3 * scale);
-  }
-}
-
-function lady(c: Ctx, g: Game) {
-  const d = g.def.lady;
-  const x = d.x;
-  const y = surface(g.plat(d.plat), x);
-  const w = (g.frame >> 4) & 1;
-  rect(c, C.pink, x - 4, y - 10, 8, 10);
-  rect(c, "#c24a8c", x - 5, y - 3, 10, 3);
-  rect(c, C.skin, x - 3, y - 16, 6, 5);
-  rect(c, "#7a3a1a", x - 4, y - 18, 8, 3);
-  rect(c, "#7a3a1a", x - 4, y - 16, 2, 5);
-  rect(c, C.skin, x + 4, y - 14 - (w ? 3 : 0), 2, 5);
-  if (g.mode === "play" && ((g.frame >> 5) & 1) === 0) text(c, "HELP!", x + 8, y - 20, C.white, "left", 7);
-  if (g.mode === "clear") heart(c, x - 8 + Math.sin(g.modeT / 10) * 2, y - 26 - (g.modeT % 40) / 4);
-}
-
-function heart(c: Ctx, x: number, y: number) {
-  rect(c, C.red, x, y, 2, 2);
-  rect(c, C.red, x + 4, y, 2, 2);
-  rect(c, C.red, x, y + 1, 6, 2);
-  rect(c, C.red, x + 1, y + 3, 4, 1);
-  rect(c, C.red, x + 2, y + 4, 2, 1);
-}
-
-function kong(c: Ctx, g: Game) {
-  const d = g.def.kong;
-  let x = d.x;
-  let y = surface(g.plat(d.plat), x);
-  if (g.kongFallen) y += Math.min(260, ((g.modeT - 60) * (g.modeT - 60)) / 12);
-  const beat = ((g.frame >> 3) & 1) === 1;
-  const throwing = g.kongThrow < 24 && g.def.kind !== "rivets";
-  rect(c, C.brown, x - 15, y - 24, 30, 20);
-  rect(c, C.tan, x - 9, y - 21, 18, 12);
-  rect(c, "#5c300f", x - 15, y - 24, 30, 2);
-  rect(c, C.brown, x - 10, y - 36, 20, 14);
-  rect(c, C.tan, x - 7, y - 31, 14, 9);
-  rect(c, "#3a1e08", x - 10, y - 36, 20, 3);
-  rect(c, C.white, x - 5, y - 29, 3, 3);
-  rect(c, C.white, x + 2, y - 29, 3, 3);
-  rect(c, "#000", x - 4 + (throwing ? 1 : 0), y - 28, 1, 2);
-  rect(c, "#000", x + 3 + (throwing ? 1 : 0), y - 28, 1, 2);
-  rect(c, "#3a1e08", x - 4, y - 25, 8, 2);
-  rect(c, C.brown, x - 14, y - 4, 10, 4);
-  rect(c, C.brown, x + 4, y - 4, 10, 4);
-  if (throwing) {
-    rect(c, C.brown, x - 22, y - 24, 8, 6);
-    rect(c, C.brown, x + 14, y - 26, 10, 6);
-    const barrelY = y - 26;
-    if (g.kongThrow < 12 && g.def.kind !== "elevators") rect(c, g.def.kind === "girders" ? "#c27a2f" : C.tan, x + 20, barrelY - 8, 8, 8);
-  } else if (beat) {
-    rect(c, C.brown, x - 20, y - 18, 7, 7);
-    rect(c, C.brown, x + 13, y - 18, 7, 7);
-  } else {
-    rect(c, C.brown, x - 20, y - 24, 6, 14);
-    rect(c, C.brown, x + 14, y - 24, 6, 14);
-  }
-  x = 0;
-}
-
-// ---- things that move --------------------------------------------------------------------------------------
-
-function barrel(c: Ctx, b: Barrel) {
-  if (b.kind === "pie") {
-    rect(c, "#e0b070", b.x - 5, b.y - 6, 10, 6);
-    rect(c, "#b07a3a", b.x - 5, b.y - 2, 10, 2);
-    rect(c, "#f9e0a8", b.x - 3, b.y - 6, 6, 1);
-    return;
-  }
-  const body = b.wild ? "#3a78d8" : "#c27a2f";
-  const band = b.wild ? "#1c3f87" : "#6b3a10";
-  rect(c, body, b.x - 4, b.y - 8, 8, 8);
-  rect(c, body, b.x - 5, b.y - 6, 10, 4);
-  rect(c, band, b.x - 5, b.y - 5, 10, 1);
-  rect(c, band, b.x - 4, b.y - 8, 8, 1);
-  rect(c, band, b.x - 4, b.y - 1, 8, 1);
-  rect(c, "#ffd9a0", b.x + Math.sin(b.spin) * 2.5 - 1, b.y - 5, 2, 2);
-  if (b.mode === "ladder") rect(c, band, b.x - 4, b.y - 4, 8, 1);
-}
-
-function fire(c: Ctx, f: Fire, frame: number) {
-  const k = (frame >> 3) & 1;
-  const x = f.x;
-  const y = f.y;
-  rect(c, C.orange, x - 4, y - 8, 8, 8);
-  rect(c, C.orange, x - 3 - k, y - 11, 2, 3);
-  rect(c, C.orange, x + 1 + k, y - 12, 2, 4);
-  rect(c, C.yellow, x - 3, y - 6, 6, 5);
-  rect(c, "#d03020", x - 4, y - 2, 8, 2);
-  rect(c, "#000", x - 2, y - 5, 1, 2);
-  rect(c, "#000", x + 1, y - 5, 1, 2);
-}
-
-function spring(c: Ctx, s: Spring) {
-  rect(c, "#aab4ff", s.x - 4, s.y - 2, 8, 2);
-  rect(c, "#6d78e0", s.x - 3, s.y - 4, 6, 2);
-  rect(c, "#aab4ff", s.x - 4, s.y - 6, 8, 2);
-  rect(c, "#6d78e0", s.x - 3, s.y - 8, 6, 2);
-}
-
-function hammerShape(c: Ctx, x: number, y: number, up: boolean, dir: number) {
-  if (up) {
-    rect(c, "#d9b36a", x - 1, y - 12, 2, 8);
-    rect(c, C.red, x - 4 * dir - (dir < 0 ? 4 : 0) + (dir < 0 ? 0 : 0), y - 16, 8, 5);
-  } else {
-    rect(c, "#d9b36a", x + 2 * dir - (dir < 0 ? 8 : 0), y - 9, 8, 2);
-    rect(c, C.red, x + 10 * dir - (dir < 0 ? 5 : 0), y - 12, 5, 8);
-  }
-}
-
-function hero(c: Ctx, h: Hero, frame: number, dying: boolean) {
-  c.save();
-  c.translate(Math.round(h.x), Math.round(h.y));
-  if (h.state === "dead") {
-    const a = Math.min(h.anim, 60);
-    c.translate(0, -8);
-    c.rotate(a * 0.35);
-    c.translate(0, 8);
-    if (h.anim > 60) c.rotate(Math.PI / 2);
-  }
-  if (h.dir < 0) c.scale(-1, 1);
-  const step = h.moving ? (h.anim >> 2) & 1 : 0;
-  const climbing = h.state === "climb";
-  const air = h.state === "air";
-  // legs
-  if (air) {
-    rect(c, C.blue, -4, -4, 3, 4);
-    rect(c, C.blue, 2, -4, 3, 3);
-    rect(c, "#5a3010", 2, -1, 4, 1);
-  } else if (climbing) {
-    const k = (h.anim >> 3) & 1;
-    rect(c, C.blue, -3, -4 + (k ? 1 : 0), 3, 4);
-    rect(c, C.blue, 1, -4 + (k ? 0 : 1), 3, 4);
-  } else {
-    rect(c, C.blue, -3 + step, -4, 3, 4);
-    rect(c, C.blue, 1 - step, -4, 3, 4);
-    rect(c, "#5a3010", -3 + step, -1, 4, 1);
-    rect(c, "#5a3010", 1 - step, -1, 4, 1);
-  }
-  // body, arms
-  rect(c, C.blue, -4, -9, 8, 5);
-  rect(c, C.red, -4, -11, 8, 3);
-  rect(c, C.yellow, -2, -8, 1, 1);
-  rect(c, C.yellow, 1, -8, 1, 1);
-  if (climbing) {
-    const k = (h.anim >> 3) & 1;
-    rect(c, C.red, -5, -15 + (k ? 0 : 3), 2, 5);
-    rect(c, C.red, 3, -15 + (k ? 3 : 0), 2, 5);
-  } else if (air) {
-    rect(c, C.red, 3, -16, 2, 5);
-    rect(c, C.red, -5, -12, 2, 3);
-  } else if (h.hammer === 0) {
-    rect(c, C.red, -5, -11 + step, 2, 4);
-    rect(c, C.red, 3, -11 - step, 2, 4);
-  } else rect(c, C.red, 3, -11, 4, 2);
-  // head
-  rect(c, climbing ? "#7a4a2a" : C.skin, -3, -15, 6, 4);
-  if (!climbing) {
-    rect(c, "#000", 1, -14, 1, 2);
-    rect(c, "#7a3a1a", -3, -12, 6, 1);
-  }
-  rect(c, C.red, -4, -18, 8, 3);
-  if (!climbing) rect(c, C.red, 2, -16, 4, 1);
-  c.restore();
-  if (h.hammer > 0 && !dying) hammerShape(c, h.x, h.y, (frame >> 3) % 2 === 0, h.dir);
-}
-
-// ---- the whole frame ---------------------------------------------------------------------------------------
-
-export function drawStage(c: Ctx, g: Game): void {
-  const d = g.def;
-  rect(c, "#000", 0, 0, W, H);
-  if (d.kind === "rivets") {
-    for (const x of [32, 192]) rect(c, "#3a4252", x - 2, 62, 4, 188);
-  }
-  for (const p of g.platforms) {
-    if (p.lift !== 0) lift(c, p);
-    else if (p.belt !== 0) belt(c, p, g.frame);
-    else girder(c, p);
-  }
-  for (const l of d.ladders) ladder(c, l.x, l.yTop, l.yBottom, l.broken);
-  for (const r of g.rivets) {
-    if (r.removed) continue;
-    rect(c, C.yellow, r.x - 3, r.y - 6, 6, 6);
-    rect(c, "#a07a10", r.x - 3, r.y - 2, 6, 2);
-  }
-  if (d.oilX !== null) oilDrum(c, g);
-  kong(c, g);
-  lady(c, g);
-  for (const h of g.hammers) if (!h.taken) hammerShape(c, h.x, h.y, true, 1);
-  for (const it of g.items) {
-    if (it.taken) continue;
-    if (it.kind === "hat") {
-      rect(c, C.pink, it.x - 5, it.y - 4, 10, 3);
-      rect(c, "#c24a8c", it.x - 3, it.y - 8, 6, 4);
-    } else if (it.kind === "purse") {
-      rect(c, "#2fc08a", it.x - 4, it.y - 7, 8, 7);
-      rect(c, "#17805a", it.x - 2, it.y - 9, 4, 2);
-    } else {
-      rect(c, C.yellow, it.x - 5, it.y - 10, 10, 3);
-      rect(c, "#a07a10", it.x, it.y - 7, 1, 7);
+function bake(s: Sprite, swap: Record<string, string> | null, flipX: boolean, flipY: boolean): HTMLCanvasElement {
+  const key = `${s.rows.join("/")}|${swap ? JSON.stringify(swap) : ""}|${flipX}|${flipY}`;
+  let c = cache.get(key);
+  if (c) return c;
+  c = document.createElement("canvas");
+  c.width = s.w;
+  c.height = s.h;
+  const x = c.getContext("2d") as Ctx;
+  for (let r = 0; r < s.h; r++) {
+    for (let col = 0; col < s.w; col++) {
+      let ch = s.rows[r][col];
+      if (ch === ".") continue;
+      if (swap && swap[ch]) ch = swap[ch];
+      x.fillStyle = PAL[ch] ?? "#f0f";
+      x.fillRect(flipX ? s.w - 1 - col : col, flipY ? s.h - 1 - r : r, 1, 1);
     }
   }
-  for (const b of g.barrels) barrel(c, b);
-  for (const s of g.springs) spring(c, s);
-  for (const f of g.fires) fire(c, f, g.frame);
-  hero(c, g.hero, g.frame, g.mode === "dying");
-  for (const p of g.popups) text(c, p.text, p.x, p.y - p.t / 4, C.white, "center", 7);
-  drawHud(c, g);
-  if (g.mode === "ready") text(c, "GET READY!", W / 2, 150, C.yellow, "center", 12);
+  cache.set(key, c);
+  return c;
+}
+
+export function sprite(ctx: Ctx, s: Sprite, x: number, y: number, opts: { flip?: boolean; flipY?: boolean; swap?: Record<string, string> | null } = {}): void {
+  ctx.drawImage(bake(s, opts.swap ?? null, !!opts.flip, !!opts.flipY), Math.round(x), Math.round(y));
+}
+
+export function text(ctx: Ctx, s: string, x: number, y: number, color = PAL.W, align: "left" | "center" | "right" = "left", scale = 1): void {
+  const width = (s.length * ADVANCE - 1) * scale;
+  let cx = Math.round(align === "center" ? x - width / 2 : align === "right" ? x - width : x);
+  ctx.fillStyle = color;
+  for (const ch of s.toUpperCase()) {
+    const g = glyph(ch);
+    if (g)
+      for (let r = 0; r < g.length; r++)
+        for (let c = 0; c < g[r].length; c++) if (g[r][c] === "#") ctx.fillRect(cx + c * scale, Math.round(y) + r * scale, scale, scale);
+    cx += ADVANCE * scale;
+  }
+}
+
+const pad = (n: number, w: number) => String(Math.max(0, Math.floor(n))).padStart(w, "0");
+
+// ---- the HUD -------------------------------------------------------------------------------------------------
+
+export function drawHud(ctx: Ctx, score: number, high: number, g: Game | null, frame: number): void {
+  text(ctx, "1P", 4, 2, PAL.C);
+  text(ctx, pad(score, 6), 20, 2, PAL.W);
+  text(ctx, "BEST", 78, 2, PAL.H);
+  text(ctx, pad(Math.max(high, score), 6), 106, 2, PAL.W);
+  if (!g) return;
+  for (let i = 0; i < Math.min(6, g.lives - (g.mode === "play" || g.mode === "dying" ? 0 : 0)); i++) sprite(ctx, LIFE, 4 + i * 9, 12);
+  text(ctx, `LV${g.level}`, 78, 12, PAL.Y);
+  text(ctx, `${g.meters}M`, 106, 12, PAL.Y);
+  // The bonus, in a box of its own at the top right.
+  const warn = g.bonus <= 1000 && g.mode === "play";
+  ctx.fillStyle = PAL.e;
+  ctx.fillRect(170, 1, 52, 20);
+  ctx.fillStyle = PAL.K;
+  ctx.fillRect(172, 3, 48, 16);
+  text(ctx, "TIME", 196, 4, PAL.E, "center");
+  if (!warn || Math.floor(frame / 12) % 2 === 0) text(ctx, pad(g.bonus, 4), 196, 12, warn ? PAL.R : PAL.W, "center");
+}
+
+// ---- scenery -------------------------------------------------------------------------------------------------
+
+function girder(ctx: Ctx, p: Platform): void {
+  for (let x = p.x1; x < p.x2; x += 8) {
+    const w = Math.min(8, p.x2 - x);
+    const y = Math.round(surface(p, x + w / 2));
+    ctx.fillStyle = PAL.E;
+    ctx.fillRect(x, y, w, 1);
+    ctx.fillRect(x, y + 6, w, 1);
+    ctx.fillStyle = PAL.e;
+    ctx.fillRect(x, y + 1, w, 5);
+    ctx.fillStyle = PAL.E;
+    for (let i = 0; i < 3 && i < w; i++) {
+      ctx.fillRect(x + 1 + i, y + 2 + i, 1, 1);
+      if (x + 6 - i < x + w) ctx.fillRect(x + 6 - i, y + 2 + i, 1, 1);
+    }
+  }
+  for (const [a, b] of p.holes) {
+    ctx.fillStyle = PAL.K;
+    const y = Math.round(surface(p, a));
+    ctx.fillRect(Math.round(a), y - 1, Math.round(b - a), 9);
+  }
+}
+
+function belt(ctx: Ctx, p: Platform, frame: number): void {
+  const y = Math.round(p.y1);
+  ctx.fillStyle = PAL.D;
+  ctx.fillRect(p.x1, y, p.x2 - p.x1, 7);
+  ctx.fillStyle = PAL.M;
+  ctx.fillRect(p.x1, y + 1, p.x2 - p.x1, 5);
+  ctx.fillStyle = PAL.Y;
+  const shift = ((Math.floor(frame / 3) * p.belt) % 8 + 8) % 8;
+  for (let x = p.x1 + shift; x < p.x2 - 2; x += 8) {
+    const dx = p.belt > 0 ? 0 : 2;
+    ctx.fillRect(x + dx, y + 2, 1, 1);
+    ctx.fillRect(x + 1, y + 3, 1, 1);
+    ctx.fillRect(x + 2 - dx, y + 4, 1, 1);
+  }
+  for (const ex of [p.x1, p.x2 - 7]) {
+    ctx.fillStyle = PAL.L;
+    ctx.fillRect(ex + 1, y, 5, 7);
+    ctx.fillRect(ex, y + 1, 7, 5);
+    ctx.fillStyle = PAL.D;
+    ctx.fillRect(ex + 3, y + 3, 1, 1);
+  }
+}
+
+function lift(ctx: Ctx, p: Platform): void {
+  const y = Math.round(p.y1);
+  ctx.fillStyle = PAL.O;
+  ctx.fillRect(p.x1, y, p.x2 - p.x1, 3);
+  ctx.fillStyle = PAL.B;
+  ctx.fillRect(p.x1, y + 3, p.x2 - p.x1, 1);
+  ctx.fillRect(p.x1 + 2, y + 4, 2, 2);
+  ctx.fillRect(p.x2 - 4, y + 4, 2, 2);
+}
+
+function ladder(ctx: Ctx, g: Game, l: Ladder): void {
+  const top = Math.round(l.broken ? l.yTop : g.ladderTop(l));
+  const bottom = Math.round(l.yBottom);
+  const rail = (y1: number, y2: number) => {
+    ctx.fillStyle = PAL.Y;
+    ctx.fillRect(l.x - 4, y1, 1, y2 - y1);
+    ctx.fillRect(l.x + 3, y1, 1, y2 - y1);
+    ctx.fillStyle = PAL.O;
+    for (let y = y2 - 3; y > y1; y -= 4) ctx.fillRect(l.x - 3, y, 6, 1);
+  };
+  if (l.broken) {
+    rail(bottom - 12, bottom);
+    rail(top + 1, top + 9);
+  } else rail(top + 1, bottom);
+}
+
+function shafts(ctx: Ctx, g: Game): void {
+  for (const s of g.def.shafts) {
+    ctx.fillStyle = PAL.D;
+    ctx.fillRect(s.x1 + 3, s.top, 1, s.bottom - s.top);
+    ctx.fillRect(s.x2 - 4, s.top, 1, s.bottom - s.top);
+    for (const y of [s.top - 10, s.bottom]) {
+      ctx.fillStyle = PAL.M;
+      ctx.fillRect(s.x1 - 2, y, s.x2 - s.x1 + 4, 8);
+      ctx.fillStyle = PAL.Y;
+      for (let x = s.x1; x < s.x2; x += 4) ctx.fillRect(x, y + 3, 2, 2);
+    }
+    // An arrow on the housing says which way the shaft runs.
+    ctx.fillStyle = PAL.W;
+    const mx = (s.x1 + s.x2) / 2;
+    const ay = s.dir < 0 ? s.top - 8 : s.top - 4;
+    for (let i = 0; i < 3; i++) ctx.fillRect(mx - i, s.dir < 0 ? ay + i : ay - i, 1 + 2 * i, 1);
+  }
+}
+
+// ---- the stage ------------------------------------------------------------------------------------------------
+
+function apeSprite(g: Game, t: number): Sprite {
+  const a = g.ape;
+  if (a.state === "lift") return APE.lift;
+  if (a.state === "shove") return APE.shove;
+  if (a.state === "stomp") return Math.floor(t / 10) % 2 === 0 ? APE.lift : APE.idle;
+  return APE.idle;
+}
+
+function drawDrum(ctx: Ctx, b: Drum): void {
+  if (b.kind === "pail") {
+    sprite(ctx, PAIL, b.x - 6, b.y - 8);
+    return;
+  }
+  const swap = b.variant === "blue" ? BLUE_SWAP : b.variant === "wild" ? WILD_SWAP : null;
+  if (b.mode === "ladder") sprite(ctx, DRUM_SIDE, b.x - 6, b.y - 8, { swap });
+  else {
+    const turn = Math.floor(b.spin / 5) % 4;
+    sprite(ctx, DRUM[b.vx < 0 ? 3 - turn : turn], b.x - 5, b.y - 10, { swap });
+  }
+}
+
+function drawHero(ctx: Ctx, g: Game, x: number, y: number): void {
+  const h = g.hero;
+  const flip = h.dir < 0;
+  if (h.state === "dead") {
+    const t = g.modeT;
+    if (t < 70) {
+      const spin = [HERO.stand, HERO.climb1, HERO.stand, HERO.climb2][Math.floor(t / 6) % 4];
+      sprite(ctx, spin, x - 6, y - 16, { flip: Math.floor(t / 12) % 2 === 1 });
+    } else sprite(ctx, HERO.down, x - 8, y - 16, { flip });
+    return;
+  }
+  if (h.state === "climb") {
+    sprite(ctx, Math.floor(h.anim / 8) % 2 === 0 ? HERO.climb1 : HERO.climb2, x - 6, y - 16);
+    return;
+  }
+  if (h.hammer > 0) {
+    const flash = h.hammer < HAMMER_WARN && Math.floor(g.frame / 4) % 2 === 0 ? { O: "W", T: "Y", B: "Y" } : null;
+    if (g.hammerUp) {
+      sprite(ctx, HERO.hammerUp, x - 6, y - 16, { flip });
+      sprite(ctx, HAMMER, x - 4 + (flip ? -2 : 2), y - 26, { swap: flash });
+    } else {
+      sprite(ctx, HERO.hammerDown, x - 6, y - 16, { flip });
+      sprite(ctx, HAMMER_SIDE, flip ? x - 16 : x + 6, y - 9, { flip, swap: flash });
+    }
+    return;
+  }
+  if (h.state === "air") {
+    sprite(ctx, HERO.jump, x - 6, y - 16, { flip });
+    return;
+  }
+  const walk = h.moving ? [HERO.stand, HERO.walk1, HERO.stand, HERO.walk2][Math.floor(h.anim / 5) % 4] : HERO.stand;
+  sprite(ctx, walk, x - 6, y - 16, { flip });
+}
+
+function captiveSpot(g: Game) {
+  const c = g.def.captive;
+  return { x: c.x, y: surface(g.plat(c.plat), c.x) };
+}
+
+/** Draws a stage and whatever is on it; also the clear and finale scenes. */
+export function drawStage(ctx: Ctx, g: Game, frame: number): void {
+  const d = g.def;
+  shafts(ctx, g);
+  const finale = g.mode === "finale" ? g.modeT : -1;
+  for (const l of d.ladders) if (!(finale >= 40 && d.kind === "rivets" && l.high === 4)) ladder(ctx, g, l);
+  for (const p of g.platforms) {
+    if (p.lift !== 0) lift(ctx, p);
+    else if (p.belt !== 0) belt(ctx, p, frame);
+    else if (!(finale >= 40 && d.kind === "rivets" && p.id === 4)) girder(ctx, p);
+  }
+  for (const r of g.rivets) if (!r.removed) sprite(ctx, RIVET, r.x - 3, r.y - 1);
+  if (d.furnace) {
+    const fy = surface(g.plat(d.furnace.plat), d.furnace.x);
+    sprite(ctx, FURNACE, d.furnace.x - 8, fy - 16);
+    if (g.furnaceLit) {
+      const tall = g.furnaceFlare > 0 ? 3 : 0;
+      sprite(ctx, FLAMES[Math.floor(frame / 8) % 2], d.furnace.x - 8, fy - 25 - tall);
+    }
+  }
+  if (d.kind === "girders") {
+    // A pile of spare drums beside the ape.
+    const p6 = g.plat(d.ape.plat);
+    sprite(ctx, DRUM[0], 0, surface(p6, 4) - 10);
+    sprite(ctx, DRUM[2], 0, surface(p6, 4) - 20);
+  }
+  for (const m of g.hammers) if (!m.taken) sprite(ctx, HAMMER, m.x - 4, m.y - 8);
+  for (const it of g.items) if (!it.taken) sprite(ctx, ITEMS[it.kind], it.x - 5, it.y - 10);
+
+  // The captive, the ape and the climber.
+  const cap = captiveSpot(g);
+  const a = g.ape;
+  let ax = a.x;
+  let ay = a.y;
+  let capX = cap.x;
+  let capY = cap.y;
+  let apeFrame = apeSprite(g, frame);
+  let apeFlipY = false;
+  const t = g.modeT;
   if (g.mode === "clear") {
-    text(c, `${d.meters}m CLEARED`, W / 2, 130, C.yellow, "center", 12);
-    text(c, `BONUS ${g.bonus}`, W / 2, 146, C.white, "center", 8);
+    if (t >= 60) apeFrame = APE.lift;
+    if (t >= 70) {
+      const k = Math.min(1, (t - 70) / 30);
+      capX = cap.x + (a.x - cap.x) * k;
+      capY = cap.y + (a.y - 30 - cap.y) * k;
+    }
+    if (t >= 100) {
+      const up = (t - 100) * 1.6;
+      ay -= up;
+      capY -= up;
+    }
   }
-  if (g.mode === "over") text(c, "GAME OVER", W / 2, 140, C.red, "center", 14);
+  if (finale >= 0) {
+    if (finale < 40) apeFrame = Math.floor(finale / 6) % 2 === 0 ? APE.lift : APE.idle;
+    else {
+      const k = Math.min(1, (finale - 40) / 70);
+      ay = a.y + (246 - a.y) * k * k;
+      apeFrame = APE.lift;
+      apeFlipY = finale < 110;
+    }
+  }
+  sprite(ctx, apeFrame, ax - 16, ay - 28, { flipY: apeFlipY });
+  if (a.holding && (g.mode === "play" || g.mode === "ready")) {
+    if (a.holding === "spring") sprite(ctx, SPRING[0], ax - 6, ay - 40);
+    else sprite(ctx, DRUM[0], ax - 5, ay - 38, { swap: a.holding === "blue" ? BLUE_SWAP : a.holding === "wild" ? WILD_SWAP : null });
+  }
+  if (finale >= 110) {
+    // Dazed: stars circle the ape's head.
+    for (let i = 0; i < 3; i++) {
+      const k = (Math.floor(finale / 4) + i * 5) % 15;
+      ctx.fillStyle = PAL.Y;
+      ctx.fillRect(ax - 10 + k * 1.4, ay - 30 + (k % 5 === 0 ? 0 : 1), 2, 2);
+    }
+  }
+  const waving = g.mode === "play" && Math.floor(frame / 20) % 6 < 2;
+  if (finale >= 140) {
+    sprite(ctx, CAPTIVE.wave, cap.x + 6, cap.y - 18);
+  } else sprite(ctx, waving ? CAPTIVE.wave : CAPTIVE.stand, capX - 6, capY - 18, { flip: d.kind === "girders" });
+  if (g.mode === "play" && Math.floor(frame / 60) % 5 === 0) {
+    const left = cap.x > W / 2;
+    text(ctx, "UP HERE!", left ? cap.x - 12 : cap.x + 12, cap.y - 16, PAL.H, left ? "right" : "left");
+  }
+
+  for (const b of g.drums) drawDrum(ctx, b);
+  for (const s of g.sparks) sprite(ctx, SPARK[Math.floor((frame + s.id * 3) / 6) % 2], s.x - 5, s.y - 10);
+  for (const s of g.springs) sprite(ctx, SPRING[s.vy < 0 ? 0 : 1], s.x - 6, s.y - 10);
+  for (const p of g.puffs) sprite(ctx, PUFF[p.t < 12 ? 0 : 1], p.x - 4, p.y - 4);
+
+  if (finale >= 140) {
+    g.hero.dir = 1;
+    drawHero(ctx, g, cap.x - 10, cap.y);
+    if (finale >= 160) sprite(ctx, HEART, cap.x - 4, cap.y - 30);
+    if (finale >= 190) {
+      box(ctx, 40, 120, 144, 22);
+      text(ctx, "YOU MADE IT!", W / 2, 128, PAL.Y, "center");
+    }
+  } else if (!(g.mode === "dying" && t > 140 && Math.floor(t / 4) % 2 === 0)) drawHero(ctx, g, g.hero.x, g.hero.y);
+  if (g.mode === "clear") {
+    if (t < 70) sprite(ctx, HEART, (g.hero.x + cap.x) / 2 - 4, Math.min(g.hero.y, cap.y) - 30);
+    else if (t > 80) text(ctx, "!?", g.hero.x, g.hero.y - 26, PAL.W, "center");
+  }
+  for (const p of g.popups) text(ctx, p.text, Math.min(W - 20, Math.max(20, p.x)), Math.max(26, p.y - p.t / 4), PAL.W, "center");
+
+  if (g.mode === "ready") {
+    box(ctx, 52, 112, 120, 32);
+    text(ctx, `LEVEL ${g.level}   ${g.meters}M`, W / 2, 118, PAL.Y, "center");
+    if (Math.floor(t / 15) % 2 === 0) text(ctx, "READY!", W / 2, 130, PAL.W, "center");
+  }
+  if (g.mode === "over") {
+    box(ctx, 56, 116, 112, 24);
+    text(ctx, "GAME OVER", W / 2, 125, PAL.R, "center");
+  }
 }
 
-function drawHud(c: Ctx, g: Game) {
-  text(c, "SCORE", 8, 10, C.red);
-  text(c, String(g.score).padStart(6, "0"), 8, 20);
-  text(c, `LEVEL ${String(g.round).padStart(2, "0")}`, 160, 10, C.red);
-  text(c, `${g.def.meters}m`, 200, 20, C.ladder);
-  const low = g.bonus <= 1000 && ((g.frame >> 4) & 1) === 0;
-  text(c, "BONUS", 100, 10, C.red);
-  text(c, String(g.bonus).padStart(4, "0"), 100, 20, low ? C.red : C.yellow);
-  for (let i = 0; i < Math.min(g.lives, 6); i++) {
-    rect(c, C.red, 8 + i * 9, 28, 6, 2);
-    rect(c, C.blue, 8 + i * 9, 30, 6, 4);
-  }
+export function box(ctx: Ctx, x: number, y: number, w: number, h: number): void {
+  ctx.fillStyle = PAL.e;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = PAL.K;
+  ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
 }
 
-export function drawTitle(c: Ctx, frame: number, high: number, touch: boolean): void {
-  rect(c, "#000", 0, 0, W, H);
-  const demo = frame / 40;
-  for (let i = 0; i < 2; i++) {
-    const y = i === 0 ? 96 : 118;
-    for (let x = 6; x < 218; x++) rect(c, C.girder, x, Math.round(y + Math.sin(x / 30 + i) * 1.2), 1, 3);
+// ---- the tower between stages ---------------------------------------------------------------------------------
+
+export function drawInterlude(ctx: Ctx, g: Game, frame: number): void {
+  const stages = g.stages;
+  text(ctx, "KEEP CLIMBING!", W / 2, 34, PAL.Y, "center");
+  const floors = g.stageIdx + 1;
+  const base = 226;
+  const step = 26;
+  const cx = W / 2;
+  // The scaffold: one floor for every stage climbed on this level, and the one to climb now.
+  for (let i = 0; i < floors; i++) {
+    const y = base - i * step;
+    ctx.fillStyle = PAL.e;
+    ctx.fillRect(cx - 28, y - step + 7, 2, step - 7);
+    ctx.fillRect(cx + 26, y - step + 7, 2, step - 7);
+    girder(ctx, { id: -1, x1: cx - 32, y1: y, x2: cx + 32, y2: y, belt: 0, lift: 0, holes: [] });
+    const now = i === floors - 1;
+    const label = `${(i + 1) * 25}M`;
+    if (!now || Math.floor(frame / 10) % 2 === 0) text(ctx, label, cx - 40, y - 3, now ? PAL.W : PAL.M, "right");
+    text(ctx, stages[i] === "rivets" ? "R" : stages[i] === "elevators" ? "L" : stages[i] === "conveyors" ? "B" : "G", cx + 40, y - 3, PAL.M);
   }
-  text(c, "KONG", W / 2, 58, C.red, "center", 30);
-  text(c, "CLIMB", W / 2, 84, C.yellow, "center", 24);
-  const bx = 30 + ((demo * 20) % 160);
-  rect(c, C.brown, bx - 4, 88, 8, 8);
-  rect(c, "#ffd9a0", bx - 1, 91, 2, 2);
-  text(c, "A 1981 ARCADE CLIMBER, RECREATED", W / 2, 128, C.ladder, "center", 7);
-  text(c, "ARROWS / WASD  MOVE & CLIMB", W / 2, 150, C.white, "center", 8);
-  text(c, "SPACE / Z      JUMP", W / 2, 162, C.white, "center", 8);
-  text(c, "P PAUSE   M SOUND", W / 2, 174, C.white, "center", 8);
-  if (((frame >> 5) & 1) === 0) text(c, touch ? "TAP TO START" : "PRESS SPACE TO START", W / 2, 206, C.yellow, "center", 10);
-  text(c, `HIGH ${String(high).padStart(6, "0")}`, W / 2, 232, C.red, "center", 8);
+  const topY = base - (floors - 1) * step;
+  sprite(ctx, APE.idle, cx - 16, topY - 54 + (Math.floor(frame / 16) % 2));
+  const climbY = topY + 22 - Math.min(22, (frame % 200) / 4);
+  sprite(ctx, HERO.climb1, cx - 6 - 20, climbY - 16);
+  text(ctx, `LEVEL ${g.level}`, W / 2, 50, PAL.W, "center");
+  text(ctx, `NEXT: ${METERS[g.kind]} M`, W / 2, 240, PAL.C, "center");
 }
+
+// ---- attract screens -------------------------------------------------------------------------------------------
+
+/** The title: the name in big two-tone letters, with the ape on top of them. */
+export function drawTitle(ctx: Ctx, frame: number, touch: boolean): void {
+  const lines = ["KING", "KONG"];
+  for (let i = 0; i < lines.length; i++) {
+    const y = 72 + i * 36;
+    text(ctx, lines[i], W / 2 + 4, y + 4, PAL.N, "center", 4);
+    text(ctx, lines[i], W / 2, y, PAL.O, "center", 4);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, y, W, 12);
+    ctx.clip();
+    text(ctx, lines[i], W / 2, y, PAL.Y, "center", 4);
+    ctx.restore();
+  }
+  sprite(ctx, Math.floor(frame / 30) % 4 === 0 ? APE.lift : APE.idle, W / 2 + 20, 44);
+  sprite(ctx, HERO.stand, W / 2 - 52, 128);
+  sprite(ctx, DRUM[Math.floor(frame / 5) % 4], W / 2 - 30 + ((frame / 2) % 60), 134);
+  if (Math.floor(frame / 30) % 2 === 0) text(ctx, touch ? "TAP JUMP TO PLAY" : "PRESS SPACE TO PLAY", W / 2, 168, PAL.W, "center");
+  text(ctx, "CLIMB THE GIRDERS", W / 2, 192, PAL.C, "center");
+  text(ctx, "RESCUE THE PHOTOGRAPHER", W / 2, 202, PAL.C, "center");
+  text(ctx, "ICELANDER.NET 2026", W / 2, 236, PAL.M, "center");
+}
+
+export interface TableRow {
+  name: string;
+  score: number;
+  level: number;
+  height: number;
+}
+
+export function drawTable(ctx: Ctx, rows: TableRow[] | null, frame: number, mine = -1): void {
+  text(ctx, "TOP CLIMBERS", W / 2, 34, PAL.Y, "center");
+  text(ctx, "NO  SCORE   NAME       LV  M", 8, 52, PAL.M);
+  if (!rows) {
+    text(ctx, "THE TABLE IS OFFLINE", W / 2, 120, PAL.M, "center");
+    return;
+  }
+  if (rows.length === 0) text(ctx, "NO SCORES YET", W / 2, 120, PAL.M, "center");
+  rows.slice(0, 10).forEach((r, i) => {
+    const y = 66 + i * 15;
+    const hl = i === mine && Math.floor(frame / 10) % 2 === 0;
+    const col = hl ? PAL.Y : i === 0 ? PAL.O : PAL.W;
+    text(ctx, String(i + 1).padStart(2, " "), 8, y, col);
+    text(ctx, pad(r.score, 6), 32, y, col);
+    text(ctx, r.name.slice(0, 10).toUpperCase(), 80, y, col);
+    text(ctx, String(r.level), 152, y, col);
+    text(ctx, String(r.height), 176, y, col);
+  });
+}
+
+/** What everything is worth, with the pictures. */
+export function drawPoints(ctx: Ctx, frame: number): void {
+  text(ctx, "WHAT IT IS WORTH", W / 2, 34, PAL.Y, "center");
+  const drum = DRUM[Math.floor(frame / 5) % 4];
+  const rows: [Sprite[], string, Record<string, string> | null][] = [
+    [[drum], "JUMP ONE          100", null],
+    [[drum, drum], "JUMP TWO          300", null],
+    [[drum, drum, drum], "JUMP MORE         800", null],
+    [[HAMMER, drum], "SMASH A DRUM      300", null],
+    [[HAMMER, SPARK[Math.floor(frame / 6) % 2]], "SMASH THE REST 300-800", null],
+    [[ITEMS.camera, ITEMS.satchel, ITEMS.scarf], "PICK UP   300-800", null],
+    [[RIVET], "PULL A RIVET      100", null],
+  ];
+  rows.forEach(([pics, label, swap], i) => {
+    const y = 56 + i * 21;
+    pics.forEach((s, k) => sprite(ctx, s, 6 + k * 11, y - 2, { swap }));
+    text(ctx, label, 44, y, PAL.W);
+  });
+  text(ctx, "TIME LEFT IS ADDED", W / 2, 214, PAL.C, "center");
+  text(ctx, "EXTRA CLIMBER AT 7000", W / 2, 226, PAL.C, "center");
+}
+
+/** The screen where a high score gets its name. */
+export interface Entry {
+  name: string;
+  cursor: number;
+  left: number;
+  score: number;
+}
+
+export const KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_'<>";
+
+export function drawEntry(ctx: Ctx, e: Entry, frame: number): void {
+  text(ctx, "A NEW HIGH SCORE!", W / 2, 40, PAL.Y, "center");
+  text(ctx, pad(e.score, 6), W / 2, 56, PAL.W, "center");
+  text(ctx, "SIGN THE TOWER:", W / 2, 76, PAL.C, "center");
+  const shown = e.name.padEnd(10, "_");
+  text(ctx, shown, W / 2, 92, PAL.W, "center");
+  const cols = 10;
+  for (let i = 0; i < KEYS.length; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const k = KEYS[i];
+    const label = k === "<" ? "DEL" : k === ">" ? "END" : k;
+    const x = label.length > 1 ? 66 + col * 60 : 30 + col * 17;
+    const y = 116 + row * 18;
+    const on = i === e.cursor;
+    if (on) {
+      ctx.fillStyle = Math.floor(frame / 8) % 2 === 0 ? PAL.O : PAL.R;
+      ctx.fillRect(x - 3, y - 3, label.length * 6 + 5, 13);
+    }
+    text(ctx, label, x, y, on ? PAL.K : PAL.W);
+  }
+  text(ctx, "ARROWS TO PICK, JUMP TO TYPE", W / 2, 210, PAL.M, "center");
+  text(ctx, `${Math.max(0, Math.ceil(e.left / 60))}`, W / 2, 226, PAL.Y, "center");
+}
+
+export { W as SCREEN_W, H as SCREEN_H };

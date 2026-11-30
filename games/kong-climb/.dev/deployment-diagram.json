@@ -1,9 +1,9 @@
 {
   "$schema": "../../../Meta/Agents/Skills/describe-deployment-diagram/schema.json",
   "kind": "deployment",
-  "title": "Kong Climb deployment diagram",
+  "title": "King Kong deployment diagram",
   "folder": "games/kong-climb",
-  "description": "How Kong Climb runs: one Cloudflare Worker with static assets, no database and no secrets. The browser runs the whole game; the Worker checks the sign-in and the invite-only role, and serves the files.",
+  "description": "How King Kong runs: one Cloudflare Worker with static assets and one D1 database, no secrets. The browser runs the whole game; the Worker checks the sign-in, serves the files, and replays submitted games before recording their scores.",
   "sources": [
     {
       "path": "games/kong-climb/wrangler.jsonc",
@@ -20,6 +20,10 @@
     {
       "path": "vendor/icelander-auth/index.js",
       "symbol": "createAuth"
+    },
+    {
+      "path": "games/kong-climb/worker/schema.sql",
+      "symbol": "scores"
     }
   ],
   "nodes": [
@@ -27,7 +31,7 @@
       "id": "browser",
       "name": "Player's browser",
       "kind": "client",
-      "description": "Runs the whole game and keeps the best score in localStorage.",
+      "description": "Runs the whole game, records its controls, and keeps the best score seen in localStorage.",
       "actor": "Actors/player.md"
     },
     {
@@ -40,13 +44,19 @@
       "id": "worker",
       "name": "kong-climb Worker",
       "kind": "process",
-      "description": "worker/index.ts: the sign-in and role check on every request, then the page and its files from ./dist."
+      "description": "worker/index.ts: the public high-score table, the score API for signed-in players, and the sign-in and role check before the page and its files from ./dist."
     },
     {
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
       "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles. The Worker reaches it only through a service binding."
+    },
+    {
+      "id": "db",
+      "name": "D1 kong-climb-scores",
+      "kind": "database",
+      "description": "Issued seeds and replayed scores (worker/schema.sql). Migrated by hand only (docs/database-migrations.md)."
     }
   ],
   "artifacts": [
@@ -66,8 +76,29 @@
     }
   ],
   "relationships": [
-    { "from": "edge", "to": "worker", "kind": "hosts", "description": "Routes icelander.net/games/recreations/arcade/kong-climb* to the Worker." },
-    { "from": "browser", "to": "worker", "kind": "connects-to", "description": "HTTPS: the page and its assets." },
-    { "from": "worker", "to": "accounts", "kind": "connects-to", "description": "Service binding ACCOUNTS (entrypoint Internal): every request needs a signed-in player (games:play)." }
+    {
+      "from": "edge",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Routes icelander.net/games/recreations/arcade/kong-climb* to the Worker."
+    },
+    {
+      "from": "browser",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS: the page and its assets."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS (entrypoint Internal): every request needs a signed-in player (games:play)."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    }
   ]
 }

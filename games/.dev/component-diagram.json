@@ -109,8 +109,8 @@
     },
     {
       "id": "kong-climb",
-      "name": "Kong Climb",
-      "responsibility": "A recreation of a 1981 arcade climber: a pure engine and a canvas page, served by a Worker to invited players only; no database.",
+      "name": "King Kong",
+      "responsibility": "An arcade climber after a 1981 original: a pure, deterministic engine and a canvas page, served by a Worker to every signed-in player, with a replay-checked high-score table in D1.",
       "folder": "games/kong-climb",
       "diagram": "games/kong-climb/.dev/component-diagram.json"
     },
@@ -202,7 +202,7 @@
       "from": "games",
       "to": "kong-climb",
       "kind": "contains",
-      "description": "Kong Climb is one of the games."
+      "description": "King Kong is one of the games."
     },
     {
       "from": "rally",

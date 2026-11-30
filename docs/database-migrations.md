@@ -28,6 +28,7 @@ Each game has its own D1 database, named in its `wrangler.jsonc`:
 | Gambit | `games/chess` | `chess` |
 | Samosa | `games/dictator` | `samosa-scores` |
 | Hivestorm | `games/hivestorm` | `hivestorm-scores` |
+| King Kong | `games/kong-climb` | `kong-climb-scores` |
 | Rally | `games/rally` | `rally-scores` |
 | Shatterbelt | `games/shatterbelt` | `shatterbelt-scores` |
 | Deep Claim | `games/deep-claim` | `deep-claim-scores` |

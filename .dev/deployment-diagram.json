@@ -165,7 +165,13 @@
       "id": "w-kong-climb",
       "name": "kong-climb Worker",
       "kind": "process",
-      "description": "Kong Climb's Worker on icelander.net/games/recreations/arcade/kong-climb*, for every signed-in player (games:play); no database; its own deployment diagram is in games/kong-climb/.dev."
+      "description": "King Kong's Worker (folder kong-climb) on icelander.net/games/recreations/arcade/kong-climb*, for every signed-in player (games:play), with its high-score table in the D1 database kong-climb-scores; its own deployment diagram is in games/kong-climb/.dev."
+    },
+    {
+      "id": "db-kong-climb",
+      "name": "D1 kong-climb-scores",
+      "kind": "database",
+      "description": "King Kong's database (games/kong-climb/worker/schema.sql)."
     },
     {
       "id": "w-hedgerow",
@@ -400,14 +406,14 @@
     },
     {
       "id": "site-kong-climb",
-      "name": "Kong Climb's page and game",
+      "name": "King Kong's page and game",
       "source": "games/kong-climb/public/index.html",
       "deployedTo": "edge",
       "description": "Copied into dist/ with the bundled game script and served as static assets."
     },
     {
       "id": "script-kong-climb",
-      "name": "Kong Climb's Worker script",
+      "name": "King Kong's Worker script",
       "source": "games/kong-climb/worker/index.ts",
       "deployedTo": "w-kong-climb",
       "description": "Bundled by wrangler deploy."
@@ -497,6 +503,12 @@
     {
       "from": "w-hivestorm",
       "to": "db-hivestorm",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "w-kong-climb",
+      "to": "db-kong-climb",
       "kind": "connects-to",
       "description": "D1 binding DB."
     },

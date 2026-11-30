@@ -1,5 +1,5 @@
-// The Kong Climb Worker: worker/handler.ts answers every request, behind icelander.net's sign-in and
-// the role games:play, which every signed-in player holds.
+// The King Kong Worker: worker/handler.ts answers every request: the high-score table in public, and
+// everything else behind icelander.net's sign-in and the role games:play, which every signed-in player holds.
 import { handle, type Env } from "./handler";
 
 export default {
