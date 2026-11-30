@@ -4,9 +4,9 @@
   "entities": [
     {
       "id": "pull-request-checks",
-      "title": "Check pull requests again, now that the workflows are gone?",
-      "summary": "AGENTS.md and docs/database-migrations.md say main requires the \"Database migration\" check, but the workflow that ran it was removed and main is not protected, so nothing checks a pull request.",
-      "status": "open",
+      "title": "Check pull requests again with the Database migration check",
+      "summary": "The \"Database migration\" workflow is restored and main requires its check, as AGENTS.md and docs/database-migrations.md describe.",
+      "status": "accepted",
       "context": "Commit ecac8db (2026-11-26) removed ci.yml, game.yml and migrations.yml, moving building and deploying to the zizd pipelines in .zazzle/zizd/, which defer pull-request checks. On 2026-11-30 GitHub reported main as unprotected, with no required checks. AGENTS.md still says GitHub refuses a direct push to main and requires the check; docs/database-migrations.md and README.md (Deploying) still describe the pull-request check and ci.yml. Earlier sessions did push to main directly. The migration gate's pr mode still works if something runs it.",
       "options": [
         {
@@ -18,30 +18,11 @@
           "consequences": "An unacknowledged database change can be merged, but zizd will not deploy it; AGENTS.md, README.md and docs/database-migrations.md are corrected to say so, and nothing stops a direct push to main."
         }
       ],
-      "waitingOn": "The owner",
-      "blocks": [
-        {
-          "path": "AGENTS.md",
-          "description": "Its sentence that main requires the \"Database migration\" check."
-        },
-        {
-          "path": "docs/database-migrations.md",
-          "description": "Its description of the pull request check."
-        }
-      ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".zazzle/zizd/README.md",
-          "symbol": "Not here"
-        },
-        {
-          "path": "AGENTS.md",
-          "symbol": "Agent instructions"
-        },
-        {
-          "path": "docs/database-migrations.md",
-          "symbol": "Database migrations"
+          "path": ".github/workflows/migrations.yml",
+          "symbol": "Database migration"
         },
         {
           "path": ".github/scripts/migration-gate.sh",
@@ -53,7 +34,11 @@
         "by": "Coding agent",
         "date": "2026-11-30",
         "description": "Found while reviewing the zspace against the code: the documents describe checks that no longer run."
-      }
+      },
+      "decision": "Restore a pull-request check: .github/workflows/migrations.yml runs migration-gate.sh pr on every pull request, and main's branch protection requires the \"Database migration\" check.",
+      "rationale": "The owner's answer on 2026-11-30: add the database migration check.",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-11-30"
     }
   ]
 }
