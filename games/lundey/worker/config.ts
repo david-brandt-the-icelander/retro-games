@@ -1,4 +1,4 @@
-// Lundey's address on icelander.net, and the role every file is served under (invite-only, granted at icelander.net/private/admin).
+// Lundey's address on icelander.net, and the role every file is served under (any signed-in player).
 // A module of its own: the Worker's main module may export nothing but its handler.
 export const BASE = "/games/lundey";
-export const ROLE = "games:lundey";
+export const ROLE = "games:play";
