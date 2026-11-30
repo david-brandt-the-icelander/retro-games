@@ -1,0 +1,74 @@
+{
+  "kind": "operation",
+  "title": "Pinochle Worker operations",
+  "description": "The Worker's only entry points: the page and its files under /games/pinochle, and the redirect from the old address.",
+  "sources": [
+    {
+      "path": "games/pinochle/worker/index.ts",
+      "symbol": "default.fetch"
+    }
+  ],
+  "entities": [
+    {
+      "id": "get-file",
+      "name": "Get the page or a file",
+      "description": "Serves dist/games/pinochle to invited players.",
+      "entrypoint": {
+        "path": "games/pinochle/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "GET or HEAD /games/pinochle/…; /games/pinochle redirects to /games/pinochle/",
+      "authorization": "Signed in to icelander.net with the role games:pinochle (AUTH.requireRole with ROLE).",
+      "result": "The file from the assets binding; HTML private, no-cache, other files private for an hour.",
+      "failures": [
+        "Not signed in: a redirect to sign in and back.",
+        "Signed in without the role: 403 with a page saying Pinochle is for invited players.",
+        "Any other method: 405.",
+        "A path outside /games/pinochle: 404."
+      ],
+      "sources": [
+        {
+          "path": "games/pinochle/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/pinochle/worker/index.ts",
+          "symbol": "notInvited"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "old-address",
+      "name": "Follow the old address",
+      "description": "Sends /games/fresh/pinochle… to the same place under /games/pinochle.",
+      "entrypoint": {
+        "path": "games/pinochle/worker/index.ts",
+        "symbol": "default.fetch"
+      },
+      "action": "query",
+      "transport": "Any request to /games/fresh/pinochle or below",
+      "authorization": "None: it is answered before the sign-in check.",
+      "result": "301 to the same path and query under /games/pinochle.",
+      "failures": [],
+      "sources": [
+        {
+          "path": "games/pinochle/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/pinochle/worker/config.ts",
+          "symbol": "OLD_BASE"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/pinochle/public#use-case",
+      "relationship": "The use case whose page it serves."
+    }
+  ]
+}

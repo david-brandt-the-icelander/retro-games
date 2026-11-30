@@ -1,0 +1,90 @@
+{
+  "kind": "deployment",
+  "title": "Pinochle deployment diagram",
+  "description": "How Pinochle runs: one Cloudflare Worker with static assets on icelander.net/games/pinochle* (and the old /games/fresh/pinochle*), behind icelander.net's sign-in for holders of games:pinochle. The game itself runs in the player's browser; the Node server in server/ is not deployed. No database and no secrets.",
+  "sources": [
+    {
+      "path": "games/pinochle/wrangler.jsonc",
+      "symbol": "pinochle"
+    },
+    {
+      "path": "games/pinochle/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/pinochle/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/pinochle/public/sw.js",
+      "symbol": "fetch"
+    },
+    {
+      "path": "games/pinochle/web/_headers",
+      "symbol": "Content-Security-Policy"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "name": "Player's browser",
+      "kind": "client",
+      "description": "Runs the page and the whole game against three bots; the service worker caches the files so solo play works offline once loaded, and the page can be installed.",
+      "actor": ".#actor/player"
+    },
+    {
+      "id": "edge",
+      "name": "Cloudflare edge",
+      "kind": "host",
+      "description": "Runs the Worker on icelander.net/games/pinochle* and icelander.net/games/fresh/pinochle*, ahead of the games hub's less specific route, and holds the static assets."
+    },
+    {
+      "id": "worker",
+      "name": "pinochle Worker",
+      "kind": "process",
+      "description": "worker/index.ts, run first for every request: the redirect from the old address, the sign-in and role check, then the file from ./dist with private caching."
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "kind": "external-service",
+      "description": "accounts.icelander.net, in the icelander.net repository: who holds the site_session cookie and their games: roles. Reached only through the ACCOUNTS service binding."
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "site",
+      "name": "dist/games/pinochle and _headers",
+      "source": "games/pinochle/build.mjs",
+      "deployedTo": "edge",
+      "description": "public/ copied unchanged (index.html, app.js, engine.js, style.css, sw.js, the manifest and the icon) and web/_headers: a Content-Security-Policy that allows only this origin."
+    },
+    {
+      "id": "script",
+      "name": "Worker script",
+      "source": "games/pinochle/worker/index.ts",
+      "deployedTo": "worker",
+      "description": "The fetch handler with the sign-in library, bundled by wrangler."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "edge",
+      "to": "worker",
+      "kind": "hosts",
+      "description": "Both routes go to the Worker, which runs before the assets."
+    },
+    {
+      "from": "browser",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS GET for the page and its files; nothing else."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS (entrypoint Internal): every file needs a signed-in player with games:pinochle."
+    }
+  ]
+}

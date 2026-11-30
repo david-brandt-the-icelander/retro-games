@@ -24,10 +24,6 @@
       "symbol": "LodeStar"
     },
     {
-      "path": "AGENTS.md",
-      "symbol": "Agent instructions"
-    },
-    {
       "path": "README.md",
       "symbol": "Deploying"
     },
@@ -86,6 +82,22 @@
     {
       "path": "games/lundey/worker/scores-page.ts",
       "symbol": "scoresPage"
+    },
+    {
+      "path": "games/kong-climb/worker/handler.ts",
+      "symbol": "handle"
+    },
+    {
+      "path": "games/rally/worker/index.ts",
+      "symbol": "SCORES_PAGE"
+    },
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "developer"
+    },
+    {
+      "path": "games/advent-calendar/README.md",
+      "symbol": "Dates"
     }
   ],
   "entities": [
@@ -223,14 +235,15 @@
         "To play a friend at Hivestorm on another device, taking turns, each with their own score on the table ([Hivestorm's use cases](games/hivestorm/src#use-case), `play-online`; [journeys](games/hivestorm#user-journey), `play-a-friend`).",
         "To fly Shatterbelt alone and get onto its high-score table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-solo-and-enter-table`; [journeys](games/shatterbelt#user-journey), `climb-the-table`).",
         "To fly Shatterbelt with up to eight friends online, each on their own device, together or against each other, and see everyone's scores on the table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-online`; [journeys](games/shatterbelt#user-journey), `fly-with-friends`).",
-        "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's deployment diagram](games/dulmal#deployment)).",
-        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's deployment](games/kvardinn#deployment); [the phases of a game](games/kvardinn/src/engine#Game)).",
+        "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's use cases](games/dulmal/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-turn`, `use-a-big-screen`).",
+        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's use cases](games/kvardinn/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-round`, `use-a-big-screen`; [the phases of a game](games/kvardinn/src/engine#Game)).",
         "To join a Laumufarþegi game from a link someone shared, with just a name, and play its rounds on their own phone ([Laumufarþegi's use cases](games/laumufarthegi/web#use-case), `join-from-link`, `play-a-round`; [journeys](games/laumufarthegi#user-journey), `join-from-a-link`).",
         "To keep a Laumufarþegi game going when its host has gone ([use cases](games/laumufarthegi/web#use-case), `take-over-as-host`).",
         "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`).",
         "To climb King Kong's stages and put a run on its replay-checked high-score table ([King Kong's use cases](games/kong-climb/src/client#use-case), `play-and-enter-table`).",
         "To play the single-player Godot games and keep a run on their shared tables of trusted scores: the ticket and score operations of [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation), [Thrustbound](games/thrustbound/worker#operation) and [MEG](games/meg/worker#operation).",
-        "To open the Advent calendar's window for the day, from 1 December, and watch its friend's animation ([the calendar's features](games/advent-calendar#feature))."
+        "To open the Advent calendar's window for the day, from 1 December, and watch its friend's animation ([the calendar's features](games/advent-calendar#feature)).",
+        "To play partnership auction pinochle against the computer on their phone or computer, even offline once loaded ([Pinochle's use cases](games/pinochle/public#use-case), `play-solo`)."
       ],
       "details": "Evidence: `games/rally/worker/index.ts` (`AUTH`, `gamePage`: the page and the score API need a sign-in to icelander.net with the `games:play` role), `games/rally/src/main.ts` (`start`, `joinMatch`), `games/rally/src/scores.ts` (`defaultName`)",
       "reach": [
@@ -273,7 +286,8 @@
         "Laumufarþegi's page at icelander.net/games/laumufarthegi/, on a phone or a computer; signed in to icelander.net with the invite-only role `games:laumufarthegi` (the Worker's `HOST_ROLE`), unless `HOST_SIGN_IN` is `none`. After that, the room's WebSocket, like every player."
       ],
       "notToBeConfusedWith": [
-        "The [Player](.#actor/player): the host is also a player in their room, scored like everyone else, and any player can become the host by taking over from one who has been disconnected for 30 seconds. The code tells them apart only by `State.hostId`, and only the person who starts a room needs to be signed in. Not the [Owner](.#actor/owner), who runs the repository and the site, not a room."
+        "The [Player](.#actor/player): the host is also a player in their room, scored like everyone else, and any player can become the host by taking over from one who has been disconnected for 30 seconds. The code tells them apart only by `State.hostId`, and only the person who starts a room needs to be signed in. Not the [Owner](.#actor/owner), who runs the repository and the site, not a room.",
+        "Dulmál's and Kvarðinn's room starters, who are [Players](.#actor/player): their code does not set a host apart from the other players."
       ]
     },
     {
@@ -345,119 +359,167 @@
   "relatedViews": [
     {
       "ref": ".#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "docs#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": ".#decisions",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games#decisions",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lodestar/src/use_cases/fly_in_system#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lodestar#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/rally/src#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/rally#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/chess/godot/scripts#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/chess#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/dictator/src/engine#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/dictator#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/dictator/src#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/hivestorm/src#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/hivestorm#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/shatterbelt/src#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/shatterbelt#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/dulmal#deployment",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/kvardinn#deployment",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/kvardinn/src/engine#Game",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/laumufarthegi/web#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/laumufarthegi#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lundey/src#use-case",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lundey#user-journey",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lundey#blockers",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/laumufarthegi/shared#feature",
-      "relationship": "Serves this actor."
-    },
-    {
-      "ref": "games/lundey/worker#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": ".github#decisions",
-      "relationship": "Open decisions waiting on the owner."
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games#decisions",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/lodestar/src/use_cases/fly_in_system#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/lodestar#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rally/src#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rally#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/chess/godot/scripts#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/chess#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dictator/src/engine#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dictator#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dictator/src#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/hivestorm/src#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/hivestorm#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/shatterbelt/src#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/shatterbelt#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dulmal/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/kvardinn/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/kvardinn/src/engine#Game",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/laumufarthegi/web#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/laumufarthegi#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/lundey/src#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/lundey#user-journey",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/kong-climb/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/deep-claim/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/snake/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rampart/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/swarmhold/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/thrustbound/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/meg/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/advent-calendar#feature",
-      "relationship": "Serves the player and the calendar developer."
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/pinochle/public#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/laumufarthegi/shared#feature",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/lundey/worker#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rally/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/hivestorm/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/shatterbelt/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dictator/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/kong-climb/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
     }
   ]
 }

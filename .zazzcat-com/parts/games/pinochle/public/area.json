@@ -1,0 +1,34 @@
+{
+  "kind": "area",
+  "title": "Pinochle page and rules",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Pinochle page and rules",
+      "summary": "The page, its rules engine and the PWA files, copied unchanged into dist/games/pinochle/.",
+      "purpose": "engine.js holds the rules (meld, legal plays, trick winner), the Game state machine, the bots and the Table that runs bots and timers; it is shared with server/. app.js draws the screens and plays solo with a local Table; sw.js and manifest.webmanifest make the page installable and playable offline once loaded.",
+      "boundaries": [
+        "Plain JavaScript modules, not bundled: build.mjs copies the folder as it is.",
+        "Solo play keeps nothing but the player's name (and an unused online token) in localStorage."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/pinochle/public/engine.js",
+          "symbol": "Game"
+        },
+        {
+          "path": "games/pinochle/public/engine.js",
+          "symbol": "Table"
+        },
+        {
+          "path": "games/pinochle/public/app.js",
+          "symbol": "startSolo"
+        },
+        {
+          "path": "games/pinochle/public/sw.js"
+        }
+      ]
+    }
+  ]
+}

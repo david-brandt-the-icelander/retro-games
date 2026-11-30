@@ -172,13 +172,13 @@
       "id": "w-advent-calendar",
       "name": "advent-calendar Worker",
       "kind": "process",
-      "description": "Advent Calendar's Worker (advent-calendar) on icelander.net/games/fresh/advent-calendar*, checking the sign-in and the role games:advent-calendar; no storage. Its own deployment diagram is games/advent-calendar#deployment."
+      "description": "Advent Calendar's Worker (advent-calendar) on icelander.net/games/fresh/advent-calendar*, checking the sign-in and the role games:advent-calendar; no storage. Its own deployment diagram is in games/advent-calendar."
     },
     {
       "id": "w-chess",
       "name": "chess Worker",
       "kind": "process",
-      "description": "Gambit's Worker (chess) on icelander.net/games/retro/chess*, checking the sign-in and the role games:play; D1 chess; Durable Object GameRoom. Its own deployment diagram is games/chess#deployment."
+      "description": "Gambit's Worker (chess) on icelander.net/games/retro/chess*, checking the sign-in and the role games:play; D1 chess; Durable Object GameRoom. Its own deployment diagram is in games/chess."
     },
     {
       "id": "db-chess",
@@ -196,7 +196,7 @@
       "id": "w-deep-claim",
       "name": "deep-claim Worker",
       "kind": "process",
-      "description": "Deep Claim's Worker (deep-claim) on icelander.net/games/retro/deep-claim*, checking the sign-in and the role games:play; D1 deep-claim-scores. Its own deployment diagram is games/deep-claim#deployment."
+      "description": "Deep Claim's Worker (deep-claim) on icelander.net/games/retro/deep-claim*, checking the sign-in and the role games:play; D1 deep-claim-scores. Its own deployment diagram is in games/deep-claim."
     },
     {
       "id": "db-deep-claim",
@@ -208,7 +208,7 @@
       "id": "w-dictator",
       "name": "samosa Worker",
       "kind": "process",
-      "description": "Samosa's Worker (samosa) on icelander.net/games/retro/samosa*, icelander.net/retro-games/samosa*, checking the sign-in and the role games:play; D1 samosa-scores. Its own deployment diagram is games/dictator#deployment."
+      "description": "Samosa's Worker (samosa) on icelander.net/games/retro/samosa*, icelander.net/retro-games/samosa*, checking the sign-in and the role games:play; D1 samosa-scores. Its own deployment diagram is in games/dictator."
     },
     {
       "id": "db-dictator",
@@ -220,13 +220,13 @@
       "id": "w-double-cross",
       "name": "double-cross Worker",
       "kind": "process",
-      "description": "Double Cross's Worker (double-cross) on icelander.net/games/retro/double-cross*, checking the sign-in and the role games:double-cross; no storage. Its own deployment diagram is games/double-cross#deployment."
+      "description": "Double Cross's Worker (double-cross) on icelander.net/games/retro/double-cross*, checking the sign-in and the role games:double-cross; no storage. Its own deployment diagram is in games/double-cross."
     },
     {
       "id": "w-dulmal",
       "name": "dulmal Worker",
       "kind": "process",
-      "description": "Dulmál's Worker (dulmal) on icelander.net/games/dulmal*, checking the sign-in and the role games:dulmal; Durable Object RoomObject. Its own deployment diagram is games/dulmal#deployment."
+      "description": "Dulmál's Worker (dulmal) on icelander.net/games/dulmal*, checking the sign-in and the role games:dulmal; Durable Object RoomObject. Its own deployment diagram is in games/dulmal."
     },
     {
       "id": "do-dulmal",
@@ -238,19 +238,19 @@
       "id": "w-hand-of-the-isle",
       "name": "hand-of-the-isle Worker",
       "kind": "process",
-      "description": "Hand of the Isle's Worker (hand-of-the-isle) on icelander.net/games/fresh/hand-of-the-isle*, checking the sign-in and the role games:hand-of-the-isle; no storage. Its own deployment diagram is games/hand-of-the-isle#deployment."
+      "description": "Hand of the Isle's Worker (hand-of-the-isle) on icelander.net/games/fresh/hand-of-the-isle*, checking the sign-in and the role games:hand-of-the-isle; no storage. Its own deployment diagram is in games/hand-of-the-isle."
     },
     {
       "id": "w-hedgerow",
       "name": "hedgerow Worker",
       "kind": "process",
-      "description": "Hedgerow's Worker (hedgerow) on icelander.net/games/retro/hedgerow*, checking the sign-in and the role games:hedgerow; no storage. Its own deployment diagram is games/hedgerow#deployment."
+      "description": "Hedgerow's Worker (hedgerow) on icelander.net/games/retro/hedgerow*, checking the sign-in and the role games:hedgerow; no storage. Its own deployment diagram is in games/hedgerow."
     },
     {
       "id": "w-hivestorm",
       "name": "hivestorm Worker",
       "kind": "process",
-      "description": "Hivestorm's Worker (hivestorm) on icelander.net/games/retro/hivestorm*, checking the sign-in and the role games:play; D1 hivestorm-scores. Its own deployment diagram is games/hivestorm#deployment."
+      "description": "Hivestorm's Worker (hivestorm) on icelander.net/games/retro/hivestorm*, checking the sign-in and the role games:play; D1 hivestorm-scores. Its own deployment diagram is in games/hivestorm."
     },
     {
       "id": "db-hivestorm",
@@ -262,19 +262,19 @@
       "id": "w-inkwell-academy",
       "name": "inkwell-academy Worker",
       "kind": "process",
-      "description": "Inkwell Academy's Worker (inkwell-academy) on icelander.net/games/retro/inkwell-academy*, checking the sign-in and the role games:inkwell-academy; no storage. Its own deployment diagram is games/inkwell-academy#deployment."
+      "description": "Inkwell Academy's Worker (inkwell-academy) on icelander.net/games/retro/inkwell-academy*, checking the sign-in and the role games:inkwell-academy; no storage. Its own deployment diagram is in games/inkwell-academy."
     },
     {
       "id": "w-iron-haze",
       "name": "iron-haze Worker",
       "kind": "process",
-      "description": "Iron Haze's Worker (iron-haze) on icelander.net/games/fresh/iron-haze*, checking the sign-in and the role games:iron-haze; no storage. Its own deployment diagram is games/iron-haze#deployment."
+      "description": "Iron Haze's Worker (iron-haze) on icelander.net/games/fresh/iron-haze*, checking the sign-in and the role games:iron-haze; no storage. Its own deployment diagram is in games/iron-haze."
     },
     {
       "id": "w-kong-climb",
       "name": "kong-climb Worker",
       "kind": "process",
-      "description": "King Kong's Worker (kong-climb) on icelander.net/games/recreations/arcade/kong-climb*, checking the sign-in and the role games:play; D1 kong-climb-scores. Its own deployment diagram is games/kong-climb#deployment."
+      "description": "King Kong's Worker (kong-climb) on icelander.net/games/recreations/arcade/kong-climb*, checking the sign-in and the role games:play; D1 kong-climb-scores. Its own deployment diagram is in games/kong-climb."
     },
     {
       "id": "db-kong-climb",
@@ -286,7 +286,7 @@
       "id": "w-kvardinn",
       "name": "kvardinn Worker",
       "kind": "process",
-      "description": "Kvarðinn's Worker (kvardinn) on icelander.net/games/kvardinn*, checking the sign-in and the role games:kvardinn; Durable Object Room. Its own deployment diagram is games/kvardinn#deployment."
+      "description": "Kvarðinn's Worker (kvardinn) on icelander.net/games/kvardinn*, checking the sign-in and the role games:kvardinn; Durable Object Room. Its own deployment diagram is in games/kvardinn."
     },
     {
       "id": "do-kvardinn",
@@ -298,7 +298,7 @@
       "id": "w-laumufarthegi",
       "name": "laumufarthegi Worker",
       "kind": "process",
-      "description": "Laumufarþegi's Worker (laumufarthegi) on icelander.net/games/laumufarthegi*: starting a room needs the sign-in and games:laumufarthegi, joining one needs only its link; Durable Object Room. Its own deployment diagram is games/laumufarthegi#deployment."
+      "description": "Laumufarþegi's Worker (laumufarthegi) on icelander.net/games/laumufarthegi*: starting a room needs the sign-in and games:laumufarthegi, joining one needs only its link; Durable Object Room. Its own deployment diagram is in games/laumufarthegi."
     },
     {
       "id": "do-laumufarthegi",
@@ -310,7 +310,7 @@
       "id": "w-lundey",
       "name": "lundey Worker",
       "kind": "process",
-      "description": "Gobble Gobble's Worker (lundey) on icelander.net/games/lundey*, checking the sign-in and the role games:play; D1 gobble-gobble-scores. Its own deployment diagram is games/lundey#deployment."
+      "description": "Gobble Gobble's Worker (lundey) on icelander.net/games/lundey*, checking the sign-in and the role games:play; D1 gobble-gobble-scores. Its own deployment diagram is in games/lundey."
     },
     {
       "id": "db-lundey",
@@ -322,7 +322,7 @@
       "id": "w-meg",
       "name": "meg Worker",
       "kind": "process",
-      "description": "MEG's Worker (meg) on icelander.net/games/retro/meg*, checking the sign-in and the role games:play; Durable Object ScoreTable. Its own deployment diagram is games/meg#deployment."
+      "description": "MEG's Worker (meg) on icelander.net/games/retro/meg*, checking the sign-in and the role games:play; Durable Object ScoreTable. Its own deployment diagram is in games/meg."
     },
     {
       "id": "do-meg",
@@ -334,19 +334,19 @@
       "id": "w-neon-cycles",
       "name": "neon-cycles Worker",
       "kind": "process",
-      "description": "Neon Cycles's Worker (neon-cycles) on icelander.net/games/retro/neon-cycles*, checking the sign-in and the role games:play; no storage. Its own deployment diagram is games/neon-cycles#deployment."
+      "description": "Neon Cycles's Worker (neon-cycles) on icelander.net/games/retro/neon-cycles*, checking the sign-in and the role games:play; no storage. Its own deployment diagram is in games/neon-cycles."
     },
     {
       "id": "w-pinochle",
       "name": "pinochle Worker",
       "kind": "process",
-      "description": "Pinochle's Worker (pinochle) on icelander.net/games/pinochle*, icelander.net/games/fresh/pinochle*, checking the sign-in and the role games:pinochle; no storage. Its own deployment diagram is games/pinochle#deployment."
+      "description": "Pinochle's Worker (pinochle) on icelander.net/games/pinochle*, icelander.net/games/fresh/pinochle*, checking the sign-in and the role games:pinochle; no storage. Its own deployment diagram is in games/pinochle."
     },
     {
       "id": "w-rally",
       "name": "rally Worker",
       "kind": "process",
-      "description": "Rally's Worker (rally) on icelander.net/games/retro/rally*, checking the sign-in and the role games:play; D1 rally-scores. Its own deployment diagram is games/rally#deployment."
+      "description": "Rally's Worker (rally) on icelander.net/games/retro/rally*, checking the sign-in and the role games:play; D1 rally-scores. Its own deployment diagram is in games/rally."
     },
     {
       "id": "db-rally",
@@ -358,7 +358,7 @@
       "id": "w-rampart",
       "name": "rampart Worker",
       "kind": "process",
-      "description": "Rampart's Worker (rampart) on icelander.net/games/retro/rampart*, checking the sign-in and the role games:play; D1 rampart-scores. Its own deployment diagram is games/rampart#deployment."
+      "description": "Rampart's Worker (rampart) on icelander.net/games/retro/rampart*, checking the sign-in and the role games:play; D1 rampart-scores. Its own deployment diagram is in games/rampart."
     },
     {
       "id": "db-rampart",
@@ -370,7 +370,7 @@
       "id": "w-shatterbelt",
       "name": "shatterbelt Worker",
       "kind": "process",
-      "description": "Shatterbelt's Worker (shatterbelt) on icelander.net/games/retro/shatterbelt*, icelander.net/retro-games/shatterbelt*, checking the sign-in and the role games:play; D1 shatterbelt-scores. Its own deployment diagram is games/shatterbelt#deployment."
+      "description": "Shatterbelt's Worker (shatterbelt) on icelander.net/games/retro/shatterbelt*, icelander.net/retro-games/shatterbelt*, checking the sign-in and the role games:play; D1 shatterbelt-scores. Its own deployment diagram is in games/shatterbelt."
     },
     {
       "id": "db-shatterbelt",
@@ -382,7 +382,7 @@
       "id": "w-snake",
       "name": "snake Worker",
       "kind": "process",
-      "description": "Neon Snake's Worker (snake) on icelander.net/games/retro/snake*, checking the sign-in and the role games:play; D1 snake-scores. Its own deployment diagram is games/snake#deployment."
+      "description": "Neon Snake's Worker (snake) on icelander.net/games/retro/snake*, checking the sign-in and the role games:play; D1 snake-scores. Its own deployment diagram is in games/snake."
     },
     {
       "id": "db-snake",
@@ -394,7 +394,7 @@
       "id": "w-swarmhold",
       "name": "swarmhold Worker",
       "kind": "process",
-      "description": "Swarmhold's Worker (swarmhold) on icelander.net/games/retro/swarmhold*, checking the sign-in and the role games:play; D1 swarmhold-scores. Its own deployment diagram is games/swarmhold#deployment."
+      "description": "Swarmhold's Worker (swarmhold) on icelander.net/games/retro/swarmhold*, checking the sign-in and the role games:play; D1 swarmhold-scores. Its own deployment diagram is in games/swarmhold."
     },
     {
       "id": "db-swarmhold",
@@ -406,7 +406,7 @@
       "id": "w-thrustbound",
       "name": "thrustbound Worker",
       "kind": "process",
-      "description": "Thrustbound's Worker (thrustbound) on icelander.net/games/retro/thrustbound*, checking the sign-in and the role games:play; D1 thrustbound-scores. Its own deployment diagram is games/thrustbound#deployment."
+      "description": "Thrustbound's Worker (thrustbound) on icelander.net/games/retro/thrustbound*, checking the sign-in and the role games:play; D1 thrustbound-scores. Its own deployment diagram is in games/thrustbound."
     },
     {
       "id": "db-thrustbound",
@@ -418,7 +418,7 @@
       "id": "w-twelve-banners",
       "name": "twelve-banners Worker",
       "kind": "process",
-      "description": "Twelve Banners's Worker (twelve-banners) on icelander.net/games/fresh/twelve-banners*, checking the sign-in and the role games:twelve-banners; no storage. Its own deployment diagram is games/twelve-banners#deployment."
+      "description": "Twelve Banners's Worker (twelve-banners) on icelander.net/games/fresh/twelve-banners*, checking the sign-in and the role games:twelve-banners; no storage. Its own deployment diagram is in games/twelve-banners."
     },
     {
       "id": "hub",

@@ -1,0 +1,26 @@
+{
+  "kind": "area",
+  "title": "Pinochle Worker",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Pinochle Worker",
+      "summary": "The Cloudflare Worker that serves the page to invited, signed-in players and sends the old address to the new one.",
+      "purpose": "index.ts redirects /games/fresh/pinochle to /games/pinochle, checks icelander.net's sign-in and the role games:pinochle, and serves the files from the assets binding with private caching; config.ts holds BASE, OLD_BASE and ROLE.",
+      "boundaries": [
+        "Reads only; no database, no Durable Object, no secrets."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/pinochle/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/pinochle/worker/config.ts",
+          "symbol": "ROLE"
+        }
+      ]
+    }
+  ]
+}

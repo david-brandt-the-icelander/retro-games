@@ -1,0 +1,231 @@
+{
+  "kind": "use-case",
+  "title": "Pinochle use cases",
+  "description": "What a player does with the page: play a game of partnership pinochle against three computer players, in the browser.",
+  "sources": [
+    {
+      "path": "games/pinochle/public/app.js",
+      "symbol": "startSolo"
+    },
+    {
+      "path": "games/pinochle/public/app.js",
+      "symbol": "renderGame"
+    }
+  ],
+  "entities": [
+    {
+      "id": "play-solo",
+      "name": "Play a game against the computer",
+      "description": "The player and a bot partner play two bots to 150.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Play a game of auction pinochle on their phone or computer whenever they like, even offline.",
+      "preconditions": [
+        "Signed in to icelander.net with the role games:pinochle (to load the page; once installed or cached it also plays offline)."
+      ],
+      "postconditions": [
+        "A team has reached 150 and the page shows the result; the player may play again."
+      ],
+      "flow": [
+        {
+          "id": "start",
+          "actor": "Player",
+          "actorRef": ".#actor/player",
+          "participantKind": "actor",
+          "action": "Types a name and presses Play solo vs computer.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "renderHome"
+            }
+          ]
+        },
+        {
+          "id": "deal",
+          "actor": "Pinochle",
+          "participantKind": "system",
+          "action": "Seats the player at the bottom with three bots and deals the first hand in the browser.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "startSolo"
+            },
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "Table"
+            }
+          ]
+        },
+        {
+          "id": "bid",
+          "actor": "Player",
+          "actorRef": ".#actor/player",
+          "participantKind": "actor",
+          "action": "Bids or passes when it is their turn; the bots bid on timers.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "renderGame"
+            },
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "botAction"
+            }
+          ]
+        },
+        {
+          "id": "exchange",
+          "actor": "Player",
+          "actorRef": ".#actor/player",
+          "participantKind": "actor",
+          "action": "If they won the bid, names trump and passes three cards back; if their partner won it, passes three cards to them.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "renderGame"
+            },
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "onCard"
+            }
+          ]
+        },
+        {
+          "id": "meld",
+          "actor": "Pinochle",
+          "participantKind": "system",
+          "action": "Shows every hand's meld and waits for the player to press Play the hand.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "sheetHTML"
+            },
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "meldOf"
+            }
+          ]
+        },
+        {
+          "id": "play",
+          "actor": "Player",
+          "actorRef": ".#actor/player",
+          "participantKind": "actor",
+          "action": "Plays a card to each trick, tapping it twice; only legal cards are accepted.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "onCard"
+            },
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "legalPlays"
+            }
+          ]
+        },
+        {
+          "id": "score",
+          "actor": "Pinochle",
+          "participantKind": "system",
+          "action": "Scores the hand and shows the sheet; Next hand deals again until a team reaches 150.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "Game.scoreHand"
+            },
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "sheetHTML"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "bid",
+          "condition": "Everyone passes.",
+          "outcome": "The last seat left is stuck with the bid at 20.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "Game.bidAdvance"
+            }
+          ]
+        },
+        {
+          "atStep": "play",
+          "condition": "The tapped card is not a legal play.",
+          "outcome": "A reminder of the rule is shown and nothing is played.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "onCard"
+            }
+          ]
+        },
+        {
+          "atStep": "score",
+          "condition": "The declarer's team took less than its bid.",
+          "outcome": "It loses the bid from its score.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "Game.scoreHand"
+            }
+          ]
+        },
+        {
+          "atStep": "score",
+          "condition": "A team reaches 150.",
+          "outcome": "The game is over; Play again starts a new one.",
+          "sources": [
+            {
+              "path": "games/pinochle/public/engine.js",
+              "symbol": "Game.scoreHand"
+            },
+            {
+              "path": "games/pinochle/public/app.js",
+              "symbol": "sheetHTML"
+            }
+          ]
+        },
+        {
+          "atStep": "start",
+          "condition": "Not signed in, or without the role.",
+          "outcome": "The Worker sends them to sign in, or shows that Pinochle is for invited players.",
+          "sources": [
+            {
+              "path": "games/pinochle/worker/index.ts",
+              "symbol": "default.fetch"
+            },
+            {
+              "path": "games/pinochle/worker/index.ts",
+              "symbol": "notInvited"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "games/pinochle/public/app.js",
+          "symbol": "startSolo"
+        },
+        {
+          "path": "games/pinochle/public/engine.js",
+          "symbol": "Game"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/pinochle/public#Game",
+      "relationship": "The phases the screens follow."
+    },
+    {
+      "ref": "games/pinochle/worker#operation",
+      "relationship": "How the page reaches the browser."
+    }
+  ]
+}
