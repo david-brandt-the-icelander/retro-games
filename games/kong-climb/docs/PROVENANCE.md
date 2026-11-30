@@ -37,7 +37,7 @@ Accepted leftovers: both name hits are the maker's name in a factual credit line
 
 ## Open decisions
 
-- [ ] **Title.** "King Kong" is the owner's choice. It is also the name of the 1933 film character and a registered trademark of its current owners, separate from the arcade game's rights; using it as a game's title carries some trademark risk. Alternatives if that risk is unwelcome: *Kong Climb* (the old name), *Girder King*, *Steeplejack*.
+- [x] **Title.** Kept as "King Kong" (the owner's decision, 2026-11-30), accepting the risk below. "King Kong" is the owner's choice. It is also the name of the 1933 film character and a registered trademark of its current owners, separate from the arcade game's rights; using it as a game's title carries some trademark risk. Alternatives if that risk is unwelcome: *Kong Climb* (the old name), *Girder King*, *Steeplejack*.
 - [ ] **Ask the rights holder for permission?** Not needed for rules and mechanics; worth it only if the game were ever sold.
 
 This reduces the legal risk but is not legal advice.
