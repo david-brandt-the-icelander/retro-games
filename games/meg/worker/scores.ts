@@ -4,6 +4,8 @@
 // must be one the time since the ticket could have earned. The owner chose this
 // (games/meg/.dev/decisions.json, trusted-scores); a cheater can still fake a plausible score.
 
+import { SEED_KEY, SEED_ROWS } from "./seed";
+
 export const PATH = "/games/retro/meg";
 export const BASE = `${PATH}/api`;
 export const SCORES_PAGE = `${PATH}/scores`;
@@ -87,6 +89,16 @@ export class ScoreBook {
     return { score: row.score, rank: at < KEEP ? at + 1 : null, name: row.name };
   }
 
+  /** Merges `seed` into the table once, keeping every row already there; a second call does nothing. */
+  async seedOnce(seed: Row[], key: string): Promise<void> {
+    if (await this.store.get<boolean>(key)) return;
+    const rows = [...((await this.store.get<Row[]>("top")) ?? []), ...seed];
+    // Best first; ties oldest first, as submit() orders them.
+    rows.sort((a, b) => b.score - a.score || a.created - b.created);
+    await this.store.put("top", rows.slice(0, KEEP));
+    await this.store.put(key, true);
+  }
+
   async top(n: number): Promise<Row[]> {
     return ((await this.store.get<Row[]>("top")) ?? []).slice(0, n);
   }
@@ -95,8 +107,10 @@ export class ScoreBook {
 /** The one Durable Object that holds the table; requests reach it from the Worker. */
 export class ScoreTable {
   private book: ScoreBook;
+  private seeded = false;
   constructor(state: { storage: Storage }) { this.book = new ScoreBook(state.storage); }
   async fetch(req: Request): Promise<Response> {
+    if (!this.seeded) { await this.book.seedOnce(SEED_ROWS, SEED_KEY); this.seeded = true; }
     const route = `${req.method} ${new URL(req.url).pathname}`;
     if (route === "POST /run") return json({ id: await this.book.issue() });
     if (route === "POST /score") {

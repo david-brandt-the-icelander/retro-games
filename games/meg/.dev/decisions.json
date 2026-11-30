@@ -99,6 +99,42 @@
           "symbol": "durable_objects"
         }
       ]
+    },
+    {
+      "id": "seeded-table",
+      "title": "Seed MEG's shared table once, from the Durable Object's own code",
+      "summary": "The table opens with starting entries (worker/seed.ts) that the ScoreTable merges in once, keeping any real scores.",
+      "status": "accepted",
+      "context": "The owner asked for every game's table to open with entries, under round Beginner, Veteran and Master milestones that real players climb past. The other tables are D1 databases written with wrangler; a Durable Object's storage can only be written by its own code, so seeding it needs a deploy.",
+      "options": [
+        {
+          "title": "Merge a fixed list once, keyed in storage",
+          "consequences": "No new route or secret; takes effect on the next deploy and never runs again."
+        },
+        {
+          "title": "An import route guarded by the owner's role",
+          "consequences": "A new write path to secure and test, and the owner has to call it after the deploy."
+        },
+        {
+          "title": "Move the table to D1",
+          "consequences": "A data migration out of the Durable Object and a database to create by hand."
+        }
+      ],
+      "decision": "Merge a fixed list once, keyed in storage (SEED_KEY).",
+      "rationale": "The owner asked for the least intrusive way in and left the choice to the agent: nothing new is exposed, and real scores are kept.",
+      "decidedBy": "Owner",
+      "decidedOn": "2026-11-30",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/meg/worker/seed.ts",
+          "symbol": "SEED_ROWS"
+        },
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "ScoreBook.seedOnce"
+        }
+      ]
     }
   ]
 }
