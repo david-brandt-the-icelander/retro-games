@@ -422,7 +422,7 @@
       "relationship": "The game being played."
     },
     {
-      "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)",
+      "ref": "games/lundey/src/engine#Game",
       "relationship": "The phases the game goes through."
     },
     {

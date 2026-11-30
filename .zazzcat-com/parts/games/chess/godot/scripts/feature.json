@@ -274,19 +274,19 @@
       "relationship": "The server features behind them."
     },
     {
-      "ref": "games/chess/godot/scripts#Api.Live (godot/scripts/api.gd): the WebSocketPeer's ready state with _wait, _retry, _was_open and _said_down",
+      "ref": "games/chess/godot/scripts#Live",
       "relationship": "The live connection's lifecycle."
     },
     {
-      "ref": "games/chess/godot/scripts#GameScreen._playing with cursor and _play_timer (godot/scripts/game_screen.gd), mode \"replay\"",
+      "ref": "games/chess/godot/scripts#GameScreenReplay",
       "relationship": "Replay playback."
     },
     {
-      "ref": "games/chess/godot/scripts#GameScreen in mode \"computer\" (godot/scripts/game_screen.gd): game.result, whose move it is, and _thinking",
+      "ref": "games/chess/godot/scripts#GameScreenComputer",
       "relationship": "A game against the computer."
     },
     {
-      "ref": "games/chess/godot/scripts#Board3D._selected and _drag (godot/scripts/board3d.gd)",
+      "ref": "games/chess/godot/scripts#Board3D",
       "relationship": "Picking and moving pieces."
     }
   ]

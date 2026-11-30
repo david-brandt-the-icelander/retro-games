@@ -12,7 +12,7 @@ A space trading and combat game for the desktop (Windows, macOS, Linux), with it
 
 The game is made with the [`create-retro-game`](../../.claude/skills/create-retro-game/SKILL.md) skill: its clean-room documents (`PROVENANCE`, `RULES`, `GDD` and the rest) arrive in `docs/` phase by phase, each after the owner's approval. Nothing taken from the original game, or from the private faithful recreation used as the baseline, is ever committed here.
 
-The source follows the repository's agent conventions (`AGENTS.md`): a layered layout with `.dev/` architecture diagrams beside the code, actors in the repository's `Actors/`, and feature, use-case and journey documents under [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development). The layout is in [docs/DESIGN.md § Project layout](docs/DESIGN.md#project-layout).
+The source follows the repository's agent conventions (`AGENTS.md`): a layered layout whose architecture diagrams are documents of the repository's zspace (`.zazzcat-com/parts/games/lodestar/`), actors in the zspace's root `actor` view, and feature, use-case and journey documents under [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development). The layout is in [docs/DESIGN.md § Project layout](docs/DESIGN.md#project-layout).
 
 ## Develop
 
@@ -49,4 +49,4 @@ To dock, fly into the Spindle's glowing slot nose on, with the slot level with y
 
 `godot --path . -- --shot=out.png --frames=150` saves a screenshot after 150 frames and quits; `--yaw=` and `--zoom=` place the orbit camera. `godot --path . -- --script=@shots --shots=<folder>` plays a scripted game and saves a screenshot of every screen, and `godot --headless --path . -- --script=@smoke` is the headless smoke test (exit code 0 when every check passes). The script steps are listed in [src/presentation/game/script_runner.gd](src/presentation/game/script_runner.gd).
 
-Exports and their status are in [src/hosting/godot/desktop-build.md](src/hosting/godot/desktop-build.md). Before finishing a change, also run `python3 Meta/Agents/Skills/validate_diagrams.py` from the repository root.
+Exports and their status are in [src/hosting/godot/desktop-build.md](src/hosting/godot/desktop-build.md). Before finishing a change, also run `python3 Meta/Agents/Zspace/check.py .zazzcat-com/zspace.json` from the repository root.

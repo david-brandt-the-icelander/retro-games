@@ -88,7 +88,7 @@ Progress (the highest file reached), the sound setting, the high-score table and
 | `test/` | The sign-in, the high-score table and its API, and checks that the page works under its Content-Security-Policy and that the script parses |
 | `build.mjs` | Copies `public/` into `dist/games/retro/meg/` as served, and builds the tests |
 | `wrangler.jsonc` | The Worker's route, `icelander.net/games/retro/meg*`, its assets and the login service binding |
-| `.dev/` | This folder's diagrams and knowledge files |
+| `.zazzcat-com/parts/games/meg/` (at the repository root) | This folder's diagrams and knowledge files, as zspace documents |
 
 ## Develop
 
@@ -106,4 +106,4 @@ Nothing deploys from GitHub any more: the owner deploys it from their own machin
 
 ## Status
 
-MEG is on icelander.net behind the sign-in, with a shared high-score table of trusted scores. Replay-checking them, as the other games do, is a backlog item in `.dev/backlog.json`; it first needs the simulation made deterministic.
+MEG is on icelander.net behind the sign-in, with a shared high-score table of trusted scores. Replay-checking them, as the other games do, is a backlog item in `.zazzcat-com/parts/games/meg/backlog.json`; it first needs the simulation made deterministic.

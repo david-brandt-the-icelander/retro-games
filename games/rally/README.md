@@ -59,7 +59,7 @@ npm run dev       # rebuild on change; serve dist/ with any static server
 | `worker/` | The Worker: the high-score API (seeds, replay, table), the public scores page in icelander.net's look, and the D1 schema |
 | `public/` | The page, its styles, and `_headers` (strict CSP: everything comes from this origin) |
 | `test/` | node:test suites |
-| `.dev/` (here and in each folder) | Diagrams, use cases, journeys, features and knowledge files: requirements, decisions, contracts, delivery, runbooks, limitations and the rest |
+| `.zazzcat-com/parts/games/rally/` (at the repository root, one folder per area) | Diagrams, use cases, journeys, features and knowledge files: requirements, decisions, contracts, delivery, runbooks, limitations and the rest |
 
 ## Deploy
 

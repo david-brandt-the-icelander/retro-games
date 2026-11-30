@@ -4,7 +4,7 @@
 // deterministic), so a score is trusted from the browser, within limits the server can check, as
 // for MEG: each run has a ticket issued by the server when it starts, a ticket is used once and
 // expires after a day, the run must have lasted a few seconds, and the score and level must be ones
-// the time since the ticket could have reached. The owner chose this (games/swarmhold/.dev/
+// the time since the ticket could have reached. The owner chose this (.zazzcat-com/parts/games/swarmhold/
 // decisions.json, trusted-scores); a cheater can still fake a plausible score.
 
 export const PATH = "/games/retro/swarmhold";

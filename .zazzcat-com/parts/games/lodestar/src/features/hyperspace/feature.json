@@ -133,7 +133,7 @@
       "relationship": "The pilot's goals that exercise it."
     },
     {
-      "ref": "games/lodestar/src/features/hyperspace#Countdown { inner, shown, destination } (src/features/hyperspace/countdown.rs)",
+      "ref": "games/lodestar/src/features/hyperspace#Countdown",
       "relationship": "The countdown's states."
     },
     {

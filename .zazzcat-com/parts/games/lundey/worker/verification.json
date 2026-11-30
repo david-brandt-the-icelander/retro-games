@@ -95,7 +95,7 @@
           "ref": "games/lundey/worker#contracts/score-api"
         },
         {
-          "ref": "games/lundey/worker#A row of the D1 table games (worker/schema.sql), written by worker/index.ts"
+          "ref": "games/lundey/worker#Seed"
         }
       ],
       "criteria": [

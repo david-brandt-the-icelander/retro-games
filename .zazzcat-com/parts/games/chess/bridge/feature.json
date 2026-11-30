@@ -64,7 +64,7 @@
       "relationship": "The operations it uses."
     },
     {
-      "ref": "games/chess/bridge#Engine (bridge/engine.ts): ready, waiting, generation and stale",
+      "ref": "games/chess/bridge#Engine",
       "relationship": "The engine's lifecycle."
     },
     {

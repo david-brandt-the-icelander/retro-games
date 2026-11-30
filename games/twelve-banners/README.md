@@ -105,7 +105,7 @@ display).
 ## Not yet
 
 Online play in the browser, saved games, diplomacy (everyone is at war; the computer holds off for 20 turns), naval
-units, roads and rivers. See `.dev/backlog.json`.
+units, roads and rivers. See `.zazzcat-com/parts/games/twelve-banners/backlog.json`.
 
 ## Deploy
 

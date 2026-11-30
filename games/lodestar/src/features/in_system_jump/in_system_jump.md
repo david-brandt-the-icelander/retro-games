@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
 
 ## What this is for
 

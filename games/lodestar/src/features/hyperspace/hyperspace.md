@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
 
 ## What this is for
 
@@ -68,5 +68,5 @@ The pilot picks a system on a chart, presses the jump key, survives the 85-tick 
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) re-exports [`navigation.rs`](navigation.rs) (`Navigation`, `galaxy`), [`countdown.rs`](countdown.rs) (`Countdown`, `Destination`) and [`jump.rs`](jump.rs) (`press_hyperspace`, `press_galaxy_drive`, `jump`, `arrive`, `HyperspaceKey`, `GalaxyDriveKey`, `Tunnel`, `Arrived`).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/hyperspace/class.json).
 - Uses: the [universe](../../capabilities/universe/universe.md) and [market](../../capabilities/market/market.md) capabilities, the [planet and sun](../planet_and_sun/planet_and_sun.md) and [spawning](../spawning/spawning.md) features.

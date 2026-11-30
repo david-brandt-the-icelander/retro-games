@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the engineer who builds the Godot scenes, and through them the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the engineer who builds the Godot scenes, and through them the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -49,4 +49,4 @@ The scenes never touch the rules. `SimHost` is their one door into the sim ([DES
 ## Where it lives
 
 - Code: [`src/sim_host.rs`](src/sim_host.rs) (`SimHost`), [`src/views.rs`](src/views.rs) (the readouts, with their tests).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json); the presentation's [component diagram](../.dev/component-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/bridge/class.json); the presentation's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/component.json).

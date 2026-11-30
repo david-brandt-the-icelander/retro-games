@@ -14,7 +14,7 @@
           "ref": "games/hivestorm/worker#feature/public-scores-page"
         },
         {
-          "ref": "games/hivestorm/worker#A row of the D1 table games (worker/schema.sql), written by worker/index.ts"
+          "ref": "games/hivestorm/worker#Seed"
         }
       ],
       "criteria": [

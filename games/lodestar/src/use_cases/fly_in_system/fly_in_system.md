@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -16,7 +16,7 @@ The pilot flies their ship from station to station: launching, turning, changing
 - ✅ Each tick is two substeps, counted by a substep counter that keeps counting while paused; the even one is the logic substep ([RULES D.1](../../../docs/RULES.md#d1-time-base-12-hz-logic-with-two-motion-substeps)). In flight both substeps move everything by half a step before the logic; while dying the logic runs first ([RULES B.3.2](../../../docs/RULES.md#b32-what-one-substep-does-by-mode)).
 - ✅ The presses of a tick are dispatched in its first substep, so a queued flight action reaches that same tick's logic, and a tunnel started by a key draws its first step in the same tick.
 
-### Modes ([RULES D.2](../../../docs/RULES.md#d2-modes-and-the-state-machine), [state diagram](.dev/Mode.state-diagram.json))
+### Modes ([RULES D.2](../../../docs/RULES.md#d2-modes-and-the-state-machine), [state diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/use_cases/fly_in_system/Mode.json))
 
 - ✅ Power-on shows the title. Only the first press in a substep answers it; the start press makes the playing pilot a copy of the last saved or loaded one, resets the flight state (54 discarded draws) and docks at the system nearest the pilot's position, on the status screen ([RULES D.3.1](../../../docs/RULES.md#d31-title-sequence)).
 - ✅ Loading a pilot on the title and saving while docked go through the [saving feature](../../features/saving/saving.md), with the store passed in by the host.
@@ -70,5 +70,5 @@ The pilot flies their ship from station to station: launching, turning, changing
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`TickClock`, `InputRecord`, `Press`, `Screen`, `Mode`, `Event`, `FlyInSystem` and its substeps and mode machine), [`tick.rs`](tick.rs) (the flight tick), [`tests.rs`](tests.rs); the Godot side is `SimHost` in [`src/presentation/bridge`](../../presentation/bridge/src/sim_host.rs).
-- Diagrams: [`.dev/class-diagram.json`](.dev/class-diagram.json), [`.dev/Mode.state-diagram.json`](.dev/Mode.state-diagram.json), and the game's [component diagram](../../../.dev/component-diagram.json).
+- Diagrams: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/use_cases/fly_in_system/class.json), [`Mode.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/use_cases/fly_in_system/Mode.json), and the game's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/component.json).
 - Subsystems: the [desktop build](../../hosting/godot/desktop-build.md).

@@ -45,7 +45,7 @@ test/scores.test.ts        the high-score table, its API and page, over an in-me
 
 ## High scores
 
-A shared, public table of the best runs, like MEG's. Godot's simulation can't be replayed on the server, so, unlike the replay-checked tables of Rally or Hivestorm, a score is **trusted within limits the server can check** (the owner's decision, `.dev/decisions.json`, `trusted-scores`):
+A shared, public table of the best runs, like MEG's. Godot's simulation can't be replayed on the server, so, unlike the replay-checked tables of Rally or Hivestorm, a score is **trusted within limits the server can check** (the owner's decision, `.zazzcat-com/parts/games/snake/decisions.json`, `trusted-scores`):
 
 - When a run starts in the browser the game asks for a **ticket** (`POST api/run`). A ticket takes one score, expires after a day, and the run must have lasted at least five seconds.
 - The game sends the score and the **length** the snake reached (4 + orbs + 3 × gold stars, counting growth still owed). The score must fit both: at most 62.5 points per cell of growth (five ×5 orbs and a ×5 star, 500 points for 8 cells, is the most any growth can earn) and at most 1,600 points per second of the run (the fastest tick eats at most 18 things a second). `worker/scores.ts` works this out from `godot/scripts/main.gd`.

@@ -163,7 +163,7 @@
       "relationship": "How the files are guarded and the scores checked."
     },
     {
-      "ref": "games/lundey/worker#A row of the D1 table games (worker/schema.sql), written by worker/index.ts",
+      "ref": "games/lundey/worker#Seed",
       "relationship": "What issue-game and submit-score do to a seed."
     },
     {

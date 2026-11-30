@@ -11,7 +11,7 @@
           "ref": "games/lodestar/src/features/hyperspace#feature/hyperspace-jump"
         },
         {
-          "ref": "games/lodestar/src/features/hyperspace#Countdown { inner, shown, destination } (src/features/hyperspace/countdown.rs)"
+          "ref": "games/lodestar/src/features/hyperspace#Countdown"
         }
       ],
       "criteria": [

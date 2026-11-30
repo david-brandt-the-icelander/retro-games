@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -40,5 +40,5 @@ Docked at a station, the pilot buys goods to carry and sells what is in the hold
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`Trade`, `BuyRefused`, `SellRefused`, `max_buy`, `buy`, `max_sell`, `sell`).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/trading/class.json).
 - Capabilities: the [market and the hold](../../capabilities/market/market.md).

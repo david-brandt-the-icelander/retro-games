@@ -141,7 +141,7 @@
           "ref": "games/hivestorm/src/engine#feature/turns"
         },
         {
-          "ref": "games/hivestorm/src/engine#Game.phase (src/engine/game.ts)"
+          "ref": "games/hivestorm/src/engine#Game"
         }
       ],
       "criteria": [

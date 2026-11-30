@@ -70,7 +70,7 @@
       "relationship": "Its types."
     },
     {
-      "ref": "games/lodestar/src/capabilities/cockpit#Cockpit.missile: MissileLock { armed, target } (src/capabilities/cockpit/mod.rs)",
+      "ref": "games/lodestar/src/capabilities/cockpit#MissileLock",
       "relationship": "The missile lock's states."
     }
   ]

@@ -46,4 +46,4 @@ Desktop testing flags, after `--`: `--host`, `--join=IP`, `--solo`, `--match=ID 
 
 ## Not yet
 
-No sound, no touch controls, and no joining a match already under way (a late arrival waits in the briefing room). See `.dev/backlog.json` and `.dev/limitations.json`.
+No sound, no touch controls, and no joining a match already under way (a late arrival waits in the briefing room). See `.zazzcat-com/parts/games/double-cross/backlog.json` and `.zazzcat-com/parts/games/double-cross/limitations.json`.

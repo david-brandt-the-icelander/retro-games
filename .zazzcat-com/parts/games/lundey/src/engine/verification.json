@@ -53,7 +53,7 @@
           "ref": "games/lundey/src/engine#feature/same-seed-same-game"
         },
         {
-          "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)"
+          "ref": "games/lundey/src/engine#Game"
         }
       ],
       "criteria": [
@@ -136,7 +136,7 @@
           "ref": "games/lundey/src/engine#feature/harder-levels"
         },
         {
-          "ref": "games/lundey/src/engine#Hunter.state (src/engine/game.ts, type HunterState)"
+          "ref": "games/lundey/src/engine#Hunter"
         }
       ],
       "criteria": [
@@ -211,7 +211,7 @@
           "ref": "games/lundey/src/engine#feature/tern-feathers"
         },
         {
-          "ref": "games/lundey/src/engine#Hunter.state (src/engine/game.ts, type HunterState)"
+          "ref": "games/lundey/src/engine#Hunter"
         }
       ],
       "criteria": [
@@ -265,7 +265,7 @@
           "ref": "games/lundey/src/engine#feature/demo-player"
         },
         {
-          "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)"
+          "ref": "games/lundey/src/engine#Game"
         }
       ],
       "criteria": [

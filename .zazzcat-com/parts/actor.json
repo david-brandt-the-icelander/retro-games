@@ -226,7 +226,7 @@
         "To fly Shatterbelt alone and get onto its high-score table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-solo-and-enter-table`; [journeys](games/shatterbelt#user-journey), `climb-the-table`).",
         "To fly Shatterbelt with up to eight friends online, each on their own device, together or against each other, and see everyone's scores on the table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-online`; [journeys](games/shatterbelt#user-journey), `fly-with-friends`).",
         "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's deployment diagram](games/dulmal#deployment)).",
-        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's deployment](games/kvardinn#deployment); [the phases of a game](games/kvardinn/src/engine#Game.phase (src/engine/game.ts))).",
+        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's deployment](games/kvardinn#deployment); [the phases of a game](games/kvardinn/src/engine#Game)).",
         "To join a Laumufarþegi game from a link someone shared, with just a name, and play its rounds on their own phone ([Laumufarþegi's use cases](games/laumufarthegi/web#use-case), `join-from-link`, `play-a-round`; [journeys](games/laumufarthegi#user-journey), `join-from-a-link`).",
         "To keep a Laumufarþegi game going when its host has gone ([use cases](games/laumufarthegi/web#use-case), `take-over-as-host`).",
         "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`)."
@@ -384,7 +384,7 @@
       "relationship": "Serves this actor."
     },
     {
-      "ref": "games/kvardinn/src/engine#Game.phase (src/engine/game.ts)",
+      "ref": "games/kvardinn/src/engine#Game",
       "relationship": "Serves this actor."
     },
     {

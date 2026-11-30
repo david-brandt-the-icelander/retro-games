@@ -2,7 +2,7 @@
 // deterministic), so a score is trusted from the browser, within limits the server can check:
 // each run has a ticket issued by the server when it starts, a ticket is used once, and the score
 // must be one the time since the ticket could have earned. The owner chose this
-// (games/meg/.dev/decisions.json, trusted-scores); a cheater can still fake a plausible score.
+// (.zazzcat-com/parts/games/meg/decisions.json, trusted-scores); a cheater can still fake a plausible score.
 
 import { SEED_KEY, SEED_ROWS } from "./seed";
 

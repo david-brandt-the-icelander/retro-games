@@ -80,7 +80,7 @@
       "relationship": "The features it offers."
     },
     {
-      "ref": "games/hivestorm/worker#A row of the D1 table games (worker/schema.sql), written by worker/index.ts",
+      "ref": "games/hivestorm/worker#Seed",
       "relationship": "The life of an issued seed."
     }
   ]

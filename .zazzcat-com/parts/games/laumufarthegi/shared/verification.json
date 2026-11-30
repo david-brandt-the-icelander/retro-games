@@ -26,7 +26,7 @@
           "ref": "games/laumufarthegi/shared#feature/seats"
         },
         {
-          "ref": "games/laumufarthegi/shared#State.phase in shared/game.ts, written by act(), tick() and their helpers startRound, advanceClues, closeVoting and finishRound"
+          "ref": "games/laumufarthegi/shared#Phase"
         }
       ],
       "criteria": [

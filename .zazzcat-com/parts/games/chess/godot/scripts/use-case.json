@@ -959,7 +959,7 @@
       "relationship": "The journeys these use cases are part of."
     },
     {
-      "ref": "games/chess/godot/scripts#Main._screen_name (godot/scripts/main.gd), changed only by go()",
+      "ref": "games/chess/godot/scripts#Main",
       "relationship": "The screens they move between."
     }
   ]

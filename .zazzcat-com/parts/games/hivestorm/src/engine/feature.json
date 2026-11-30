@@ -324,11 +324,11 @@
       "relationship": "The operations that carry them out."
     },
     {
-      "ref": "games/hivestorm/src/engine#Game.phase (src/engine/game.ts)",
+      "ref": "games/hivestorm/src/engine#Game",
       "relationship": "The phases a game moves through."
     },
     {
-      "ref": "games/hivestorm/src/engine#Alien.mode and Alien.alive (src/engine/game.ts)",
+      "ref": "games/hivestorm/src/engine#Alien",
       "relationship": "How one alien flies."
     }
   ]

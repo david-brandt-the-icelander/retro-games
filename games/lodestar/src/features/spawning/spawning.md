@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
 
 ## What this is for
 
@@ -45,5 +45,5 @@ Space around the pilot fills up by itself: every 21 seconds or so a trader, a ro
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) re-exports [`template.rs`](template.rs) (`Template`, `hostile_template`, `alien_group`, `launch_straight_ahead`, `child_of`) and [`periodic.rs`](periodic.rs) (`SpawnDelay`, `periodic_spawn`).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/spawning/class.json).
 - Uses: the bubble, cockpit, pilot, random, ships and space capabilities. The main generator's `carry` was added for the benign spawn's x offset.

@@ -11,7 +11,7 @@
           "ref": "games/lodestar/src/use_cases/fly_in_system#use-case"
         },
         {
-          "ref": "games/lodestar/src/use_cases/fly_in_system#FlyInSystem.mode and FlyInSystem.paused (src/use_cases/fly_in_system/mod.rs)"
+          "ref": "games/lodestar/src/use_cases/fly_in_system#Mode"
         },
         {
           "ref": "games/lodestar/src/use_cases/fly_in_system#operation"

@@ -201,7 +201,7 @@
       "relationship": "The features they reach."
     },
     {
-      "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)",
+      "ref": "games/lundey/src/engine#Game",
       "relationship": "The phases step() moves a game through."
     },
     {

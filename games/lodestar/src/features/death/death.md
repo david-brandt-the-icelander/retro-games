@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json), through the tick in the [fly-in-a-system use case](../../use_cases/fly_in_system/fly_in_system.md)
 
 ## What this is for
 
@@ -32,5 +32,5 @@ Crash, burn, misjudge a docking or run out of energy, and the ship is gone: a fe
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`Cause`, `Dying`, `die`, `return_to_title`).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/features/death/class.json).
 - Uses: the bubble, cockpit, random, ships and space capabilities; the [spawning](../spawning/spawning.md) feature's `hostile_template`, the [hyperspace](../hyperspace/hyperspace.md) feature's `Countdown`, and the [saving](../saving/saving.md) feature's `Pilots`.

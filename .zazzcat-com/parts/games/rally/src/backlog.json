@@ -87,7 +87,7 @@
           "symbol": "show"
         },
         {
-          "path": "games/rally/src#screen (src/main.ts)"
+          "path": "games/rally/src#Screen"
         }
       ],
       "relationships": [

@@ -102,11 +102,11 @@
       "relationship": "The features it offers."
     },
     {
-      "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)",
+      "ref": "games/lundey/src/engine#Game",
       "relationship": "The phases of a game."
     },
     {
-      "ref": "games/lundey/src/engine#Hunter.state (src/engine/game.ts, type HunterState)",
+      "ref": "games/lundey/src/engine#Hunter",
       "relationship": "A hunter's round: den, leaving, out, routed, entering."
     },
     {

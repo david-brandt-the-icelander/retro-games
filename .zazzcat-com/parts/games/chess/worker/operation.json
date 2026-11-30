@@ -615,11 +615,11 @@
       "relationship": "The use cases that call them."
     },
     {
-      "ref": "games/chess/worker#challenges.status (worker/schema.sql), written by worker/db.ts for worker/api.ts",
+      "ref": "games/chess/worker#Challenge",
       "relationship": "What the invitation operations do to an invitation."
     },
     {
-      "ref": "games/chess/worker#games.result and games.draw_offer for kind online (worker/schema.sql), changed only by applyAction (worker/actions.ts) inside the game's GameRoom",
+      "ref": "games/chess/worker#Game",
       "relationship": "What the action operation does to an online game."
     }
   ]

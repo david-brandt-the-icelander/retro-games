@@ -131,7 +131,7 @@
       "relationship": "The goals these calls carry."
     },
     {
-      "ref": "games/lodestar/src/use_cases/fly_in_system#FlyInSystem.mode and FlyInSystem.paused (src/use_cases/fly_in_system/mod.rs)",
+      "ref": "games/lodestar/src/use_cases/fly_in_system#Mode",
       "relationship": "The modes a tick moves through."
     }
   ]

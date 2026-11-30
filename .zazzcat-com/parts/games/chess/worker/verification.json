@@ -53,7 +53,7 @@
           "ref": "games/chess/worker#feature/server-referee"
         },
         {
-          "ref": "games/chess/worker#games.result and games.draw_offer for kind online (worker/schema.sql), changed only by applyAction (worker/actions.ts) inside the game's GameRoom"
+          "ref": "games/chess/worker#Game"
         }
       ],
       "criteria": [

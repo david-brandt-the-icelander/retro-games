@@ -57,7 +57,7 @@
       "relationship": "The online game it carries."
     },
     {
-      "ref": "games/hivestorm/src#Room (src/online.ts)",
+      "ref": "games/hivestorm/src#Room",
       "relationship": "The life of the connection to the relay."
     },
     {

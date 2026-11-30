@@ -747,7 +747,7 @@
       "relationship": "The rules features they exercise."
     },
     {
-      "ref": "games/laumufarthegi/shared#State.phase in shared/game.ts, written by act(), tick() and their helpers startRound, advanceClues, closeVoting and finishRound",
+      "ref": "games/laumufarthegi/shared#Phase",
       "relationship": "The phases the screens follow."
     },
     {

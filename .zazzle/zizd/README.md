@@ -83,7 +83,7 @@ credentials (it refuses) or with `-e DEPLOY_DRY_RUN=1`. On the owner's Mac, wrap
 - `games/lodestar/` has none: it is a desktop game that nothing deploys, and `game.yml` never built it (`cargo test`
   in its folder).
 - `games/word-lists/` is data, not a game.
-- The `.dev` validators (`ci.yml`'s `diagrams` job), the per-pull-request game builds (`ci.yml`'s `game` job) and the
+- The zspace check (`Meta/Agents/Zspace/check.py`, formerly the `.dev` validators in `ci.yml`'s `diagrams` job), the per-pull-request game builds (`ci.yml`'s `game` job) and the
   "Database migration" pull request check (`migrations.yml`) are pull-request checks, which zizd defers.
 
 ## What goes at cutover

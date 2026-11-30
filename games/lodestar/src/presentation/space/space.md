@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -37,4 +37,4 @@ The pilot always sees their own ship ([DESIGN § The camera](../../../docs/DESIG
 ## Where it lives
 
 - Code: [`space.gd`](space.gd), [`orbit_camera.gd`](orbit_camera.gd), the shaders [`starfield.gdshader`](starfield.gdshader) and [`exhaust.gdshader`](exhaust.gdshader); the ship rig in [`../ships/`](../ships/).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json); the presentation's [component diagram](../.dev/component-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/space/class.json); the presentation's [component diagram](../../../../../.zazzcat-com/parts/games/lodestar/src/presentation/component.json).

@@ -2,7 +2,7 @@
 
 > Status marks: [knowledge-driven development](https://github.com/david-brandt-the-icelander/knowledge-driven-development)
 
-**Written for:** the [pilot](../../../../../Actors/pilot.md)
+**Written for:** the [pilot](../../../../../.zazzcat-com/parts/actor.json)
 
 ## What this is for
 
@@ -44,5 +44,5 @@ A pilot makes a living by buying goods where they are cheap and selling them whe
 ## Where it lives
 
 - Code: [`mod.rs`](mod.rs) (`Goods`, `Unit`, `TABLE`, `Scooped` and the operations).
-- Diagram: [`.dev/class-diagram.json`](.dev/class-diagram.json).
+- Diagram: [`class.json`](../../../../../.zazzcat-com/parts/games/lodestar/src/capabilities/market/class.json).
 - Used by: the [trading feature](../../features/trading/trading.md).

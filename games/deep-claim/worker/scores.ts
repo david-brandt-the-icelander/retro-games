@@ -3,7 +3,7 @@
 // trusted from the browser, within limits the server can check: each run has a ticket issued by the
 // server when it starts, a ticket is used once and expires after a day, the run must have lasted a few
 // seconds, and the score must be one the run's time and the shaft it reached could have earned. The
-// owner chose this (games/deep-claim/.dev/decisions.json, trusted-scores); a cheater can still fake a
+// owner chose this (.zazzcat-com/parts/games/deep-claim/decisions.json, trusted-scores); a cheater can still fake a
 // plausible score.
 
 export const PATH = "/games/retro/deep-claim";

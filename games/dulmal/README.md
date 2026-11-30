@@ -1,6 +1,6 @@
 # Dulmál
 
-> **Live at [icelander.net/games/dulmal](https://icelander.net/games/dulmal/)**, for invited players only: everyone in a room needs an icelander.net sign-in with the role `games:dulmal`, granted at icelander.net/private/admin (`.dev/decisions.json`, `invite-only`). `worker/index.ts` checks it on the page, the room API and every room's WebSocket.
+> **Live at [icelander.net/games/dulmal](https://icelander.net/games/dulmal/)**, for invited players only: everyone in a room needs an icelander.net sign-in with the role `games:dulmal`, granted at icelander.net/private/admin (`.zazzcat-com/parts/games/dulmal/decisions.json`, `invite-only`). `worker/index.ts` checks it on the page, the room API and every room's WebSocket.
 
 An original Icelandic team word-association game for 4–8 players (up to 12), each on their own phone or computer, in the same room or far apart. Two teams, **Hraun** and **Jökull**, each have one clue-giver (*sögumaður*) and one or more guessers (*giskarar*). The board is 5×5 Icelandic words; the hidden key gives 9 words to the team that starts, 8 to the other, 7 neutral and 1 game-over word (*draugurinn*). The clue-giver types one word and a number; the team may guess up to the number plus one, and may stop early. A neutral word or the other team's word ends the turn, the game-over word loses the game, and the first team to reveal all its words wins.
 
