@@ -36,6 +36,7 @@ Each game has its own D1 database, named in its `wrangler.jsonc`:
 | Rampart | `games/rampart` | `rampart-scores` |
 | Swarmhold | `games/swarmhold` | `swarmhold-scores` |
 | Thrustbound | `games/thrustbound` | `thrustbound-scores` |
+| Gobble Gobble | `games/lundey` | `gobble-gobble-scores` |
 
 Deep Claim, Neon Snake, Rampart, Swarmhold and Thrustbound keep trusted scores (a ticket per run and plausibility limits, as MEG's), since their Godot simulations can't be replayed; their databases were created on 2026-11-30 with `worker/schema.sql` as the first migration.
 

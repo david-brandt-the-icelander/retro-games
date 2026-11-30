@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lundey</title>
-<meta name="description" content="Lundey: a maze chase. A puffin gathers sand eels from a burrow maze that is dug afresh on every level, hunted by a fox, a mink, a skua and a raven.">
+<title>Gobble Gobble</title>
+<meta name="description" content="Gobble Gobble: an arcade maze chase. A puffin gobbles sand eels in its burrow while a fox, a mink, a skua and a raven hunt it, each in its own way.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b1a2b">
+<meta name="theme-color" content="#000008">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="lundey.css">
+<link rel="stylesheet" href="gobble.css">
 </head>
 <body data-phase="attract">
-<canvas id="screen" width="336" height="420" role="img" aria-label="Lundey game screen. Press Enter to play; the arrow keys or W, A, S and D turn the puffin."></canvas>
+<canvas id="screen" width="224" height="288" role="img" aria-label="Gobble Gobble game screen. Press Enter to play; the arrow keys or W, A, S and D steer the puffin."></canvas>
 <div id="pad">
   <div class="cross">
     <button type="button" data-action="up" class="up" aria-label="Up">&#9650;</button>
@@ -23,6 +23,7 @@
   </div>
   <div class="row small">
     <button type="button" id="sound" aria-pressed="true">SOUND ON (M)</button>
+    <a class="scores" href="scores/">HIGH SCORES</a>
   </div>
   <nav class="site-links" aria-label="icelander.net"><a href="https://icelander.net/trains">Trains of thought</a> · <a href="/games/">Games</a> · <a href="https://icelander.net/">About and contact</a></nav>
 </div>

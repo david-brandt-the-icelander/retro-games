@@ -3,138 +3,98 @@
   "kind": "feature",
   "title": "Browser game features",
   "folder": "games/lundey/src",
-  "description": "What the page adds to the engine and the UI.",
+  "description": "What the page adds to the engine and the UI: the loop, the attract cycle, the shared table, and the settings it keeps.",
   "sources": [
-    {
-      "path": "games/lundey/src/main.ts",
-      "symbol": "step"
-    },
-    {
-      "path": "games/lundey/src/main.ts",
-      "symbol": "frame"
-    }
+    { "path": "games/lundey/src/main.ts", "symbol": "step" },
+    { "path": "games/lundey/src/main.ts", "symbol": "frame" },
+    { "path": "games/lundey/src/main.ts", "symbol": "startGame" }
   ],
   "entities": [
     {
       "id": "steady-loop",
-      "name": "Sixty steps a second, sharp on any screen",
-      "description": "The game runs at the same speed on every display, and is drawn at the display's own resolution.",
+      "name": "Sixty steps a second, crisp at any size",
+      "description": "The game runs at the same speed on every display, and its pixels stay square.",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "frame"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "frame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "fit" }
       ],
-      "behavior": "On every animation frame the page adds the time that has passed to what it owes, steps the game once for each sixtieth of a second owed, and draws once. The canvas is given as many pixels as the screen shows it with, so the drawn shapes stay sharp on a dense display and when the window is resized.",
-      "outcome": "The puffin and the hunters move at the same speed on a 60 Hz laptop, a 120 Hz phone and a slow machine.",
-      "constraints": [
-        "At most a quarter of a second is made up after a hold-up.",
-        "The scale is kept between 1 and 8 times the 336 × 420 picture."
-      ],
+      "behavior": "On every animation frame the page adds the time that has passed to what it owes, steps once for each sixtieth of a second owed, and draws once. The 224 × 288 canvas is scaled by CSS as large as the window allows beside or above the touch buttons, in whole device pixels per game pixel whenever that is two or more, with nearest-neighbour sampling (public/gobble.css).",
+      "outcome": "The puffin and the hunters move at the same speed on a 60 Hz laptop, a 120 Hz phone and a slow machine, and the pixel art stays sharp.",
+      "constraints": ["At most a quarter of a second is made up after a hold-up."],
       "implementation": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "frame"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "fit"
-        },
-        {
-          "path": "games/lundey/src/engine/rules.ts",
-          "symbol": "STEPS_PER_SECOND"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "frame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "step" },
+        { "path": "games/lundey/src/main.ts", "symbol": "fit" },
+        { "path": "games/lundey/src/engine/rules.ts", "symbol": "STEPS_PER_SECOND" }
       ]
     },
     {
-      "id": "best-on-device",
-      "name": "The best score is kept on the device",
-      "description": "The best score is remembered in the browser and shown at the top of the screen.",
+      "id": "attract-cycle",
+      "name": "Title, demo, table, in turn",
+      "description": "Left alone, the screen goes round the title, a demo and the high-score table.",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "BEST_KEY"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "load"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "step" },
+        { "path": "games/lundey/src/main.ts", "symbol": "TITLE_STEPS" }
       ],
-      "behavior": "The page reads the best score from the browser's localStorage when it loads and gives it to the Game, which raises it as the score passes it. When it has grown, the page saves it the next time a puffin is caught, a burrow is cleared or the game ends.",
-      "outcome": "A player sees the score to beat each time they come back on the same device.",
-      "constraints": [
-        "It never leaves the browser: there is no high-score table, and another device or browser starts from 0.",
-        "A browser that refuses storage keeps nothing between visits.",
-        "A best reached and not yet followed by a caught puffin, a cleared burrow or the end of the game is lost if the page is closed.",
-        "A demo never changes it."
-      ],
+      "behavior": "The title stands for ten seconds, then the page starts a demo with a seed of its own and points its puffin where the autopilot says, without sound. When the demo's puffin has fallen or its level is cleared, the table screen shows for eight seconds, then the title again. The table is fetched when the page loads and again each time the table screen comes round. A start press on any of these screens, or during the demo, starts a player's game.",
+      "outcome": "Someone who has not played sees the cast, the game being played and the scores to beat before starting.",
+      "constraints": ["A demo scores nothing and never changes the best score."],
       "implementation": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "BEST_KEY"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "load"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "save"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.add"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "step" },
+        { "path": "games/lundey/src/main.ts", "symbol": "TITLE_STEPS" },
+        { "path": "games/lundey/src/main.ts", "symbol": "TABLE_STEPS" },
+        { "path": "games/lundey/src/main.ts", "symbol": "refreshTable" },
+        { "path": "games/lundey/src/engine/autopilot.ts", "symbol": "autopilot" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.newGame" }
       ]
     },
     {
-      "id": "demo",
-      "name": "A demo when the title screen is left alone",
-      "description": "After twelve seconds on the title screen the game plays itself.",
+      "id": "sign-the-table",
+      "name": "A finished game can sign the shared table",
+      "description": "A game started on a seed the server issued is recorded, and a score that makes the top ten can be signed with a name.",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "DEMO_AFTER"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "startGame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "send" },
+        { "path": "games/lundey/src/scores.ts", "symbol": "submitGame" }
       ],
-      "behavior": "The page counts the steps the title screen has stood; at twelve seconds it starts a demo and, on every step of it, points the puffin where the autopilot says. The demo makes no sound. A start press begins a real game.",
-      "outcome": "Someone who has not played can see how the game goes before starting.",
+      "behavior": "The page asks for a ticket (an id and a seed, POST api/game) when it loads and again as each game starts. A start press uses the ticket it holds: the Game's next seed is set to the ticket's seed, the start input is the first step recorded, and every step after it is pushed to a Recorder. At game over the score is kept as the device's best if it is higher, and if the game had a ticket and the score would make the ten-row table, the page waits until the game is back in attract and opens the name entry. The player types a name, or picks letters with up and down; Enter sends the ticket's id, the recorded runs and the name (POST api/score) and the screen shows CHECKING YOUR GAME... and then the place the server gives, or that the table could not be reached; Escape skips. After three seconds, or on a skip, the table screen follows.",
+      "outcome": "A player's best games go up on a table everyone shares, and the score shown there is the one the server reached by replaying the game.",
       "constraints": [
-        "The demo lasts one puffin or one burrow, whichever ends first; then the title screen stands for another twelve seconds."
+        "Without a ticket (the server out of reach, or still answering) the game plays from a seed of the page's own and cannot be entered.",
+        "A name keeps letters, digits, spaces and . - ' _ and at most 10 characters; accents are dropped and a few letters spelled out (cleanName, the same in the Worker).",
+        "Each call gives up after a few seconds (4 for a ticket, 5 for the table, 15 for a submission).",
+        "A game left before game over is not recorded anywhere."
       ],
       "implementation": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "DEMO_AFTER"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        },
-        {
-          "path": "games/lundey/src/engine/autopilot.ts",
-          "symbol": "autopilot"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.newGame"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "startGame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "stepGame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "beginEntry" },
+        { "path": "games/lundey/src/main.ts", "symbol": "entryKey" },
+        { "path": "games/lundey/src/main.ts", "symbol": "send" },
+        { "path": "games/lundey/src/main.ts", "symbol": "endEntry" },
+        { "path": "games/lundey/src/scores.ts", "symbol": "newTicket" },
+        { "path": "games/lundey/src/scores.ts", "symbol": "submitGame" },
+        { "path": "games/lundey/src/scores.ts", "symbol": "qualifies" },
+        { "path": "games/lundey/src/name.ts", "symbol": "cleanName" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "Recorder" }
+      ]
+    },
+    {
+      "id": "high-score-line",
+      "name": "HIGH SCORE: the table's best or the device's",
+      "description": "The score to beat is at the top of the screen.",
+      "sources": [
+        { "path": "games/lundey/src/main.ts", "symbol": "refreshTable" },
+        { "path": "games/lundey/src/main.ts", "symbol": "BEST_KEY" }
+      ],
+      "behavior": "The page keeps the device's best score in localStorage and, once the table is read, shows whichever is higher of that and the table's top score as HIGH SCORE; during a game it rises with the player's score.",
+      "outcome": "A player always sees the score to beat, even with the table out of reach.",
+      "constraints": ["A browser that refuses storage keeps no best between visits."],
+      "implementation": [
+        { "path": "games/lundey/src/main.ts", "symbol": "BEST_KEY" },
+        { "path": "games/lundey/src/main.ts", "symbol": "refreshTable" },
+        { "path": "games/lundey/src/main.ts", "symbol": "stepGame" },
+        { "path": "games/lundey/src/ui/render.ts", "symbol": "Renderer.hud" }
       ]
     },
     {
@@ -142,96 +102,42 @@
       "name": "A pause when the tab is hidden",
       "description": "Nobody is caught while they are away.",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "visibilitychange"
-        },
-        {
-          "path": "games/lundey/src/ui/input.ts",
-          "symbol": "Controls.queuePause"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "visibilitychange" },
+        { "path": "games/lundey/src/ui/input.ts", "symbol": "Controls.queuePause" }
       ],
-      "behavior": "When the tab is hidden during the count-in or play of a real game that is not already paused, the page queues a pause press, which the game takes on its next step.",
+      "behavior": "When the tab is hidden during the count-in or play of a player's game that is not already paused, the page queues a pause press, which the game takes on its next step.",
       "outcome": "The game is waiting, paused, when the player comes back, and carries on when they press pause again.",
-      "constraints": [
-        "The game does not carry on by itself when the tab is shown again."
-      ],
+      "constraints": ["The game does not carry on by itself when the tab is shown again.", "The pause is part of the recorded controls, like any other press."],
       "implementation": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "visibilitychange"
-        },
-        {
-          "path": "games/lundey/src/ui/input.ts",
-          "symbol": "Controls.queuePause"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.step"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "visibilitychange" },
+        { "path": "games/lundey/src/ui/input.ts", "symbol": "Controls.queuePause" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.step" }
       ]
     },
     {
       "id": "sound-setting",
       "name": "Sound on or off, remembered",
-      "description": "The M key or the button under the screen turns the sound on or off, and the choice is kept.",
+      "description": "The M key or the SOUND button turns the sound on or off, and the choice is kept.",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "SOUND_KEY"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "toggleSound"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "SOUND_KEY" },
+        { "path": "games/lundey/src/main.ts", "symbol": "toggleSound" }
       ],
-      "behavior": "The page reads the setting from localStorage when it loads, shows it on the button (SOUND ON or SOUND OFF, and aria-pressed), and saves it each time it is changed. While the terns are out in a real game it plays a tern's cry every 32 steps.",
+      "behavior": "The page reads the setting from localStorage when it loads, shows it on the button (SOUND ON (M) or SOUND OFF (M), and aria-pressed) and saves it each time it changes. Every step of a player's game it sets the background: the sea, the terns while they mob, or the routed trill while a hunter runs home; none outside play.",
       "outcome": "A player who turned the sound off does not have to do it again on the next visit.",
-      "constraints": [
-        "On, unless the browser has kept off."
-      ],
+      "constraints": ["On, unless the browser has kept off."],
       "implementation": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "SOUND_KEY"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "toggleSound"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "showSound"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "step"
-        },
-        {
-          "path": "games/lundey/src/ui/sound.ts",
-          "symbol": "Sound.tern"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "SOUND_KEY" },
+        { "path": "games/lundey/src/main.ts", "symbol": "toggleSound" },
+        { "path": "games/lundey/src/main.ts", "symbol": "showSound" },
+        { "path": "games/lundey/src/main.ts", "symbol": "step" },
+        { "path": "games/lundey/src/ui/sound.ts", "symbol": "Sound.background" }
       ]
     }
   ],
   "relatedViews": [
-    {
-      "kind": "feature",
-      "folder": "games/lundey/src/engine",
-      "path": "games/lundey/src/engine/.dev/feature.json",
-      "relationship": "The game the page runs."
-    },
-    {
-      "kind": "feature",
-      "folder": "games/lundey/src/ui",
-      "path": "games/lundey/src/ui/.dev/feature.json",
-      "relationship": "The controls, the drawing and the sounds the page wires in."
-    },
-    {
-      "kind": "use-case",
-      "folder": "games/lundey/src",
-      "path": "games/lundey/src/.dev/use-case.json",
-      "relationship": "The use case that exercises these."
-    }
+    { "kind": "feature", "folder": "games/lundey/src/engine", "path": "games/lundey/src/engine/.dev/feature.json", "relationship": "The game the page runs." },
+    { "kind": "feature", "folder": "games/lundey/src/ui", "path": "games/lundey/src/ui/.dev/feature.json", "relationship": "The controls, the screens and the sounds the page wires in." },
+    { "kind": "use-case", "folder": "games/lundey/src", "path": "games/lundey/src/.dev/use-case.json", "relationship": "The use cases that exercise these." },
+    { "kind": "feature", "folder": "games/lundey/worker", "path": "games/lundey/worker/.dev/feature.json", "relationship": "The server's side of the table." }
   ]
 }

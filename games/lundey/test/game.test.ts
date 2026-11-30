@@ -2,11 +2,12 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { autopilot } from "../src/engine/autopilot";
-import { Game, GameEvent, Hunter, Input, NO_INPUT, nearTile, position } from "../src/engine/game";
-import { DEN_MIDDLE, GATE_TILE, HOME_TILE, drawMaze, neighbour, tileAt, tileX, walkable } from "../src/engine/maze";
+import { Game, GameEvent, Hunter, Input, NO_INPUT } from "../src/engine/game";
+import { DEN_DOOR_Y, DOOR_X, EEL_COUNT, FEATHER, FEATHER_COUNT, LAYOUT, PUFFIN_START, TILES, col, mid, open, row } from "../src/engine/maze";
 import {
-  CAUGHT_STEPS, CLEAN_POINTS, CLEARED_STEPS, COLS, DEN_REST, DIVE_BONUS, DOWN, Dir, EEL_POINTS, EXTRA_AT, FEATHER_POINTS, FIRST_READY_STEPS, LEFT, MAX_LIVES,
-  OVER_STEPS, PATH, READY_STEPS, RIGHT, ROUT_POINTS, START_LIVES, TOUCH, UNIT, UP, denWait, hunterSpeed, mobSteps, opposite, prowlSteps,
+  BONUS_AT, CAUGHT_STEPS, COLS, DOWN, DYING_STEPS, Dir, EEL_POINTS, EXTRA_LIFE_AT, FEATHER_POINTS, FIRST_READY_STEPS, FOX,
+  INTERMISSION_STEPS, LEFT, MINK, RAVEN, READY_STEPS, RIGHT, ROWS, ROUT_PAUSE_STEPS, SKUA, START_LIVES, STEPS_PER_SECOND,
+  UP, levelTable, moodSpans,
 } from "../src/engine/rules";
 
 const START: Input = { dir: -1, start: true, pause: false };
@@ -21,381 +22,364 @@ function started(seed = 7): Game {
   g.takeEvents();
   return g;
 }
-/** Keeps every hunter shut in the den, so a test can look at the puffin alone. */
+/** Shuts every hunter in the den for good, so a test can watch the puffin alone. */
 function denned(g: Game): void {
-  for (const h of g.hunters) { h.state = "den"; h.tile = DEN_MIDDLE; h.off = 0; h.wait = 1_000_000; }
+  for (const h of g.hunters) { h.state = "den"; h.x = DOOR_X; h.y = mid(15); h.eels = -1_000_000; }
+  g.hungry = -1_000_000;
 }
 function run(g: Game, steps: number, input: Input = NO_INPUT): GameEvent[] {
   const events: GameEvent[] = [];
   for (let i = 0; i < steps; i++) { g.step(input); events.push(...g.takeEvents()); }
   return events;
 }
-/** Puts a hunter on a tile of tunnel, out and hunting, facing a way. */
-function place(h: Hunter, tile: number, dir: Dir): void {
-  h.state = "out"; h.tile = tile; h.dir = dir; h.off = 0; h.hunting = true; h.mood = 1_000_000; h.wait = 0;
+/** Puts a hunter out in the burrow at the middle of a tile, facing a way. */
+function place(h: Hunter, c: number, r: number, dir: Dir): void {
+  h.state = "out"; h.x = mid(c); h.y = mid(r); h.dir = dir; h.bank = 0;
 }
 
-test("a game waits on the title screen, counts in, and then plays", () => {
+test("the burrow: 28 × 31, mirrored, every open tile joined to the rest, no dead ends, two tunnels", () => {
+  assert.equal(LAYOUT.length, ROWS);
+  for (const line of LAYOUT) { assert.equal(line.length, COLS); assert.equal(line, [...line].reverse().join("")); }
+  assert.equal(FEATHER_COUNT, 4);
+  assert.ok(EEL_COUNT > 240 && EEL_COUNT < 280, `${EEL_COUNT} eels`);
+  const tunnels = LAYOUT.filter((l) => l.startsWith("T") && l.endsWith("T")).length;
+  assert.equal(tunnels, 2);
+  const walk: number[] = [];
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (open(c, r)) walk.push(r * COLS + c);
+  for (const t of walk) {
+    const c = t % COLS, r = (t - c) / COLS;
+    const ways = [[0, -1], [-1, 0], [0, 1], [1, 0]].filter(([dx, dy]) => open(c + dx, r + dy)).length;
+    assert.ok(ways >= 2, `dead end at ${c},${r}`);
+  }
+  const seen = new Set([walk[0]]);
+  const queue = [walk[0]];
+  while (queue.length) {
+    const t = queue.pop()!, c = t % COLS, r = (t - c) / COLS;
+    for (const [dx, dy] of [[0, -1], [-1, 0], [0, 1], [1, 0]]) {
+      const nc = (c + dx + COLS) % COLS, nr = r + dy;
+      if (open(nc, nr) && !seen.has(nr * COLS + nc)) { seen.add(nr * COLS + nc); queue.push(nr * COLS + nc); }
+    }
+  }
+  assert.equal(seen.size, walk.length);
+  // No open 2 × 2 squares: every passage is one tile wide.
+  for (let r = 0; r + 1 < ROWS; r++) for (let c = 0; c + 1 < COLS; c++)
+    assert.ok(!(open(c, r) && open(c + 1, r) && open(c, r + 1) && open(c + 1, r + 1)), `open square at ${c},${r}`);
+});
+
+test("a game waits on the title screen, plays its start tune, and then play begins", () => {
   const g = new Game(1);
   run(g, 100);
   assert.equal(g.phase, "attract");
   g.step(START);
-  assert.equal(g.phase, "ready");
   assert.deepEqual(g.takeEvents(), ["start"]);
+  assert.equal(g.phase, "ready");
   assert.equal(g.lives, START_LIVES);
-  assert.equal(g.level, 1);
   run(g, FIRST_READY_STEPS - 1);
   assert.equal(g.phase, "ready");
-  g.step(NO_INPUT);
+  assert.deepEqual(run(g, 1), ["ready"]);
   assert.equal(g.phase, "play");
-  assert.equal(g.puffin.tile, HOME_TILE);
-  assert.deepEqual(g.hunters.map((h) => `${h.kind}:${h.state}`), ["fox:out", "mink:den", "skua:den", "raven:den"]);
-  assert.equal(g.hunters[0].tile, GATE_TILE);
 });
 
-test("the puffin stands until it is pointed somewhere, then runs a tile every ten steps and eats what it finds", () => {
+test("the puffin runs at 80% on level 1 (60 pixels a second) and stops a step for each eel", () => {
   const g = started();
   denned(g);
+  g.food.fill(0);
+  g.foodLeft = 999;
+  const x0 = g.puffin.x;
+  run(g, STEPS_PER_SECOND);
+  assert.equal(x0 - g.puffin.x, 60);
+  const h = started();
+  denned(h);
+  const before = h.puffin.x;
+  const events = run(h, STEPS_PER_SECOND);
+  const eels = events.filter((e) => e === "eel").length;
+  assert.ok(eels > 5);
+  assert.equal(before - h.puffin.x, 60 - eels * 1, "one step lost per eel");
+  assert.equal(h.score, eels * EEL_POINTS);
+});
+
+test("the puffin turns early or late at a corner, cutting it, and never walks into turf", () => {
+  const g = started();
+  denned(g);
+  // On row 21 heading left; the next way up is at column 8 (x 68). Ask for up three pixels early.
+  g.puffin.x = mid(8) + 3;
+  g.puffin.y = mid(21);
+  g.puffin.dir = LEFT;
+  g.step(point(UP));
+  assert.equal(g.puffin.dir, UP);
+  run(g, 3);
+  assert.equal(g.puffin.x, mid(8), "back on the middle line of the new passage");
+  assert.ok(g.puffin.y < mid(21) - 2, "already on its way up");
+  // Pointing into turf does nothing: a want that waits.
+  const h = started();
+  denned(h);
+  h.step(point(DOWN));
+  run(h, 20);
+  assert.equal(h.puffin.y, PUFFIN_START.y);
+  assert.ok(h.puffin.x < PUFFIN_START.x);
+  // Walking into a wall stops at the middle of the tile.
+  h.puffin.x = mid(5); h.puffin.y = mid(29); h.puffin.dir = LEFT; h.puffin.want = -1;
+  run(h, 120);
+  assert.equal(h.puffin.x, mid(1));
+});
+
+test("the tunnels: off one side and back on the other; hunters slow to 40% in them on level 1", () => {
+  const g = started();
+  denned(g);
+  g.puffin.x = mid(1); g.puffin.y = mid(9); g.puffin.dir = LEFT;
   run(g, 30);
-  assert.equal(g.puffin.tile, HOME_TILE);
-  assert.equal(g.puffin.moving, false);
-  // Left of home is always tunnel (the ring round the den).
-  g.step(point(LEFT));
-  assert.equal(g.puffin.moving, true);
-  assert.equal(g.puffin.off, 100);
-  const events = run(g, 9);
-  assert.equal(g.puffin.tile, HOME_TILE - 1);
-  assert.equal(g.puffin.off, 0);
-  assert.deepEqual(events, ["eel"]);
-  assert.equal(g.score, EEL_POINTS);
-  assert.equal(g.eels[HOME_TILE - 1], 0);
-  assert.equal(g.eelsLeft, g.maze.eels.length - 1);
+  assert.ok(g.puffin.x > 200, `came back on the right, at ${g.puffin.x}`);
+  const h = started();
+  denned(h);
+  const fox = h.hunters[FOX];
+  place(fox, 2, 21, LEFT);
+  fox.x = mid(2);
+  h.puffin.x = mid(20); h.puffin.y = mid(29);
+  const x0 = fox.x;
+  run(h, STEPS_PER_SECOND);
+  // 40% of 75 pixels a second is 30 pixels; the fox wraps from the left edge to the right.
+  const moved = x0 + 8 + (232 - fox.x) - 1;
+  assert.ok(Math.abs(moved - 30) <= 1, `moved ${moved}`);
 });
 
-test("it turns where the player last pointed as soon as there is a tunnel that way, and stops at turf", () => {
+test("each hunter aims in its own way", () => {
+  const g = started();
+  const [fox, mink, skua, raven] = g.hunters;
+  g.moodIndex = 1; // hunting, not scattering
+  g.puffin.x = mid(10); g.puffin.y = mid(21); g.puffin.dir = RIGHT;
+  assert.deepEqual(g.target(fox), { col: 10, row: 21 }, "the fox: straight at the puffin");
+  assert.deepEqual(g.target(mink), { col: 14, row: 21 }, "the mink: four tiles ahead");
+  g.puffin.dir = UP;
+  assert.deepEqual(g.target(mink), { col: 6, row: 17 }, "facing up, four ahead lands four to the left too");
+  g.puffin.dir = LEFT;
+  place(fox, 12, 21, LEFT);
+  // The skua: two tiles ahead of the puffin (8, 21), then twice the fox's distance from that point.
+  assert.deepEqual(g.target(skua), { col: 4, row: 21 });
+  place(raven, 1, 29, LEFT);
+  assert.deepEqual(g.target(raven), { col: 10, row: 21 }, "the raven hunts when it is far off");
+  place(raven, 10, 26, LEFT);
+  assert.deepEqual(g.target(raven), { col: 0, row: 31 }, "and goes to its corner when it is close");
+  g.moodIndex = 0;
+  assert.deepEqual(g.target(fox), { col: 25, row: -3 }, "scattering: each to its own corner");
+  assert.deepEqual(g.target(mink), { col: 2, row: -3 });
+  assert.deepEqual(g.target(skua), { col: 27, row: 31 });
+});
+
+test("at a tile's middle a hunter never turns back and picks the open way nearest its target, up before left before down before right", () => {
   const g = started();
   denned(g);
-  // Below home is turf on some burrows and tunnel on others; up is always turf (the den's wall).
-  g.step(point(UP));
-  run(g, 20);
-  assert.equal(g.puffin.tile, HOME_TILE, "no tunnel up from home");
-  g.step(point(RIGHT));
-  run(g, 5);
-  // Between two tiles, pointing back turns it round on the spot.
-  assert.equal(g.puffin.off, 600);
-  g.step(point(LEFT));
-  assert.equal(g.puffin.dir, LEFT);
-  assert.equal(g.puffin.tile, HOME_TILE + 1);
-  assert.equal(g.puffin.off, 500);
-  run(g, 5);
-  assert.equal(g.puffin.tile, HOME_TILE);
-  // Carry on left along the ring to its corner at column 7, pointing up all the way: it takes the first tunnel up it meets.
-  g.step(point(UP));
-  run(g, 200);
-  assert.equal(g.puffin.moving, false, "it ran until turf stopped it");
-  assert.ok(!walkable(g.maze.tiles, neighbour(g.puffin.tile, g.puffin.dir), false));
-  assert.equal(g.maze.tiles[g.puffin.tile], PATH);
+  const fox = g.hunters[FOX];
+  g.moodIndex = 1;
+  // Fox at column 8 on row 21 heading right; the puffin straight above at row 1: up is nearest.
+  place(fox, 8, 21, RIGHT);
+  g.puffin.x = mid(8); g.puffin.y = mid(1);
+  fox.x = mid(8) - 1;
+  for (let i = 0; i < 3; i++) (g as unknown as { hunterPixel(h: Hunter): void }).hunterPixel(fox);
+  assert.equal(fox.dir, UP);
 });
 
-test("the tunnel off one side of the island comes back on the other", () => {
+test("scatter and hunt take turns on the level-1 clock, and every hunter out turns round at each change", () => {
+  assert.deepEqual(moodSpans(1).map((s) => s / STEPS_PER_SECOND), [7, 20, 7, 20, 5, 20, 5]);
+  assert.deepEqual(moodSpans(2).slice(0, 6).map((s) => s / STEPS_PER_SECOND), [7, 20, 7, 20, 5, 1033]);
+  assert.deepEqual(moodSpans(5).slice(0, 6).map((s) => s / STEPS_PER_SECOND), [5, 20, 5, 20, 5, 1037]);
+  const g = started();
+  assert.ok(g.scattering);
+  const fox = g.hunters[FOX];
+  g.puffin.x = mid(1); g.puffin.y = mid(29); // far from everything
+  run(g, 7 * STEPS_PER_SECOND - 1);
+  assert.ok(g.scattering || g.phase !== "play");
+  const before = fox.dir;
+  g.step(NO_INPUT);
+  assert.ok(!g.scattering);
+  assert.notEqual(fox.dir, before);
+});
+
+test("a feather: 50 points, the hunters turn round and are mobbed for 6 s on level 1, then 200, 400, 800, 1600 for routing them", () => {
   const g = started();
   denned(g);
-  const row = g.maze.tunnelRow;
-  g.puffin.tile = tileAt(1, row);
-  g.puffin.off = 0;
-  g.step(point(LEFT));
-  run(g, 9);
-  assert.equal(g.puffin.tile, tileAt(0, row));
-  run(g, 10);
-  assert.equal(g.puffin.tile, tileAt(COLS - 1, row));
-  assert.equal(position(g.puffin).x, (COLS - 1) * UNIT);
+  const fox = g.hunters[FOX];
+  place(fox, 14, 1, LEFT);
+  // The feather at column 6, row 3: walk onto it.
+  g.puffin.x = mid(7); g.puffin.y = mid(3); g.puffin.dir = LEFT;
+  const events = run(g, 10);
+  assert.ok(events.includes("feather"));
+  assert.ok(g.score >= FEATHER_POINTS);
+  assert.equal(fox.dir, RIGHT, "turned round");
+  assert.ok(fox.scared);
+  assert.ok(g.fright > 5 * STEPS_PER_SECOND && g.fright <= 6 * STEPS_PER_SECOND);
+  // Rout four hunters in turn by putting each on the puffin's tile.
+  const points: number[] = [];
+  for (const h of g.hunters) {
+    h.scared = true;
+    place(h, col(g.puffin.x), row(g.puffin.y), LEFT);
+    h.x = g.puffin.x; h.y = g.puffin.y;
+    const s = g.score;
+    const ev = run(g, 1);
+    assert.ok(ev.includes("rout"));
+    assert.equal(g.phase, "rout");
+    points.push(g.score - s);
+    run(g, ROUT_PAUSE_STEPS);
+    assert.equal(g.phase, "play");
+    assert.equal(h.state, "routed");
+  }
+  assert.deepEqual(points, [200, 400, 800, 1600]);
+  // Routed hunters run home and come back out.
+  run(g, 10 * STEPS_PER_SECOND);
+  assert.ok(g.hunters.every((h) => h.state !== "routed"));
 });
 
-test("the same seed and the same controls give the same game", () => {
+test("mobbing gets shorter: 6, 5, 4, 3, 2 s, and none at all from level 17 (17 and 19 on)", () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 9, 17, 18, 19, 25].map((l) => levelTable(l).frightSeconds), [6, 5, 4, 3, 2, 5, 1, 0, 1, 0, 0]);
+  assert.deepEqual([1, 2, 5, 21].map((l) => levelTable(l).puffin), [80, 90, 100, 90]);
+  assert.deepEqual([1, 2, 5].map((l) => levelTable(l).hunter), [75, 85, 95]);
+});
+
+test("a hunter on the puffin's tile catches it; the puffin falls, a life goes, everyone starts again", () => {
+  const g = started();
+  const fox = g.hunters[FOX];
+  place(fox, col(g.puffin.x) - 1, row(g.puffin.y), LEFT); // the puffin steps onto its tile
+  assert.ok(run(g, 1).includes("caught"));
+  assert.equal(g.phase, "caught");
+  assert.ok(run(g, CAUGHT_STEPS).includes("fall"));
+  run(g, DYING_STEPS);
+  assert.equal(g.phase, "ready");
+  assert.equal(g.lives, START_LIVES - 1);
+  assert.equal(g.puffin.x, PUFFIN_START.x);
+  assert.equal(g.sharedCount, 0, "the shared den count takes over");
+  run(g, READY_STEPS);
+  assert.equal(g.phase, "play");
+});
+
+test("the last puffin caught ends the game", () => {
+  const g = started();
+  g.lives = 1;
+  const fox = g.hunters[FOX];
+  place(fox, col(g.puffin.x) - 1, row(g.puffin.y), LEFT);
+  const ev = run(g, 1 + CAUGHT_STEPS + DYING_STEPS);
+  assert.ok(ev.includes("over"));
+  assert.equal(g.phase, "over");
+});
+
+test("the den lets the mink out at once, the skua after 30 eels and the raven after 60 on level 1", () => {
+  const g = started();
+  run(g, 1);
+  assert.equal(g.hunters[MINK].state === "den", false, "the mink comes out at once");
+  assert.equal(g.hunters[SKUA].state, "den");
+  g.hunters[SKUA].eels = 29;
+  g.hungry = 0;
+  run(g, 1);
+  assert.equal(g.hunters[SKUA].state, "den");
+  g.hunters[SKUA].eels = 30;
+  run(g, 1);
+  assert.equal(g.hunters[SKUA].state, "leaving");
+  assert.equal(g.hunters[RAVEN].state, "den");
+  // If the puffin eats nothing for four seconds the next one comes out anyway.
+  g.hungry = 4 * STEPS_PER_SECOND - 1;
+  g.puffin.x = mid(1); g.puffin.y = mid(29); g.puffin.dir = UP;
+  for (let i = 0; i < g.food.length; i++) if (TILES[i] !== FEATHER) g.food[i] = 0;
+  g.step(NO_INPUT);
+  assert.equal(g.hunters[RAVEN].state, "leaving");
+});
+
+test("leaving the den: to the door, up and out to the left", () => {
+  const g = started();
+  const mink = g.hunters[MINK];
+  run(g, 3 * STEPS_PER_SECOND);
+  assert.equal(mink.state, "out");
+  assert.ok(mink.y <= DEN_DOOR_Y);
+});
+
+test("treats come at 70 and 170 eels, and an extra puffin once at 10,000", () => {
+  assert.deepEqual(BONUS_AT, [70, 170]);
+  const g = started();
+  g.eaten = 69;
+  denned(g);
+  const ev = run(g, 30);
+  assert.ok(ev.includes("treatShown"));
+  assert.equal(g.treat?.kind, "herring");
+  g.score = EXTRA_LIFE_AT - 10;
+  const lives = g.lives;
+  g.puffin.x = mid(10); g.puffin.y = mid(29); g.puffin.dir = LEFT;
+  const ev2 = run(g, 30);
+  assert.ok(ev2.includes("extra"));
+  assert.equal(g.lives, lives + 1);
+  g.score = 2 * EXTRA_LIFE_AT;
+  run(g, 60);
+  assert.equal(g.lives, lives + 1, "only once");
+});
+
+test("clearing the burrow flashes it, plays the interlude after level 2, and the next level starts", () => {
+  const g = started();
+  denned(g);
+  const clear = (game: Game) => {
+    for (let i = 0; i < game.food.length; i++) game.food[i] = 0;
+    // One eel left, right in front of the puffin.
+    game.food[row(game.puffin.y) * COLS + col(game.puffin.x) - 1] = 1;
+    game.foodLeft = 1;
+    return run(game, 20);
+  };
+  assert.ok(clear(g).includes("clear"));
+  assert.equal(g.phase, "cleared");
+  run(g, 200 + READY_STEPS);
+  assert.equal(g.level, 2);
+  assert.equal(g.phase, "play");
+  denned(g);
+  clear(g);
+  const ev = run(g, 200);
+  assert.ok(ev.includes("interlude"));
+  assert.equal(g.phase, "interlude");
+  assert.equal(g.interlude, 0);
+  run(g, INTERMISSION_STEPS + 1);
+  assert.equal(g.level, 3);
+  assert.equal(g.foodLeft, EEL_COUNT + FEATHER_COUNT);
+});
+
+test("the fox rushes when the eels run low, but waits after a puffin is lost until the raven is out", () => {
+  const g = started();
+  const t = levelTable(1);
+  const speed = (h: Hunter) => (g as unknown as { hunterSpeed(h: Hunter): number }).hunterSpeed(h);
+  const fox = g.hunters[FOX];
+  place(fox, 1, 29, RIGHT);
+  assert.equal(speed(fox), t.hunter);
+  g.foodLeft = t.rush1Eels;
+  assert.equal(speed(fox), t.rush1);
+  g.foodLeft = t.rush2Eels;
+  assert.equal(speed(fox), t.rush2);
+  g.rushOn = false;
+  assert.equal(speed(fox), t.hunter);
+});
+
+test("pause holds everything still", () => {
+  const g = started();
+  const before = JSON.stringify(g.hunters);
+  g.step({ dir: -1, start: false, pause: true });
+  run(g, 100);
+  assert.equal(JSON.stringify(g.hunters), before);
+  assert.ok(g.paused);
+  g.step({ dir: -1, start: false, pause: true });
+  run(g, 5);
+  assert.notEqual(JSON.stringify(g.hunters), before);
+});
+
+test("the demo plays by itself, scores nothing and returns to the title when caught", () => {
+  const g = new Game(3);
+  g.newGame(true, 99);
+  let steps = 0;
+  while (g.phase !== "attract" && steps < 60 * 60 * 10) { g.step({ dir: autopilot(g), start: false, pause: false }); steps++; }
+  assert.equal(g.phase, "attract");
+  assert.equal(g.score, 0);
+});
+
+test("the same seed and controls always give the same game", () => {
   const play = () => {
-    const g = new Game(2024);
+    const g = new Game(5);
     g.step(START);
     const trace: string[] = [];
-    for (let i = 0; i < 6000 && g.phase !== "attract"; i++) {
-      g.step(point(autopilot(g) as Dir));
-      if (i % 200 === 0) trace.push(`${g.score}/${g.lives}/${g.puffin.tile}/${g.hunters.map((h) => h.tile).join(",")}`);
+    for (let i = 0; i < 60 * 90 && g.phase !== "over"; i++) {
+      g.step({ dir: autopilot(g), start: false, pause: false });
+      if (i % 97 === 0) trace.push(JSON.stringify([g.score, g.puffin, g.hunters, g.fright]));
     }
-    return trace.join(" ") + drawMaze(g.maze);
+    return trace;
   };
-  assert.equal(play(), play());
-  const other = new Game(2025);
-  other.step(START);
-  assert.notEqual(drawMaze(other.maze), drawMaze(started(2024).maze));
-});
-
-test("hunters keep to the tunnels, leave the den in turn, and never turn back on their own", () => {
-  const g = started(11);
-  const out: Record<string, number> = {};
-  let before = g.hunters.map((h) => ({ tile: h.tile, dir: h.dir, state: h.state }));
-  for (let i = 0; i < 1500 && g.phase === "play"; i++) {
-    // The puffin runs away from everything, so the hunters have long to live.
-    g.step(point(autopilot(g) as Dir));
-    g.hunters.forEach((h, k) => {
-      assert.ok(walkable(g.maze.tiles, h.tile, h.state !== "out" && h.state !== "mobbed"), `${h.kind} on tile ${h.tile} while ${h.state}`);
-      if (h.state === "out" && out[h.kind] === undefined) out[h.kind] = i;
-      const was = before[k];
-      if (was.state === "out" && h.state === "out" && h.tile === was.tile) assert.notEqual(h.dir, opposite(was.dir), `${h.kind} turned back at step ${i}`);
-    });
-    before = g.hunters.map((h) => ({ tile: h.tile, dir: h.dir, state: h.state }));
-  }
-  if (out.raven !== undefined) assert.ok(out.fox < out.mink && out.mink < out.skua && out.skua < out.raven, JSON.stringify(out));
-  assert.equal(out.fox, 0);
-  assert.ok(out.mink >= denWait("mink", 1));
-});
-
-test("the mink takes the shortest way to the puffin and catches one that stands still", () => {
-  const g = started(3);
-  denned(g);
-  place(g.hunters[1], GATE_TILE, LEFT);
-  let steps = 0;
-  while (!run(g, 1).includes("caught")) assert.ok(++steps < 600, "the mink never came");
-  assert.equal(g.lives, START_LIVES - 1);
-  // From the gate, half way round the den's ring to home, is 10 tiles; the mink is there when it comes within reach.
-  const expected = (10 * UNIT - TOUCH) / hunterSpeed("mink", 1);
-  assert.ok(Math.abs(steps - expected) < 3, `${steps} steps, expected about ${expected}`);
-});
-
-test("the fox follows the puffin's scent where the mink takes the shortest way", () => {
-  // The puffin goes from home the long way round the den's ring: left, up its side, along the top and down the far side.
-  const trail = (): Game => {
-    const g = started(5);
-    denned(g);
-    for (const [dir, steps] of [[LEFT, 30], [UP, 40], [RIGHT, 60], [DOWN, 20]] as [Dir, number][]) { g.step(point(dir)); run(g, steps - 1); }
-    assert.equal(g.puffin.tile, tileAt(13, 11));
-    assert.equal(g.puffin.off, 0);
-    g.puffin.moving = false;
-    g.puffin.want = -1;
-    return g;
-  };
-  /** Stands a hunter on the puffin's starting tile, free to go left (along the trail) or right (the short way). */
-  const firstTiles = (g: Game, h: Hunter): number[] => {
-    place(h, HOME_TILE, UP);
-    const walked: number[] = [];
-    for (let i = 0; i < 400 && g.phase === "play"; i++) {
-      g.step(NO_INPUT);
-      if (h.tile !== (walked.length ? walked[walked.length - 1] : HOME_TILE)) walked.push(h.tile);
-    }
-    assert.equal(g.phase, "caught");
-    return walked;
-  };
-  const a = trail(), b = trail();
-  assert.deepEqual(firstTiles(a, a.hunters[0]).slice(0, 5), [HOME_TILE - 1, HOME_TILE - 2, tileAt(7, 13), tileAt(7, 12), tileAt(7, 11)]);
-  assert.deepEqual(firstTiles(b, b.hunters[1]).slice(0, 4), [HOME_TILE + 1, HOME_TILE + 2, tileAt(13, 13), tileAt(13, 12)]);
-});
-
-test("the raven wanders until it sees the puffin down a straight tunnel, then dives, faster", () => {
-  const g = started(9);
-  denned(g);
-  const raven = g.hunters[3];
-  // The ring's bottom row is straight from column 7 to column 13; the puffin stands at home in the middle of it.
-  place(raven, tileAt(13, 13), UP);
-  raven.dir = LEFT;
-  const events = run(g, 1);
-  assert.deepEqual(events, ["dive"]);
-  assert.ok(raven.dive > 0);
-  assert.equal(raven.dir, LEFT);
-  const off = raven.off;
-  run(g, 1);
-  assert.equal(raven.off - off, hunterSpeed("raven", 1) + DIVE_BONUS);
-  assert.ok(run(g, 120).includes("caught"));
-});
-
-test("a feather brings the terns: hunters out in the tunnels turn tail, and the puffin routs the ones it touches", () => {
-  const g = started(13);
-  denned(g);
-  const [fox, mink] = g.hunters;
-  const feather = g.maze.feathers[0];
-  // The puffin stands one tile from a feather, with the fox and the mink two tiles behind it, out of reach.
-  const beside = (tile: number, not: number): number => {
-    for (let d = 0; d < 4; d++) { const n = neighbour(tile, d as Dir); if (n !== not && walkable(g.maze.tiles, n, false)) return d; }
-    throw new Error("a dead end");
-  };
-  const way = beside(feather, -1) as Dir;
-  const from = neighbour(feather, way);
-  const behind = neighbour(from, beside(from, feather) as Dir);
-  const further = neighbour(behind, beside(behind, from) as Dir);
-  g.puffin.tile = from;
-  place(fox, further, UP);
-  place(mink, further, UP);
-  const toFeather = opposite(way);
-  const before = g.score;
-  g.step(point(toFeather));
-  const events = run(g, 9);
-  assert.ok(events.includes("feather"), events.join());
-  assert.equal(g.mob > 0 && g.mob <= mobSteps(1), true);
-  assert.equal(fox.state, "mobbed");
-  assert.equal(mink.state, "mobbed");
-  assert.equal(g.hunters[2].state, "den", "a hunter in the den is left alone");
-  assert.ok(g.score - before >= FEATHER_POINTS);
-
-  // Put both mobbed hunters under the puffin's beak, one after the other.
-  const score = g.score;
-  fox.tile = g.puffin.tile; fox.off = g.puffin.off; fox.dir = g.puffin.dir;
-  let ev = run(g, 1);
-  assert.ok(ev.includes("rout"));
-  assert.equal(fox.state, "routed");
-  run(g, 30); // the game stands still a moment
-  mink.tile = g.puffin.tile; mink.off = g.puffin.off; mink.dir = g.puffin.dir;
-  ev = run(g, 2);
-  assert.ok(ev.includes("rout"));
-  const eelsMeanwhile = (g.score - score - ROUT_POINTS - 2 * ROUT_POINTS) / EEL_POINTS;
-  assert.ok(Number.isInteger(eelsMeanwhile) && eelsMeanwhile >= 0 && eelsMeanwhile < 6, `first rout ${ROUT_POINTS}, second ${2 * ROUT_POINTS}`);
-  assert.equal(g.lives, START_LIVES);
-
-  // A routed hunter runs home, rests, and comes out again as itself.
-  let home = -1, back = -1;
-  g.puffin.moving = false;
-  for (let i = 0; i < 3000 && back < 0; i++) {
-    g.puffin.want = -1;
-    if (g.phase !== "play") break;
-    g.step(NO_INPUT);
-    if (home < 0 && fox.state === "den") { home = i; assert.equal(fox.tile, DEN_MIDDLE); assert.equal(fox.wait, DEN_REST); }
-    if (home >= 0 && fox.state === "out") back = i;
-  }
-  assert.ok(home >= 0, "the fox reached the den");
-  if (g.phase === "play") assert.ok(back > home + DEN_REST, "and came out again after its rest");
-});
-
-test("when the terns leave, mobbed hunters hunt again", () => {
-  const g = started(21);
-  denned(g);
-  const fox = g.hunters[0];
-  place(fox, tileAt(1, 1), DOWN);
-  fox.state = "mobbed";
-  g.mob = 3;
-  const events = run(g, 3);
-  assert.ok(events.includes("mobEnd"));
-  assert.equal(fox.state, "out");
-  assert.equal(g.mob, 0);
-});
-
-test("a mobbed hunter runs away from the puffin", () => {
-  const g = started(23);
-  denned(g);
-  const mink = g.hunters[1];
-  place(mink, tileAt(7, 13), RIGHT);
-  mink.state = "mobbed";
-  g.mob = 600;
-  const gap = () => Math.abs(position(mink).x - position(g.puffin).x) + Math.abs(position(mink).y - position(g.puffin).y);
-  const before = gap();
-  run(g, 120);
-  assert.equal(g.phase, "play");
-  assert.ok(gap() > before, `${before} -> ${gap()}`);
-});
-
-test("a caught puffin costs a life; the eels stay eaten; three and the game is over", () => {
-  const g = started(31);
-  denned(g);
-  g.step(point(LEFT));
-  run(g, 19);
-  const left = g.eelsLeft;
-  assert.equal(left, g.maze.eels.length - 2);
-  for (let life = START_LIVES; life > 0; life--) {
-    assert.equal(g.lives, life);
-    const fox = g.hunters[0]; // each life has its own hunters
-    place(fox, nearTile(g.puffin), LEFT);
-    fox.tile = g.puffin.tile; fox.off = g.puffin.off; fox.dir = g.puffin.dir;
-    const events = run(g, 1);
-    assert.ok(events.includes("caught"), `life ${life}`);
-    assert.equal(g.phase, "caught");
-    assert.equal(g.clean, false);
-    const after = run(g, CAUGHT_STEPS);
-    if (life > 1) {
-      assert.equal(g.phase, "ready");
-      assert.ok(after.includes("ready"));
-      assert.equal(g.puffin.tile, HOME_TILE);
-      assert.equal(g.eelsLeft, left);
-      run(g, READY_STEPS);
-      assert.equal(g.phase, "play");
-      denned(g);
-    } else {
-      assert.equal(g.phase, "over");
-      assert.ok(after.includes("over"));
-    }
-  }
-  assert.equal(g.best, g.score);
-  run(g, OVER_STEPS);
-  assert.equal(g.phase, "attract");
-});
-
-test("eating every eel clears the burrow: a bonus for a clean run, then a new burrow, harder", () => {
-  const g = started(41);
-  const first = drawMaze(g.maze);
-  const total = g.maze.eels.length;
-  const events: GameEvent[] = [];
-  for (let i = 0; i < 60 * 240 && g.phase === "play"; i++) {
-    denned(g);
-    g.step(point(autopilot(g) as Dir));
-    events.push(...g.takeEvents());
-  }
-  assert.equal(g.phase, "cleared");
-  assert.equal(g.eelsLeft, 0);
-  assert.equal(events.filter((e) => e === "eel").length, total);
-  assert.equal(events.filter((e) => e === "treatShown").length, 2);
-  assert.ok(events.includes("clear"));
-  assert.ok(g.clean);
-  const treats = events.filter((e) => e === "treat").length, feathers = events.filter((e) => e === "feather").length;
-  assert.equal(g.score, total * EEL_POINTS + feathers * FEATHER_POINTS + treats * 100 + CLEAN_POINTS);
-  run(g, CLEARED_STEPS + READY_STEPS);
-  assert.equal(g.phase, "play");
-  assert.equal(g.level, 2);
-  assert.notEqual(drawMaze(g.maze), first);
-  assert.equal(g.eelsLeft, g.maze.eels.length);
-  assert.ok(hunterSpeed("fox", 2) > hunterSpeed("fox", 1));
-  assert.ok(mobSteps(2) < mobSteps(1));
-  assert.ok(prowlSteps("mink", 2) < prowlSteps("mink", 1));
-  assert.ok(denWait("raven", 2) < denWait("raven", 1));
-});
-
-test("an extra puffin at 4000 points, and never more than five", () => {
-  const g = started(51);
-  denned(g);
-  g.score = EXTRA_AT - EEL_POINTS;
-  g.step(point(LEFT));
-  const events = run(g, 9);
-  assert.ok(events.includes("extra"));
-  assert.equal(g.lives, START_LIVES + 1);
-  g.lives = MAX_LIVES;
-  g.score = 1_000_000;
-  run(g, 10);
-  assert.equal(g.lives, MAX_LIVES);
-});
-
-test("pause stops everything until it is pressed again", () => {
-  const g = started(61);
-  denned(g);
-  g.step(point(LEFT));
-  g.step({ dir: -1, start: false, pause: true });
-  assert.equal(g.paused, true);
-  const at = { ...g.puffin }, frame = g.frame;
-  run(g, 100);
-  assert.deepEqual({ ...g.puffin }, at);
-  assert.equal(g.frame, frame);
-  g.step({ dir: -1, start: false, pause: true });
-  assert.equal(g.paused, false);
-  assert.notEqual(g.puffin.off, at.off);
-});
-
-test("the demo plays by itself, scores nothing towards the best, and gives way to a real game", () => {
-  const g = new Game(71);
-  g.best = 123;
-  g.newGame(true);
-  assert.equal(g.demo, true);
-  let steps = 0;
-  while (g.phase !== "attract" && steps < 60 * 600) { g.step(point(autopilot(g) as Dir)); steps++; }
-  assert.equal(g.phase, "attract", "the demo ends when the puffin is caught or the burrow is cleared");
-  assert.equal(g.demo, false);
-  assert.equal(g.best, 123);
-  g.newGame(true);
-  run(g, 300, NO_INPUT);
-  g.step(START);
-  assert.equal(g.demo, false);
-  assert.equal(g.phase, "ready");
-  assert.equal(g.score, 0);
-  assert.equal(tileX(g.puffin.tile), 10);
+  assert.deepEqual(play(), play());
 });

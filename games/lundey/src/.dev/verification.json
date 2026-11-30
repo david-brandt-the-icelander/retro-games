@@ -5,48 +5,86 @@
   "folder": "games/lundey/src",
   "entities": [
     {
+      "id": "name-cleaning",
+      "title": "Names cleaned for the table",
+      "summary": "A name is cut to what the game's font can draw, at most ten characters, the same in the browser and the Worker.",
+      "subject": [
+        {
+          "path": "games/lundey/src/.dev/feature.json",
+          "entityId": "sign-the-table"
+        }
+      ],
+      "criteria": [
+        "Accents are dropped and Icelandic letters spelled out (Davíð Brandt becomes David Bran, Þórður becomes Thordur)",
+        "Marks the font lacks are removed; a name with no letter or digit left is empty",
+        "Whatever is kept, the font can draw"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "games/lundey/test/replay.test.ts",
+          "symbol": "a name is cleaned to what the game's font can draw, up to 10 characters",
+          "command": "npm test"
+        }
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/src/name.ts",
+          "symbol": "cleanName"
+        }
+      ]
+    },
+    {
       "id": "page-by-eye",
       "title": "The page, looked at in a browser",
-      "summary": "The page, its drawing and its layout have been looked at by hand in headless Chromium; no automated test runs them.",
+      "summary": "No automated test runs the page, its screens, its controls, its sound or its calls to the server; that is left to a person or agent with a browser.",
       "subject": [
         {
           "path": "games/lundey/src/.dev/feature.json"
         },
         {
-          "path": "games/lundey/src/ui/.dev/feature.json",
-          "entityId": "drawn-island"
+          "path": "games/lundey/src/ui/.dev/feature.json"
         },
         {
           "path": "games/lundey/src/.dev/use-case.json",
           "entityId": "play-a-game"
+        },
+        {
+          "path": "games/lundey/src/.dev/use-case.json",
+          "entityId": "sign-the-table"
         }
       ],
       "criteria": [
-        "The title screen shows",
-        "A game can be started and played",
-        "Mobbed hunters are drawn as mobbed",
-        "The page fits a phone's screen, with the touch buttons under the game"
+        "The title, the demo and the table come round in turn",
+        "A game can be started and played; mobbed and routed hunters are drawn as such",
+        "The page fits a phone's screen, with the touch buttons under the game, and beside it on a phone held sideways",
+        "With the Worker behind it, a game that makes the table can be signed, and the name appears on the table and on /games/lundey/scores/"
       ],
       "checks": [
         {
           "type": "manual",
-          "description": "npm run build, serve dist/ with any static server, open /games/lundey/ and look at the title screen, a game in play, hunters while the terns mob them, and the page at a phone's size. Done by the coding agent in headless Chromium on 2026-11-27; no script repeats it."
+          "description": "npm run build, serve dist/ with any static server and open /games/lundey/ (the table says it is offline there, so signing it cannot be tried this way). Look at the title cycle, a game in play, hunters while the terns mob them, and the page at a phone's size. main.ts exposes window.gobble (the Game and the View) for looking from the console."
         }
       ],
       "notChecked": [
-        "No automated test runs main.ts or anything in ui/ (render.ts, art.ts, input.ts, sound.ts): the tests have no browser.",
-        "Sound, swipes on a real touch screen and a gamepad were not among what was looked at.",
+        "main.ts, scores.ts, render.ts, input.ts and sound.ts are not run by any test: the tests have no browser.",
+        "Done once, on 2026-11-30, by the coding agent in headless Chromium against `wrangler dev` with a local database: the title, table and demo cycle, a game through mobbing, the fall and game over, the interludes, the level-clear flash, a phone's screen, a game signed and accepted by the server's replay, and /games/lundey/scores/, with no console errors. Sound was not heard (headless). It is not repeated automatically.",
         "No person has played the game (games/lundey/.dev/limitations.json, not-play-tested)."
       ],
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "games/lundey/README.md",
-          "symbol": "Lundey"
+          "symbol": "Developing"
         },
         {
           "path": "games/lundey/package.json",
           "symbol": "scripts.test"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "gobble"
         }
       ],
       "relationships": [

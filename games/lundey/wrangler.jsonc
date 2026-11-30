@@ -1,5 +1,6 @@
-// The Lundey Worker at icelander.net/games/lundey: the page, its script and its styles, all for invited players
-// signed in to icelander.net (worker/index.ts). No database, no secrets.
+// The Gobble Gobble Worker at icelander.net/games/lundey (the game was called Lundey and keeps its address): the page,
+// its script and its styles for signed-in players, and the high-score API and page (worker/index.ts), backed by the
+// D1 database gobble-gobble-scores (schema: worker/schema.sql).
 // Deployed by the owner from their own machine with `npm run deploy` (README, first paragraph).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
@@ -11,12 +12,14 @@
     { "pattern": "icelander.net/games/lundey*", "zone_name": "icelander.net" }
   ],
   "main": "worker/index.ts",
-  // Every request goes through the Worker first: nothing here is public.
+  // Every request goes through the Worker first: the game is for signed-in players; only the table is public.
   "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "run_worker_first": true },
   // icelander.net's login service: who is signed in, through the site's cookie (icelander.net and its games are one sign-in).
   "services": [{ "binding": "ACCOUNTS", "service": "accounts", "entrypoint": "Internal" }],
   "vars": {
     // The login service's public keys (icelander.net docs/accounts.md, "Keys").
     "ACCOUNTS_JWKS": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"kid\":\"k2026a\",\"x\":\"WIEomi0LTalJvQndhD7abl8ty3YcliQ0vEz4XjLXayc\"}]}"
-  }
+  },
+  // The high-score table, created on 2026-11-30 (README, "High scores"; .dev/runbooks.json, create-score-table).
+  "d1_databases": [{ "binding": "DB", "database_name": "gobble-gobble-scores", "database_id": "eac625c4-62d3-4021-a404-a61890e3de19" }]
 }

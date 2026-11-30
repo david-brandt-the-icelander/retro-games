@@ -1,440 +1,531 @@
 // The game itself, with no page and no clock: `step` moves everything on by one sixtieth of a second, given the
-// player's controls. The same seed and the same controls always give the same game, so tests can play it.
+// player's controls. Only whole-number arithmetic, and random numbers only from rng.ts, so the same seed and the
+// same controls always give the same game: the server replays a finished game to check its score (replay.ts).
 import {
-  FAR, Maze, DEN_MIDDLE, DEN_TILES, GATE_TILE, HOME_TILE, buildMaze, distances, neighbour, tileX, tileY, walkable,
+  DEN_DOOR_TILE, DEN_DOOR_Y, DEN_MIDDLE_Y, DOOR_X, EEL, EEL_COUNT, FEATHER, FEATHER_COUNT, HUNTER_STARTS, PUFFIN_START,
+  TILES, TREAT_SPOT, boardCol, col, isTunnel, mid, open, row, wrapX,
 } from "./maze";
 import { Rng } from "./rng";
 import {
-  CAUGHT_STEPS, CLEAN_POINTS, CLEARED_STEPS, COLS, DEN_REST, DIVE_BONUS, DIVE_REST, DIVE_STEPS, DX, DY, Dir, EEL_POINTS,
-  EXTRA_AT, EXTRA_EVERY, FEATHER_POINTS, FIRST_READY_STEPS, HIT_STOP, HUNT_STEPS, HunterKind, KINDS, LEAVING_SPEED, LEFT,
-  MAX_LIVES, MOBBED_SPEED, OVER_STEPS, PATH, POPUP_STEPS, PUFFIN_SPEED, READY_STEPS, ROUTED_SPEED, ROUT_POINTS, SCENT_STEPS,
-  SKUA_CLOSE, SKUA_MEAL_MIN, START_LIVES, TOUCH, TREAT_AT_TENTHS, TREAT_POINTS, TREAT_STEPS, UNIT, UP, denWait, hunterSpeed,
-  mobSteps, opposite, prowlSteps, treatFor,
+  BONUS_AT, BONUS_EXTRA_STEPS, BONUS_MIN_STEPS, BONUS_POINTS_STEPS, CAUGHT_STEPS, CLEAR_FLASH_STEPS, CLEAR_PAUSE_STEPS,
+  COLS, CORNERS, DEN_SPEED, DOWN, DX, DY, DYING_STEPS, Dir, EEL_POINTS, EEL_STOP, EXTRA_LIFE_AT, FEATHER_POINTS,
+  FEATHER_STOP, FIRST_READY_STEPS, FLASH_STEPS, FOX, HunterKind, INTERLUDES, INTERMISSION_STEPS, KINDS, LEFT, MINK,
+  MINK_AHEAD, OVER_STEPS, RAVEN, RAVEN_SHY, READY_STEPS, RIGHT, ROUTED_SPEED, ROUT_BASE, ROUT_PAUSE_STEPS,
+  SHARED_DEN_EELS, SKUA, SKUA_AHEAD, SPEED_DEN, SPEED_NUM, START_LIVES, STEPS_PER_SECOND, TILE, Treat, TREAT_POINTS, UP,
+  denEels, denPatience, levelTable, moodSpans, opposite, treatFor,
 } from "./rules";
 
-/** Where the game is: on the title screen, counting in, being played, a puffin just caught, a burrow just cleared, or over. */
-export type Phase = "attract" | "ready" | "play" | "caught" | "cleared" | "over";
+/**
+ * Where the game is: the title screen; counting in; play; a hunter just routed (everything holds still while its
+ * points show); the puffin just caught, then its fall; a burrow just cleared; an interlude between levels; game over.
+ */
+export type Phase = "attract" | "ready" | "play" | "rout" | "caught" | "dying" | "cleared" | "interlude" | "over";
 
-/** One step's controls: the way the player last pointed (-1 for none), and whether start or pause was pressed. */
+/** One step's controls: a way the player pointed this step (-1 for none), and whether start or pause was pressed. */
 export interface Input { dir: Dir | -1; start: boolean; pause: boolean }
 export const NO_INPUT: Input = { dir: -1, start: false, pause: false };
 
 /** Things that happened in a step, for the page to make a sound of. */
 export type GameEvent =
-  | "start" | "ready" | "eel" | "feather" | "rout" | "mobEnd" | "dive" | "treatShown" | "treat" | "extra" | "caught" | "clear" | "over" | "pause";
+  | "start" | "ready" | "eel" | "feather" | "rout" | "frightEnd" | "treatShown" | "treat" | "extra" | "caught" | "fall"
+  | "clear" | "interlude" | "over" | "pause" | "resume";
 
-/** Anything that walks the tunnels: at the middle of `tile` when `off` is 0, else `off` thousandths of the way to the next tile along `dir`. */
-export interface Mover { tile: number; dir: Dir; off: number }
-export interface Puffin extends Mover { want: Dir | -1; moving: boolean }
-/** In the den, on the way out of it, out in the tunnels, mobbed by terns, or routed and running home. */
-export type HunterState = "den" | "leaving" | "out" | "mobbed" | "routed";
+export interface Mover {
+  /** Middle of the sprite, in pixels on the board; x runs a tile past each side, for the tunnels. */
+  x: number; y: number; dir: Dir;
+  /** Movement banked towards the next pixel (rules.ts, SPEED_NUM and SPEED_DEN). */
+  bank: number;
+}
+export interface Puffin extends Mover {
+  /** A way the player pointed that the puffin has not been able to take yet. */
+  want: Dir | -1;
+  /** Steps left standing still after eating. */
+  stall: number;
+  /** Whether it moved last step (for its waddle). */
+  moving: boolean;
+}
+/** In the den, on its way out, out in the burrow, routed and running home, or dropping back into the den. */
+export type HunterState = "den" | "leaving" | "out" | "routed" | "entering";
 export interface Hunter extends Mover {
   kind: HunterKind;
   state: HunterState;
-  /** Steps left to wait in the den. */
-  wait: number;
-  /** Out in the tunnels a hunter hunts or prowls in turn; `mood` is how long until it changes. */
-  hunting: boolean;
-  mood: number;
-  /** The raven: steps left of a dive, and steps until it can dive again. */
-  dive: number;
-  diveRest: number;
+  /** Mobbed by terns: slow, pale, and worth points if caught. */
+  scared: boolean;
+  /** Eels counted towards leaving the den (rules.ts, denEels). */
+  eels: number;
 }
-export interface Popup { x: number; y: number; points: number; steps: number }
+/** Points shown where they were won: for a routed hunter while play holds still, or for a treat. */
+export interface Popup { kind: "rout" | "treat"; x: number; y: number; points: number; steps: number }
 
-/** Where a mover is, in thousandths of a tile from the middle of the top-left tile. */
-export function position(m: Mover): { x: number; y: number } {
-  return { x: tileX(m.tile) * UNIT + DX[m.dir] * m.off, y: tileY(m.tile) * UNIT + DY[m.dir] * m.off };
-}
-/** The tile a mover is nearest to. */
-export const nearTile = (m: Mover): number => (m.off * 2 >= UNIT ? neighbour(m.tile, m.dir) : m.tile);
+const DIST2 = (ac: number, ar: number, bc: number, br: number) => (ac - bc) * (ac - bc) + (ar - br) * (ar - br);
+const atMiddle = (m: Mover) => (((m.x % TILE) + TILE) % TILE) === 4 && (((m.y % TILE) + TILE) % TILE) === 4;
 
 export class Game {
   phase: Phase = "attract";
   paused = false;
-  /** A game the computer plays for the title screen: it scores nothing and ends when the puffin is caught. */
+  /** A game the computer plays on the title screen: it scores nothing and ends when the puffin is caught. */
   demo = false;
-  /** Steps taken, for animation. Stands still while paused. */
+  /** The seed the next game starts from (the page sets the one the server issued). */
+  nextSeed: number;
+  rng: Rng;
+  /** Steps taken in this phase and in all, for animation. Both stand still while paused. */
   frame = 0;
+  timer = 0;
   score = 0;
   best = 0;
   lives = 0;
   level = 1;
-  maze: Maze;
-  /** 1 for each tile that still has its sand eel, and each that still has its feather. */
-  eels = new Uint8Array(0);
-  feathers = new Uint8Array(0);
-  eelsLeft = 0;
+  extraGiven = false;
+  /** 1 for each tile that still holds its eel or feather. */
+  food = new Uint8Array(TILES.length);
+  foodLeft = 0;
   eaten = 0;
-  puffin: Puffin = { tile: HOME_TILE, dir: LEFT, off: 0, want: -1, moving: false };
+  puffin: Puffin = { x: PUFFIN_START.x, y: PUFFIN_START.y, dir: LEFT, bank: 0, want: -1, stall: 0, moving: false };
   hunters: Hunter[] = [];
-  /** Steps the terns will go on mobbing the hunters, and how many hunters this feather has routed. */
-  mob = 0;
+  /** The scatter-and-hunt clock: which span it is in, and steps into it. */
+  moodIndex = 0;
+  moodClock = 0;
+  /** Steps the terns go on mobbing, and how many hunters this feather has routed. */
+  fright = 0;
   chain = 0;
-  treat: { tile: number; steps: number } | null = null;
+  /** After a puffin is lost, one shared count lets the hunters out (until the raven is out), and the fox's rush waits for the raven. */
+  sharedCount = -1;
+  rushOn = true;
+  /** Steps since the puffin last ate. */
+  hungry = 0;
+  treat: { kind: Treat; steps: number } | null = null;
+  treatsShown = 0;
   popups: Popup[] = [];
-  /** Steps left of the current phase (not of play, which lasts until the eels are gone or the puffin is caught). */
-  timer = 0;
-  /** True until a puffin is lost on this burrow. */
-  clean = true;
-
-  private rng: Rng;
-  private base = 0;
-  private clock = 0;
-  /** For each tile, the `clock` when the puffin was last there (0 for never). */
-  private scent = new Int32Array(0);
-  private treatsShown = 0;
-  private nextExtra = EXTRA_AT;
-  private hitStop = 0;
+  /** The interlude to play after this level, if any. */
+  interlude = -1;
   private events: GameEvent[] = [];
-  private toGate: Int16Array = new Int16Array(0);
-  private toDen: Int16Array = new Int16Array(0);
-  private toPuffin: Int16Array | null = null;
 
   constructor(seed: number) {
+    this.nextSeed = seed >>> 0;
     this.rng = new Rng(seed);
-    // The burrow behind the title screen comes from the seed too; each game then draws a base of its own.
-    this.base = seed >>> 0;
-    this.maze = buildMaze(seed);
-    this.loadLevel();
-  }
-
-  /** The events since the last call. */
-  takeEvents(): GameEvent[] { const e = this.events; this.events = []; return e; }
-
-  newGame(demo = false): void {
-    this.demo = demo;
-    this.paused = false;
-    this.score = 0;
-    this.lives = START_LIVES;
-    this.level = 1;
-    this.nextExtra = EXTRA_AT;
-    this.base = this.rng.int(4294967296);
-    this.loadLevel();
-    this.phase = "ready";
-    this.timer = FIRST_READY_STEPS;
-    this.emit("start");
-  }
-
-  step(input: Input): void {
-    if (this.phase === "attract") { this.frame++; if (input.start) this.newGame(); return; }
-    if (this.demo && input.start) { this.newGame(); return; }
-    if (input.pause && !this.demo && (this.phase === "ready" || this.phase === "play")) { this.paused = !this.paused; this.emit("pause"); }
-    if (this.paused) return;
-    this.frame++;
-    switch (this.phase) {
-      case "ready":
-        if (input.dir >= 0) this.puffin.want = input.dir;
-        if (--this.timer <= 0) this.phase = "play";
-        return;
-      case "play":
-        return this.play(input);
-      case "caught":
-        if (--this.timer > 0) return;
-        if (this.demo) { this.demo = false; this.phase = "attract"; return; }
-        if (this.lives <= 0) { this.phase = "over"; this.timer = OVER_STEPS; this.emit("over"); return; }
-        this.resetActors();
-        this.phase = "ready";
-        this.timer = READY_STEPS;
-        this.emit("ready");
-        return;
-      case "cleared":
-        if (--this.timer > 0) return;
-        if (this.demo) { this.demo = false; this.phase = "attract"; return; }
-        this.level++;
-        this.loadLevel();
-        this.phase = "ready";
-        this.timer = READY_STEPS;
-        this.emit("ready");
-        return;
-      case "over":
-        this.timer--;
-        if (input.start && this.timer < OVER_STEPS - 45) this.newGame();
-        else if (this.timer <= 0) this.phase = "attract";
-        return;
-    }
-  }
-
-  /** The burrow of the current level, dug from the game's seed, with everyone at their starting places. */
-  private loadLevel(): void {
-    this.maze = buildMaze((this.base + Math.imul(this.level, 2654435761)) >>> 0);
-    this.eels = new Uint8Array(this.maze.tiles.length);
-    this.feathers = new Uint8Array(this.maze.tiles.length);
-    for (const t of this.maze.eels) this.eels[t] = 1;
-    for (const t of this.maze.feathers) this.feathers[t] = 1;
-    this.eelsLeft = this.maze.eels.length;
-    this.eaten = 0;
-    this.treatsShown = 0;
-    this.clean = true;
-    this.scent = new Int32Array(this.maze.tiles.length);
-    this.toGate = distances(this.maze.tiles, [GATE_TILE], true);
-    this.toDen = distances(this.maze.tiles, [DEN_MIDDLE], true);
+    this.resetBoard();
     this.resetActors();
   }
 
-  /** Puffin and hunters back where a burrow starts; the eels stay as they are. */
-  private resetActors(): void {
-    this.puffin = { tile: HOME_TILE, dir: LEFT, off: 0, want: -1, moving: false };
-    const starts: Record<HunterKind, number> = { fox: GATE_TILE, mink: DEN_MIDDLE, skua: DEN_TILES[0], raven: DEN_TILES[2] };
-    this.hunters = KINDS.map((kind) => ({
-      kind, tile: starts[kind], dir: kind === "fox" ? LEFT : UP, off: 0,
-      state: kind === "fox" ? "out" : "den", wait: denWait(kind, this.level),
-      hunting: true, mood: HUNT_STEPS[kind], dive: 0, diveRest: 0,
-    }));
-    this.mob = 0;
-    this.chain = 0;
-    this.treat = null;
-    this.popups = [];
-    this.hitStop = 0;
-    this.scent.fill(0);
-    this.toPuffin = null;
-  }
-
+  takeEvents(): GameEvent[] { const e = this.events; this.events = []; return e; }
   private emit(e: GameEvent): void { this.events.push(e); }
 
-  private add(points: number): void {
-    this.score += points;
-    if (!this.demo && this.score > this.best) this.best = this.score;
-    while (this.score >= this.nextExtra) {
-      this.nextExtra += EXTRA_EVERY;
-      if (this.lives < MAX_LIVES && !this.demo) { this.lives++; this.emit("extra"); }
+  /** Starts a game: a player's from `nextSeed`, or the computer's demo from a seed of its own. */
+  newGame(demo = false, seed = this.nextSeed): void {
+    this.demo = demo;
+    this.rng = new Rng(seed);
+    this.score = 0;
+    this.lives = START_LIVES;
+    this.level = 1;
+    this.extraGiven = false;
+    this.paused = false;
+    this.resetBoard();
+    this.resetActors();
+    this.setPhase("ready", demo ? READY_STEPS : FIRST_READY_STEPS);
+    if (!demo) this.emit("start");
+  }
+
+  private setPhase(p: Phase, steps = 0): void { this.phase = p; this.timer = steps; }
+
+  private resetBoard(): void {
+    for (let i = 0; i < TILES.length; i++) this.food[i] = TILES[i] === EEL || TILES[i] === FEATHER ? 1 : 0;
+    this.foodLeft = EEL_COUNT + FEATHER_COUNT;
+    this.eaten = 0;
+    this.treat = null;
+    this.treatsShown = 0;
+    this.sharedCount = -1;
+    this.rushOn = true;
+    for (const h of this.hunters) h.eels = 0;
+  }
+
+  /** Everyone back to their starting places, as at the start of a level or after a puffin is lost. */
+  private resetActors(): void {
+    this.puffin = { x: PUFFIN_START.x, y: PUFFIN_START.y, dir: LEFT, bank: 0, want: -1, stall: 0, moving: false };
+    const eels = this.hunters.map((h) => h.eels);
+    this.hunters = KINDS.map((kind) => ({
+      kind, x: HUNTER_STARTS[kind].x, y: HUNTER_STARTS[kind].y, bank: 0, scared: false, eels: eels[kind] ?? 0,
+      dir: kind === FOX ? LEFT : kind === MINK ? DOWN : UP,
+      state: kind === FOX ? "out" : "den",
+    }));
+    this.moodIndex = 0;
+    this.moodClock = 0;
+    this.fright = 0;
+    this.chain = 0;
+    this.hungry = 0;
+    this.treat = null;
+    this.popups = [];
+  }
+
+  get table() { return levelTable(this.level); }
+  /** Whether the hunters are scattering to their corners just now (otherwise they hunt). */
+  get scattering(): boolean { return this.moodIndex % 2 === 0 && this.moodIndex < moodSpans(this.level).length; }
+  /** The fox's rush: 0 none, 1 or 2 as the eels run low. */
+  get rush(): number {
+    if (!this.rushOn) return 0;
+    const t = this.table;
+    return this.foodLeft <= t.rush2Eels ? 2 : this.foodLeft <= t.rush1Eels ? 1 : 0;
+  }
+  /** Whether a mobbed hunter shows pale this step (the terns are about to leave). */
+  get flashing(): boolean {
+    const flashSteps = this.table.flashes * FLASH_STEPS;
+    return this.fright > 0 && this.fright <= flashSteps && (this.fright % FLASH_STEPS) < FLASH_STEPS / 2;
+  }
+
+  step(input: Input): void {
+    if (input.pause && !this.demo && (this.phase === "play" || this.phase === "ready")) {
+      this.paused = !this.paused;
+      this.emit(this.paused ? "pause" : "resume");
+    }
+    if (this.paused) return;
+    this.frame++;
+    if (input.dir >= 0) this.puffin.want = input.dir;
+    switch (this.phase) {
+      case "attract":
+        if (input.start) this.newGame(false);
+        return;
+      case "ready":
+        if (--this.timer <= 0) { this.setPhase("play"); this.emit("ready"); }
+        return;
+      case "play":
+        this.play();
+        return;
+      case "rout":
+        if (--this.timer <= 0) { this.popups = this.popups.filter((p) => p.kind !== "rout"); this.setPhase("play"); }
+        return;
+      case "caught":
+        if (--this.timer <= 0) { this.setPhase("dying", DYING_STEPS); this.emit("fall"); }
+        return;
+      case "dying":
+        if (--this.timer <= 0) this.afterFall();
+        return;
+      case "cleared":
+        if (--this.timer <= 0) this.afterClear();
+        return;
+      case "interlude":
+        if (--this.timer <= 0) this.nextLevel();
+        return;
+      case "over":
+        if (--this.timer <= 0) this.setPhase("attract");
+        return;
     }
   }
 
-  private play(input: Input): void {
-    if (input.dir >= 0) this.puffin.want = input.dir;
-    for (const p of this.popups) p.steps--;
-    this.popups = this.popups.filter((p) => p.steps > 0);
-    if (this.hitStop > 0) { this.hitStop--; return; }
-    this.clock++;
-    this.toPuffin = null;
-    this.movePuffin();
-    if (this.phase !== "play") return;
-    if (this.mob > 0 && --this.mob === 0) {
-      for (const h of this.hunters) if (h.state === "mobbed") h.state = "out";
-      this.emit("mobEnd");
+  private afterFall(): void {
+    if (this.demo) { this.demo = false; this.setPhase("attract"); return; }
+    this.lives--;
+    if (this.lives <= 0) {
+      this.setPhase("over", OVER_STEPS);
+      if (this.score > this.best) this.best = this.score;
+      this.emit("over");
+      return;
     }
-    this.toPuffin = null;
+    this.resetActors();
+    this.sharedCount = 0;
+    this.rushOn = false;
+    this.setPhase("ready", READY_STEPS);
+  }
+
+  private afterClear(): void {
+    if (this.demo) { this.demo = false; this.setPhase("attract"); return; }
+    const scene = INTERLUDES[this.level];
+    if (scene !== undefined) {
+      this.interlude = scene;
+      this.setPhase("interlude", INTERMISSION_STEPS);
+      this.emit("interlude");
+    } else this.nextLevel();
+  }
+
+  private nextLevel(): void {
+    this.level++;
+    this.interlude = -1;
+    this.resetBoard();
+    for (const h of this.hunters) h.eels = 0;
+    this.resetActors();
+    this.setPhase("ready", READY_STEPS);
+  }
+
+  // ---- Play -------------------------------------------------------------------------------------------------------
+
+  private play(): void {
+    this.timer++;
+    for (const p of this.popups) if (p.kind === "treat") p.steps--;
+    this.popups = this.popups.filter((p) => p.steps > 0);
+    if (this.treat && --this.treat.steps <= 0) this.treat = null;
+
+    // The scatter-and-hunt clock stands still while the terns mob.
+    if (this.fright > 0) {
+      if (--this.fright === 0) {
+        for (const h of this.hunters) h.scared = false;
+        this.emit("frightEnd");
+      }
+    } else {
+      const spans = moodSpans(this.level);
+      if (this.moodIndex < spans.length && ++this.moodClock >= spans[this.moodIndex]) {
+        this.moodIndex++;
+        this.moodClock = 0;
+        this.reverseAll();
+      }
+    }
+
+    this.movePuffin();
+    if (this.eat()) return;
+    if (this.touch()) return;
+    this.releaseFromDen();
     for (const h of this.hunters) this.moveHunter(h);
     this.touch();
-    if (this.treat && --this.treat.steps <= 0) this.treat = null;
   }
 
-  private open(tile: number, d: Dir): boolean { return walkable(this.maze.tiles, neighbour(tile, d), false); }
-
-  /** A mover between two tiles turns round where it stands. */
-  private turnBack(m: Mover): void {
-    if (m.off === 0) return;
-    m.tile = neighbour(m.tile, m.dir);
-    m.dir = opposite(m.dir);
-    m.off = UNIT - m.off;
+  /** Every hunter out in the burrow turns back the way it came (the mood changed, or the terns came). */
+  private reverseAll(): void {
+    for (const h of this.hunters) if (h.state === "out") h.dir = opposite(h.dir);
   }
 
   private movePuffin(): void {
     const p = this.puffin;
-    if (p.off > 0 && p.want === opposite(p.dir)) this.turnBack(p);
-    let left = PUFFIN_SPEED;
-    while (left > 0) {
-      if (p.off === 0) {
-        // At the middle of a tile: turn the way the player wants if there is a tunnel there, else carry straight on, else stop.
-        if (p.want >= 0 && this.open(p.tile, p.want as Dir)) { p.dir = p.want as Dir; p.moving = true; }
-        else if (!p.moving || !this.open(p.tile, p.dir)) { p.moving = false; return; }
-      }
-      const go = Math.min(left, UNIT - p.off);
-      p.off += go;
-      left -= go;
-      if (p.off === UNIT) {
-        p.off = 0;
-        p.tile = neighbour(p.tile, p.dir);
-        this.puffinArrives(p.tile);
-        if (this.phase !== "play") return;
-      }
+    if (p.stall > 0) { p.stall--; p.moving = false; return; }
+    const t = this.table;
+    p.bank += (this.fright > 0 ? t.puffinFright : t.puffin) * SPEED_NUM;
+    let moved = false;
+    while (p.bank >= SPEED_DEN) {
+      p.bank -= SPEED_DEN;
+      if (this.puffinPixel()) moved = true;
+      else { p.bank = 0; break; }
     }
+    p.moving = moved;
   }
 
-  private puffinArrives(tile: number): void {
-    this.scent[tile] = this.clock;
-    if (this.treat && this.treat.tile === tile) {
-      const points = TREAT_POINTS[treatFor(this.level)];
-      this.popup(tile, points);
-      this.treat = null;
-      this.add(points);
-      this.emit("treat");
+  /** Moves the puffin one pixel, turning first if the player asked and the way is open. Returns false if it is stuck. */
+  private puffinPixel(): boolean {
+    const p = this.puffin;
+    const c = col(p.x), r = row(p.y);
+    if (p.want >= 0) {
+      const w = p.want as Dir;
+      if (w === p.dir) p.want = -1;
+      else if (w === opposite(p.dir)) { p.dir = w; p.want = -1; }
+      else if (open(c + DX[w], r + DY[w])) { p.dir = w; p.want = -1; } // turns early or late cut the corner
     }
-    if (this.feathers[tile]) {
-      this.feathers[tile] = 0;
-      this.add(FEATHER_POINTS);
-      this.mob = mobSteps(this.level);
-      this.chain = 0;
-      for (const h of this.hunters) if (h.state === "out") { h.state = "mobbed"; h.dive = 0; this.turnBack(h); }
-      this.emit("feather");
-    }
-    if (this.eels[tile]) {
-      this.eels[tile] = 0;
-      this.eelsLeft--;
-      this.eaten++;
-      this.add(EEL_POINTS);
-      this.emit("eel");
-      const total = this.maze.eels.length;
-      if (this.treatsShown < TREAT_AT_TENTHS.length && this.eaten === Math.floor((total * TREAT_AT_TENTHS[this.treatsShown]) / 10)) this.showTreat();
-      if (this.eelsLeft === 0) {
-        if (this.clean) { this.add(CLEAN_POINTS); this.popup(tile, CLEAN_POINTS); }
-        this.phase = "cleared";
-        this.timer = CLEARED_STEPS;
-        this.emit("clear");
-      }
-    }
-  }
-
-  /** A treat washes up in a tunnel the puffin has emptied, not too near it. */
-  private showTreat(): void {
-    const from = this.puffinField();
-    const spots: number[] = [];
-    for (let i = 0; i < this.maze.tiles.length; i++) {
-      if (this.maze.tiles[i] === PATH && !this.eels[i] && !this.feathers[i] && from[i] >= 6 && from[i] < FAR) spots.push(i);
-    }
-    this.treat = { tile: spots.length ? this.rng.pick(spots) : HOME_TILE, steps: TREAT_STEPS };
-    this.treatsShown++;
-    this.emit("treatShown");
-  }
-
-  private popup(tile: number, points: number): void {
-    this.popups.push({ x: tileX(tile) * UNIT, y: tileY(tile) * UNIT, points, steps: POPUP_STEPS });
-  }
-
-  /** How far every tile is from the puffin, worked out at most once a step. */
-  private puffinField(): Int16Array {
-    return (this.toPuffin ??= distances(this.maze.tiles, [nearTile(this.puffin)], false));
-  }
-
-  private speedOf(h: Hunter): number {
-    switch (h.state) {
-      case "den": return 0;
-      case "leaving": return LEAVING_SPEED;
-      case "routed": return ROUTED_SPEED;
-      case "mobbed": return MOBBED_SPEED;
-      case "out": return hunterSpeed(h.kind, this.level) + (h.dive > 0 ? DIVE_BONUS : 0);
-    }
-  }
-
-  private moveHunter(h: Hunter): void {
-    if (h.state === "den") {
-      if (--h.wait > 0) return;
-      h.state = "leaving";
-    }
-    if (h.state === "out") {
-      if (h.kind === "raven") {
-        if (h.dive > 0) { if (--h.dive === 0) h.diveRest = DIVE_REST; }
-        else if (h.diveRest > 0) h.diveRest--;
-      } else if (--h.mood <= 0) {
-        h.hunting = !h.hunting;
-        h.mood = h.hunting ? HUNT_STEPS[h.kind] : prowlSteps(h.kind, this.level);
-      }
-    }
-    let left = this.speedOf(h);
-    while (left > 0) {
-      if (h.off === 0) h.dir = this.choose(h);
-      const go = Math.min(left, UNIT - h.off);
-      h.off += go;
-      left -= go;
-      if (h.off < UNIT) return;
-      h.off = 0;
-      h.tile = neighbour(h.tile, h.dir);
-      if (h.state === "leaving" && h.tile === GATE_TILE) h.state = "out";
-      else if (h.state === "routed" && h.tile === DEN_MIDDLE) { h.state = "den"; h.wait = DEN_REST; h.dir = UP; return; }
-    }
-  }
-
-  /** Which way a hunter at the middle of a tile goes next. It never turns back unless there is no other way. */
-  private choose(h: Hunter): Dir {
-    const tiles = this.maze.tiles;
-    const through = h.state === "leaving" || h.state === "routed";
-    const ways: Dir[] = [];
-    for (let d = 0; d < 4; d++) {
-      if (d !== opposite(h.dir) && walkable(tiles, neighbour(h.tile, d as Dir), through)) ways.push(d as Dir);
-    }
-    if (!ways.length) return opposite(h.dir);
-    if (h.state === "leaving") return this.toward(h, ways, this.toGate);
-    if (h.state === "routed") return this.toward(h, ways, this.toDen);
-    if (h.state === "mobbed") return this.toward(h, ways, this.puffinField(), -1);
-    const puffin = this.puffinField();
-    if (h.kind === "raven") {
-      // The raven wanders until it sees the puffin down a straight tunnel, then dives at it.
-      if (h.dive === 0 && h.diveRest === 0 && this.sees(h.tile, nearTile(this.puffin))) { h.dive = DIVE_STEPS; this.emit("dive"); }
-      return h.dive > 0 ? this.toward(h, ways, puffin) : this.rng.pick(ways);
-    }
-    if (ways.length === 1) return ways[0];
-    if (!h.hunting) return this.rng.pick(ways);
-    if (h.kind === "fox") {
-      // The fox follows the puffin's scent, tile by tile, while the trail is fresh; without one it takes the shortest way.
-      const here = this.fresh(h.tile);
-      let best: Dir | -1 = -1, newest = here;
-      for (const d of ways) {
-        const s = this.fresh(neighbour(h.tile, d));
-        if (s > newest) { newest = s; best = d; }
-      }
-      if (best >= 0) return best as Dir;
-    }
-    if (h.kind === "skua" && puffin[h.tile] > SKUA_CLOSE) {
-      // The skua flies to the puffin's next meal: the eel nearest the puffin that isn't right under its beak.
-      let meal = -1;
-      for (const t of this.maze.eels) {
-        if (this.eels[t] && puffin[t] >= SKUA_MEAL_MIN && (meal < 0 || puffin[t] < puffin[meal])) meal = t;
-      }
-      if (meal >= 0) return this.toward(h, ways, distances(tiles, [meal], false));
-    }
-    return this.toward(h, ways, puffin);
-  }
-
-  /** The way that brings a hunter nearest to where `field` counts from (or, with `sign` -1, farthest from it). */
-  private toward(h: Hunter, ways: Dir[], field: Int16Array, sign = 1): Dir {
-    let best = ways[0];
-    for (const d of ways) if (field[neighbour(h.tile, d)] * sign < field[neighbour(h.tile, best)] * sign) best = d;
-    return best;
-  }
-
-  /** When the puffin was last on a tile, or 0 if never or too long ago for the fox to smell. */
-  private fresh(tile: number): number {
-    const s = this.scent[tile];
-    return s > 0 && this.clock - s < SCENT_STEPS ? s : 0;
-  }
-
-  /** Whether two tiles are in one row or column with nothing but tunnel between them. */
-  private sees(a: number, b: number): boolean {
-    const ax = tileX(a), ay = tileY(a), bx = tileX(b), by = tileY(b);
-    if (a === b || (ax !== bx && ay !== by)) return false;
-    const d: Dir = ax === bx ? (by > ay ? 2 : 0) : bx > ax ? 1 : 3;
-    for (let t = a; t !== b;) {
-      t = t + DX[d] + DY[d] * COLS;
-      if (this.maze.tiles[t] !== PATH) return false;
-    }
+    const d = p.dir;
+    const horizontal = DX[d] !== 0;
+    const along = horizontal ? (p.x - mid(c)) * DX[d] : (p.y - mid(r)) * DY[d];
+    const blocked = along >= 0 && !open(c + DX[d], r + DY[d]);
+    // Drift back onto the middle line of the tunnel it is in, as it cuts a corner.
+    let drifted = false;
+    if (horizontal && p.y !== mid(r)) { p.y += p.y < mid(r) ? 1 : -1; drifted = true; }
+    if (!horizontal && p.x !== mid(c)) { p.x += p.x < mid(c) ? 1 : -1; drifted = true; }
+    if (blocked) return drifted;
+    p.x = wrapX(p.x + DX[d]);
+    p.y += DY[d];
     return true;
   }
 
-  /** A hunter that touches the puffin catches it, unless the terns are mobbing that hunter: then it is routed. */
-  private touch(): void {
-    const p = position(this.puffin);
-    for (const h of this.hunters) {
-      if (h.state !== "out" && h.state !== "mobbed") continue;
-      const q = position(h);
-      let dx = Math.abs(p.x - q.x);
-      if (dx > (COLS * UNIT) / 2) dx = COLS * UNIT - dx;
-      if (dx + Math.abs(p.y - q.y) >= TOUCH) continue;
-      if (h.state === "mobbed") {
-        this.chain++;
-        h.state = "routed";
-        const points = ROUT_POINTS * this.chain;
-        this.popups.push({ x: q.x, y: q.y, points, steps: POPUP_STEPS });
-        this.add(points);
-        this.hitStop = HIT_STOP;
-        this.emit("rout");
+  /** Eats what the puffin stands on. Returns true if that cleared the burrow. */
+  private eat(): boolean {
+    const p = this.puffin;
+    const c = boardCol(p.x), r = row(p.y);
+    const i = r * COLS + c;
+    if (this.food[i]) {
+      this.food[i] = 0;
+      this.foodLeft--;
+      this.eaten++;
+      this.hungry = 0;
+      if (TILES[i] === FEATHER) {
+        this.addScore(FEATHER_POINTS);
+        p.stall = FEATHER_STOP;
+        this.startFright();
+        this.emit("feather");
       } else {
-        this.phase = "caught";
-        this.timer = CAUGHT_STEPS;
-        this.lives--;
-        this.clean = false;
-        this.emit("caught");
+        this.addScore(EEL_POINTS);
+        p.stall = EEL_STOP;
+        this.emit("eel");
+      }
+      this.countForDen();
+      if (BONUS_AT.includes(this.eaten)) {
+        this.treat = { kind: treatFor(this.level), steps: BONUS_MIN_STEPS + this.rng.int(BONUS_EXTRA_STEPS) };
+        this.treatsShown++;
+        this.emit("treatShown");
+      }
+      if (this.foodLeft === 0) {
+        this.setPhase("cleared", CLEAR_PAUSE_STEPS + CLEAR_FLASH_STEPS);
+        this.treat = null;
+        this.emit("clear");
+        return true;
+      }
+    } else this.hungry++;
+    if (this.treat && r === row(TREAT_SPOT.y) && (c === col(TREAT_SPOT.x) || c === col(TREAT_SPOT.x) - 1)) {
+      const points = TREAT_POINTS[this.treat.kind];
+      this.addScore(points);
+      this.popups.push({ kind: "treat", x: TREAT_SPOT.x, y: TREAT_SPOT.y, points, steps: BONUS_POINTS_STEPS });
+      this.treat = null;
+      this.emit("treat");
+    }
+    return false;
+  }
+
+  private addScore(points: number): void {
+    if (this.demo) return;
+    this.score += points;
+    if (!this.extraGiven && this.score >= EXTRA_LIFE_AT) {
+      this.extraGiven = true;
+      this.lives++;
+      this.emit("extra");
+    }
+  }
+
+  private startFright(): void {
+    this.chain = 0;
+    this.reverseAll();
+    const steps = this.table.frightSeconds * STEPS_PER_SECOND;
+    if (steps === 0) return;
+    this.fright = steps;
+    for (const h of this.hunters) if (h.state !== "routed" && h.state !== "entering") h.scared = true;
+  }
+
+  /** The puffin and a hunter on the same tile: the hunter is routed if mobbed, else the puffin is caught. */
+  private touch(): boolean {
+    const p = this.puffin;
+    const pc = boardCol(p.x), pr = row(p.y);
+    for (const h of this.hunters) {
+      if (h.state !== "out" && h.state !== "leaving") continue;
+      if (boardCol(h.x) !== pc || row(h.y) !== pr) continue;
+      if (h.scared) {
+        this.chain++;
+        const points = ROUT_BASE * (1 << (this.chain - 1));
+        this.addScore(points);
+        h.scared = false;
+        h.state = "routed";
+        this.popups.push({ kind: "rout", x: h.x, y: h.y, points, steps: ROUT_PAUSE_STEPS });
+        this.setPhase("rout", ROUT_PAUSE_STEPS);
+        this.emit("rout");
+        return true;
+      }
+      this.setPhase("caught", CAUGHT_STEPS);
+      this.treat = null;
+      this.emit("caught");
+      return true;
+    }
+    return false;
+  }
+
+  // ---- The den ----------------------------------------------------------------------------------------------------
+
+  /** The next hunter due out of the den: the mink, then the skua, then the raven. */
+  private nextInDen(): Hunter | undefined {
+    return [MINK, SKUA, RAVEN].map((k) => this.hunters[k]).find((h) => h.state === "den");
+  }
+
+  private countForDen(): void {
+    if (this.sharedCount >= 0) { this.sharedCount++; return; }
+    const h = this.nextInDen();
+    if (h) h.eels++;
+  }
+
+  private releaseFromDen(): void {
+    const h = this.nextInDen();
+    if (!h) return;
+    if (this.sharedCount >= 0) {
+      if (this.sharedCount >= SHARED_DEN_EELS[h.kind]) {
+        h.state = "leaving";
+        if (h.kind === RAVEN) this.sharedCount = -1;
+      }
+    } else if (h.eels >= denEels(this.level)[h.kind]) h.state = "leaving";
+    if (h.state === "den" && this.hungry >= denPatience(this.level)) {
+      h.state = "leaving";
+      this.hungry = 0;
+    }
+    if (h.state === "leaving" && h.kind === RAVEN) this.rushOn = true;
+  }
+
+  // ---- Hunters ----------------------------------------------------------------------------------------------------
+
+  private hunterSpeed(h: Hunter): number {
+    const t = this.table;
+    if (h.state === "routed" || h.state === "entering") return ROUTED_SPEED;
+    if (h.state === "den" || h.state === "leaving") return DEN_SPEED;
+    if (isTunnel(col(h.x), row(h.y))) return t.hunterTunnel;
+    if (h.scared) return t.hunterFright;
+    if (h.kind === FOX) { const r = this.rush; if (r === 2) return t.rush2; if (r === 1) return t.rush1; }
+    return t.hunter;
+  }
+
+  private moveHunter(h: Hunter): void {
+    h.bank += this.hunterSpeed(h) * SPEED_NUM;
+    while (h.bank >= SPEED_DEN) {
+      h.bank -= SPEED_DEN;
+      this.hunterPixel(h);
+    }
+  }
+
+  private hunterPixel(h: Hunter): void {
+    switch (h.state) {
+      case "den": // bob up and down
+        if (h.y <= DEN_MIDDLE_Y - 4) h.dir = DOWN;
+        else if (h.y >= DEN_MIDDLE_Y + 4) h.dir = UP;
+        h.y += DY[h.dir];
         return;
+      case "leaving":
+        if (h.x !== DOOR_X) { h.dir = h.x < DOOR_X ? RIGHT : LEFT; h.x += DX[h.dir]; return; }
+        if (h.y > DEN_DOOR_Y) { h.dir = UP; h.y--; return; }
+        h.state = "out";
+        h.dir = LEFT;
+        h.x--;
+        return;
+      case "entering":
+        if (h.x !== DOOR_X) { h.x += h.x < DOOR_X ? 1 : -1; return; }
+        if (h.y < DEN_MIDDLE_Y) { h.dir = DOWN; h.y++; return; }
+        h.state = "leaving";
+        return;
+    }
+    if (atMiddle(h)) {
+      const c = col(h.x), r = row(h.y);
+      if (h.state === "routed" && r === DEN_DOOR_TILE.r && (c === DEN_DOOR_TILE.c || c === DEN_DOOR_TILE.c + 1)) {
+        h.state = "entering";
+        return;
+      }
+      h.dir = this.chooseWay(h, c, r);
+    }
+    h.x = wrapX(h.x + DX[h.dir]);
+    h.y += DY[h.dir];
+  }
+
+  /** At the middle of a tile: never back the way it came; mobbed, a random open way; otherwise the way nearest its target. */
+  private chooseWay(h: Hunter, c: number, r: number): Dir {
+    const back = opposite(h.dir);
+    const ways: Dir[] = [];
+    for (const d of [UP, LEFT, DOWN, RIGHT] as Dir[]) if (d !== back && open(c + DX[d], r + DY[d])) ways.push(d);
+    if (ways.length === 0) return back;
+    if (h.scared && h.state === "out") {
+      // A random way to start from, then the first open one in the usual order.
+      const order = [UP, LEFT, DOWN, RIGHT] as Dir[];
+      const first = this.rng.int(4);
+      for (let k = 0; k < 4; k++) { const d = order[(first + k) % 4]; if (ways.includes(d)) return d; }
+    }
+    const target = this.target(h);
+    let best = ways[0], bestD = Infinity;
+    for (const d of ways) {
+      const dd = DIST2(c + DX[d], r + DY[d], target.col, target.row);
+      if (dd < bestD) { best = d; bestD = dd; }
+    }
+    return best;
+  }
+
+  /** The tile a hunter heads for. */
+  target(h: Hunter): { col: number; row: number } {
+    if (h.state === "routed") return { col: DEN_DOOR_TILE.c, row: DEN_DOOR_TILE.r };
+    const p = this.puffin;
+    const pc = col(p.x), pr = row(p.y);
+    if (this.scattering && !(h.kind === FOX && this.rush > 0)) return CORNERS[h.kind];
+    // A point some tiles ahead of the puffin; facing up, it also lands as many tiles to the left (the original's quirk).
+    const ahead = (n: number) => ({ col: pc + DX[p.dir] * n - (p.dir === UP ? n : 0), row: pr + DY[p.dir] * n });
+    switch (h.kind) {
+      case FOX: return { col: pc, row: pr };
+      case MINK: return ahead(MINK_AHEAD);
+      case SKUA: {
+        const pivot = ahead(SKUA_AHEAD), fox = this.hunters[FOX];
+        return { col: 2 * pivot.col - col(fox.x), row: 2 * pivot.row - row(fox.y) };
+      }
+      default: {
+        const far = DIST2(col(h.x), row(h.y), pc, pr) > RAVEN_SHY * RAVEN_SHY;
+        return far ? { col: pc, row: pr } : CORNERS[h.kind];
       }
     }
   }

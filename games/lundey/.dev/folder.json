@@ -1,60 +1,37 @@
 {
   "$schema": "../../../Meta/Agents/Knowledge/schemas/folder.schema.json",
   "kind": "folder",
-  "title": "Lundey",
+  "title": "Gobble Gobble",
   "folder": "games/lundey",
   "entities": [
     {
       "id": "folder",
-      "title": "Lundey",
-      "summary": "An original single-player maze chase for the browser: a puffin gathers sand eels in a burrow maze dug afresh from a seed on every level, hunted by a fox, a mink, a skua and a raven. For every signed-in player.",
-      "purpose": "Holds the whole game: the browser game in src/ (a pure engine, a canvas UI and the page's loop), the page in public/, the Worker that serves it to signed-in players in worker/, and the tests in test/. It is one npm project and one Cloudflare Worker.",
+      "title": "Gobble Gobble",
+      "summary": "An arcade maze chase for one player, formerly Lundey: a puffin gobbles sand eels in one fixed, hand-made burrow while a fox, a mink, a skua and a raven hunt it, playing by the documented rules and timing of the 1980 arcade maze game that inspired it. A shared, replay-checked high-score table. For every signed-in player.",
+      "purpose": "Holds the whole game: the browser game in src/ (a pure engine, the UI and the page's loop), the page in public/, the Worker in worker/ that serves the game to signed-in players and keeps its table in D1, the tests in test/, and the rules and the record of where every part comes from in docs/. It is one npm project and one Cloudflare Worker.",
       "boundaries": [
-        "Original work: the game, its maze generator, its characters, its art and its sounds were all made for this repository (README.md).",
-        "Open to every signed-in player: every file is served only to players signed in to icelander.net, who all hold games:play, checked with the shared library in vendor/icelander-auth/, never edited here. Whether the game and its place on the games page stand in for what the owner asked for is an open decision (decisions.json, stands-in-for-request).",
-        "Nothing is kept on a server: no database, no Durable Object, no secrets and no API. The best score lives in the player's browser.",
-        "On its own: no online play, no lobby and no shared table, and the page loads nothing from the games hub."
+        "Keeps Lundey's folder, address (icelander.net/games/lundey/) and Worker name (lundey); the game itself is called Gobble Gobble (decisions.json, stands-in-for-request).",
+        "The rules, speeds, timings and targeting follow the original's documented behaviour; the maze, the cast, the art, the sound, the screens and every word were made for this game, and nothing names the original's cast (docs/PROVENANCE.md; test/art.test.ts guards it).",
+        "Open to every signed-in player: the page, its files and the score API need icelander.net's sign-in and the role games:play, checked with the shared library in vendor/icelander-auth/, never edited here. Only the table and its page are public.",
+        "One database, gobble-gobble-scores, holding only issued seeds and scores with a name the player chose; created and seeded on 2026-11-30. No Durable Object and no secrets.",
+        "On its own: no online play and no lobby, and the page loads nothing from the games hub."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
-        {
-          "path": "games/lundey/README.md",
-          "symbol": "Lundey"
-        },
-        {
-          "path": "games/lundey/wrangler.jsonc",
-          "symbol": "main"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        },
-        {
-          "path": "games/lundey/package.json",
-          "symbol": "scripts"
-        },
-        {
-          "path": "games/lundey/public/index.html",
-          "symbol": "script"
-        }
+        { "path": "games/lundey/README.md", "symbol": "Gobble Gobble" },
+        { "path": "games/lundey/wrangler.jsonc", "symbol": "name" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+        { "path": "games/lundey/package.json", "symbol": "scripts" },
+        { "path": "games/lundey/public/index.html", "symbol": "script" },
+        { "path": "games/lundey/docs/PROVENANCE.md", "symbol": "Provenance" }
       ],
       "links": [
-        {
-          "path": "games/lundey/README.md",
-          "label": "README"
-        },
-        {
-          "path": "games/lundey/.dev/component-diagram.json",
-          "label": "Component diagram"
-        },
-        {
-          "path": "games/lundey/.dev/deployment-diagram.json",
-          "label": "Deployment diagram"
-        },
-        {
-          "path": "games/lundey/.dev/decisions.json",
-          "label": "The open decision"
-        }
+        { "path": "games/lundey/README.md", "label": "README" },
+        { "path": "games/lundey/docs/RULES.md", "label": "Rules" },
+        { "path": "games/lundey/docs/PROVENANCE.md", "label": "Provenance" },
+        { "path": "games/lundey/.dev/component-diagram.json", "label": "Component diagram" },
+        { "path": "games/lundey/.dev/deployment-diagram.json", "label": "Deployment diagram" },
+        { "path": "games/lundey/.dev/blockers.json", "label": "What the first deploy waits for" }
       ]
     }
   ]

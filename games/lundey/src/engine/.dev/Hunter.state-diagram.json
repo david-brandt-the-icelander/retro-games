@@ -1,118 +1,77 @@
 {
   "$schema": "../../../../../Meta/Agents/Skills/describe-state-diagram/schema.json",
   "kind": "state",
-  "title": "Lundey hunter state diagram",
+  "title": "Gobble Gobble hunter state diagram",
   "folder": "games/lundey/src/engine",
-  "description": "Where one hunter is in its round. resetActors() makes all four afresh at the start of every burrow and after every caught puffin: the mink, the skua and the raven in the den with a wait each, and the fox alone already out, on the tile above the den's door. Hunters move only while the Game's phase is play, and stand still with everything else for HIT_STOP steps after a rout. The terns' time (Game.mob) belongs to the Game, not to a hunter: a feather mobs only the hunters that are out at that moment, so one in the den, on its way out or running home is left alone, and one that comes out while the terns are still about comes out as itself. Another feather while a hunter is mobbed leaves it mobbed and starts the terns' time again. While out, a fox, mink or skua also hunts and prowls in turn (Hunter.hunting, Hunter.mood), and the raven dives and rests (Hunter.dive, Hunter.diveRest); those are the self transitions on out.",
+  "description": "Where one hunter is in its round (Hunter.state). resetActors() makes all four afresh at the start of every level and after every lost puffin: the fox out, above the den's door, and the mink, the skua and the raven in the den, each keeping the eels it has counted on this level. Hunters move only while the Game's phase is play. Being mobbed by terns is not a state but a flag beside it, Hunter.scared: a feather sets it on every hunter that is not routed or entering (those in the den and leaving it included), and it is cleared for all when the terns' time (Game.fright) runs out, or for one hunter when it is routed. While out, a hunter also scatters or hunts with the Game's clock (Game.scattering) and, if mobbed, wanders at random; those change where it heads, not its state. A hunter that is out or leaving catches the puffin, or is routed, when the two are on the same tile.",
   "sources": [
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.moveHunter"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.puffinArrives"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.play"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.touch"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.choose"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.resetActors"
-    },
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.speedOf"
-    }
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "HunterState" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.releaseFromDen" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.hunterPixel" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.touch" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.startFright" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.resetActors" },
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.hunterSpeed" },
+    { "path": "games/lundey/src/engine/rules.ts", "symbol": "denEels" }
   ],
-  "machine": "Hunter.state (src/engine/game.ts)",
+  "machine": "Hunter.state (src/engine/game.ts, type HunterState)",
   "initialState": "den",
   "states": [
-    {
-      "id": "den",
-      "description": "Waiting in the den, still, while Hunter.wait counts down. The fox never starts here: it starts out."
-    },
-    {
-      "id": "leaving",
-      "description": "On the way out through the den's door at LEAVING_SPEED, by the shortest way to the tile above the door."
-    },
-    {
-      "id": "out",
-      "description": "In the tunnels, hunting in its own way at its own speed; the only state in which it catches the puffin. A raven in a dive is faster by DIVE_BONUS."
-    },
-    {
-      "id": "mobbed",
-      "description": "Mobbed by terns: at MOBBED_SPEED, taking at every tile the way that leads farthest from the puffin. Touching the puffin now routs it."
-    },
-    {
-      "id": "routed",
-      "description": "Routed: runs at ROUTED_SPEED by the shortest way back to the middle of the den, through the door, and touches nothing."
-    }
+    { "id": "den", "description": "Waiting in the den, bobbing up and down at DEN_SPEED (50%). The fox never starts here: it starts out." },
+    { "id": "leaving", "description": "On the way out at DEN_SPEED: across to the door's column (DOOR_X), then up through the door to DEN_DOOR_Y." },
+    { "id": "out", "description": "In the burrow: at each tile's middle it takes the open way, never back, nearest its target (Game.target), or a random way while mobbed. Its speed comes from the level's table: slower in a tunnel, slower still while mobbed, and the fox faster in its rush." },
+    { "id": "routed", "description": "Routed: runs at ROUTED_SPEED (160%) towards the tile above the den's door (DEN_DOOR_TILE), and touches nothing." },
+    { "id": "entering", "description": "Dropping back into the den at ROUTED_SPEED, to its middle (DEN_MIDDLE_Y)." }
   ],
   "transitions": [
     {
       "from": "den",
       "to": "leaving",
-      "trigger": "moveHunter(): the wait reaches 0"
+      "trigger": "releaseFromDen(): it is the next due out (mink, then skua, then raven) and its count is reached",
+      "guard": "its own count of eels for the level (denEels: on level 1 mink 0, skua 30, raven 60), or after a lost puffin the shared count (SHARED_DEN_EELS: 7, 17, 32)",
+      "action": "When the raven leaves on the shared count, the shared count ends (sharedCount = −1); when the raven leaves at all, the fox's rush may start again (rushOn = true)."
+    },
+    {
+      "from": "den",
+      "to": "leaving",
+      "trigger": "releaseFromDen(): the puffin has eaten nothing for denPatience(level) (4 s, 3 s from level 5)",
+      "guard": "it is the next due out",
+      "action": "The hunger count starts again (hungry = 0)."
     },
     {
       "from": "leaving",
       "to": "out",
-      "trigger": "moveHunter(): arrives on the tile above the den's door (GATE_TILE)"
+      "trigger": "hunterPixel(): reaches DEN_DOOR_Y on the door's column",
+      "action": "Faces left and moves one pixel left."
     },
     {
       "from": "out",
-      "to": "mobbed",
-      "trigger": "puffinArrives(): the puffin picks up a tern's feather",
-      "action": "Any dive is called off (dive = 0), and a hunter between two tiles turns round where it stands. For the Game: mob = mobSteps(level), chain = 0, emit feather."
-    },
-    {
-      "from": "mobbed",
-      "to": "out",
-      "trigger": "play(): the terns' time (Game.mob) reaches 0",
-      "action": "Emit mobEnd, once for all of them."
-    },
-    {
-      "from": "mobbed",
       "to": "routed",
-      "trigger": "touch(): comes within TOUCH of the puffin",
-      "action": "chain++; ROUT_POINTS × chain scored, with a popup; the game stands still for HIT_STOP steps; emit rout."
+      "trigger": "touch(): on the puffin's tile while mobbed",
+      "action": "scared = false; the Game holds still in its rout phase and scores the rout."
+    },
+    {
+      "from": "leaving",
+      "to": "routed",
+      "trigger": "touch(): on the puffin's tile while mobbed",
+      "action": "As from out."
     },
     {
       "from": "routed",
-      "to": "den",
-      "trigger": "moveHunter(): arrives at the middle of the den (DEN_MIDDLE)",
-      "action": "wait = DEN_REST; faces up."
+      "to": "entering",
+      "trigger": "hunterPixel(): at the middle of the tile above the door (row 12, column 13 or 14)"
+    },
+    {
+      "from": "entering",
+      "to": "leaving",
+      "trigger": "hunterPixel(): reaches the middle of the den",
+      "action": "It leaves again at once, no longer mobbed."
     },
     {
       "from": "out",
       "to": "out",
-      "trigger": "moveHunter(): the mood runs out",
-      "guard": "a fox, a mink or a skua",
-      "action": "hunting flips; mood = HUNT_STEPS for its kind when it starts to hunt, prowlSteps(kind, level) when it starts to prowl."
-    },
-    {
-      "from": "out",
-      "to": "out",
-      "trigger": "choose(): at the middle of a tile, the raven sees the puffin down a straight run of tunnel",
-      "guard": "the raven, not diving, and rested from its last dive",
-      "action": "dive = DIVE_STEPS; emit dive."
-    },
-    {
-      "from": "out",
-      "to": "out",
-      "trigger": "moveHunter(): the dive runs out",
-      "guard": "the raven, diving",
-      "action": "diveRest = DIVE_REST, counted down before it can dive again."
+      "trigger": "play(): the scatter-and-hunt clock moves to its next span, or a feather is eaten",
+      "action": "reverseAll(): it turns round where it is."
     }
   ]
 }

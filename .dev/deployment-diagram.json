@@ -144,6 +144,12 @@
       "description": "Gambit's database (games/chess/worker/schema.sql)."
     },
     {
+      "id": "db-lundey",
+      "name": "D1 gobble-gobble-scores",
+      "kind": "database",
+      "description": "Gobble Gobble's high-score table (games/lundey/worker/schema.sql). Created and seeded on 2026-11-30."
+    },
+    {
       "id": "w-snake",
       "name": "snake Worker",
       "kind": "process",
@@ -240,7 +246,7 @@
       "id": "w-lundey",
       "name": "lundey Worker",
       "kind": "process",
-      "description": "Lundey's Worker on icelander.net/games/lundey*, for every signed-in player; no database. Its own deployment diagram is in games/lundey/.dev."
+      "description": "Gobble Gobble's Worker (the game was called Lundey and keeps its address) on icelander.net/games/lundey*, for every signed-in player, with its public high-score table. Its own deployment diagram is in games/lundey/.dev."
     }
   ],
   "artifacts": [
@@ -456,7 +462,7 @@
     },
     {
       "id": "site-lundey",
-      "name": "Lundey's page and game",
+      "name": "Gobble Gobble's page and game",
       "source": "games/lundey/src/main.ts",
       "deployedTo": "edge",
       "description": "dist/games/lundey/: the page, its styles and its icon from public/, and game.js bundled from src/main.ts; served as static assets."
@@ -715,6 +721,12 @@
       "to": "accounts",
       "kind": "connects-to",
       "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:play."
+    },
+    {
+      "from": "w-lundey",
+      "to": "db-lundey",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
     }
   ]
 }
