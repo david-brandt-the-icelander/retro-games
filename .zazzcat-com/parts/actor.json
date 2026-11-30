@@ -227,7 +227,10 @@
         "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's deployment](games/kvardinn#deployment); [the phases of a game](games/kvardinn/src/engine#Game)).",
         "To join a Laumufarþegi game from a link someone shared, with just a name, and play its rounds on their own phone ([Laumufarþegi's use cases](games/laumufarthegi/web#use-case), `join-from-link`, `play-a-round`; [journeys](games/laumufarthegi#user-journey), `join-from-a-link`).",
         "To keep a Laumufarþegi game going when its host has gone ([use cases](games/laumufarthegi/web#use-case), `take-over-as-host`).",
-        "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`)."
+        "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`).",
+        "To climb King Kong's stages and put a run on its replay-checked high-score table ([King Kong's use cases](games/kong-climb/src/client#use-case), `play-and-enter-table`).",
+        "To play the single-player Godot games and keep a run on their shared tables of trusted scores: the ticket and score operations of [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation), [Thrustbound](games/thrustbound/worker#operation) and [MEG](games/meg/worker#operation).",
+        "To open the Advent calendar's window for the day, from 1 December, and watch its friend's animation ([the calendar's features](games/advent-calendar#feature))."
       ],
       "details": "Evidence: `games/rally/worker/index.ts` (`AUTH`, `gamePage`: the page and the score API need a sign-in to icelander.net with the `games:play` role), `games/rally/src/main.ts` (`start`, `joinMatch`), `games/rally/src/scores.ts` (`defaultName`)",
       "reach": [
@@ -276,7 +279,7 @@
     {
       "id": "visitor",
       "name": "Visitor",
-      "description": "Someone reading Gobble Gobble's public high-score page, without signing in.",
+      "description": "Someone reading a game's public high-score page, signed in or not.",
       "sources": [
         {
           "path": "games/lundey/worker/index.ts",
@@ -289,18 +292,53 @@
         {
           "path": "games/lundey/worker/scores-page.ts",
           "symbol": "scoresPage"
+        },
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/rally/worker/index.ts",
+          "symbol": "SCORES_PAGE"
         }
       ],
       "actorKind": "person",
       "goals": [
-        "To see Gobble Gobble's best scores, who got them and how far they got, without signing in: [Gobble Gobble's Worker use cases](games/lundey/worker#use-case), `read-the-table`; [journeys](games/lundey#user-journey), `read-the-table`."
+        "To see Gobble Gobble's best scores, who got them and how far they got, without signing in: [Gobble Gobble's Worker use cases](games/lundey/worker#use-case), `read-the-table`; [journeys](games/lundey#user-journey), `read-the-table`.",
+        "To see the best scores of the other games with a high-score table, without signing in: the `scores-page` operation of [Rally](games/rally/worker#operation), [Hivestorm](games/hivestorm/worker#operation), [Shatterbelt](games/shatterbelt/worker#operation), [Samosa](games/dictator/worker#operation), [King Kong](games/kong-climb/worker#operation), [MEG](games/meg/worker#operation), [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation) and [Thrustbound](games/thrustbound/worker#operation)."
       ],
-      "details": "Evidence: `games/lundey/worker/index.ts` (`default.fetch`: `/games/lundey/scores/` and `/games/lundey/api/scores` are answered before the sign-in is asked for; everything else needs a sign-in to icelander.net with the role `games:play`), `games/lundey/worker/config.ts` (`SCORES_PAGE`), `games/lundey/worker/scores-page.ts` (`scoresPage`)",
+      "details": "Evidence: `games/lundey/worker/index.ts` (`default.fetch`: `/games/lundey/scores/` and `/games/lundey/api/scores` are answered before the sign-in is asked for; everything else needs a sign-in to icelander.net with the role `games:play`), `games/lundey/worker/config.ts` (`SCORES_PAGE`), `games/lundey/worker/scores-page.ts` (`scoresPage`) The other games' Workers do the same for their own `scores/` pages (for example `games/kong-climb/worker/handler.ts`, `handle`; `games/rally/worker/index.ts`, `SCORES_PAGE`).",
       "reach": [
-        "A web browser at icelander.net/games/lundey/scores/, from the game's HIGH SCORES link or a link someone shared. The code knows nothing about them: the page is the same for everyone and asks for no cookie."
+        "A web browser at a game's scores/ page (for example icelander.net/games/lundey/scores/ or icelander.net/games/recreations/arcade/kong-climb/scores/), from the game's HIGH SCORES link or a link someone shared. The Workers answer these pages before they look at the sign-in, so the page is the same for everyone."
       ],
       "notToBeConfusedWith": [
         "The [Player](.#actor/player), who is signed in to icelander.net with `games:play`, plays the game and signs the table. A player who opens the scores page is a visitor to it, and the Worker does not tell them apart there; a visitor who follows the page's link to play is sent to sign in first."
+      ]
+    },
+    {
+      "id": "calendar-developer",
+      "name": "Calendar developer",
+      "description": "A person who holds `games:advent-calendar-dev` and works on the Advent calendar: they can open every window before its date and make the calendar forget the opened ones.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "developer"
+        },
+        {
+          "path": "games/advent-calendar/README.md",
+          "symbol": "Dates"
+        }
+      ],
+      "actorKind": "person",
+      "details": "Evidence: `games/advent-calendar/worker/index.ts` (holders of `games:advent-calendar-dev` are developers; `me.json` tells the page so, and a window's backdrop is sent to anyone else only from its day in December), `games/advent-calendar/README.md` (`Dates`: the preview switch and \"Close and forget all the windows\" are shown only to developers).",
+      "goals": [
+        "To see and check every window before its date, and start the calendar afresh: [the calendar's features](games/advent-calendar#feature), `developer-tools`."
+      ],
+      "reach": [
+        "The calendar's page at icelander.net/games/fresh/advent-calendar/, signed in to icelander.net with `games:advent-calendar` and `games:advent-calendar-dev`."
+      ],
+      "notToBeConfusedWith": [
+        "The [Player](.#actor/player), who opens the day's window: the Worker tells them apart only by the developer role. Not the [Owner](.#actor/owner), who grants the role at icelander.net/private/admin."
       ]
     }
   ],
@@ -416,6 +454,10 @@
     {
       "ref": ".github#decisions",
       "relationship": "Open decisions waiting on the owner."
+    },
+    {
+      "ref": "games/advent-calendar#feature",
+      "relationship": "Serves the player and the calendar developer."
     }
   ]
 }
