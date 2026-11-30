@@ -1,18 +1,18 @@
 {
   "$schema": "../../../Meta/Agents/Knowledge/schemas/folder.schema.json",
   "kind": "folder",
-  "title": "Kong Climb",
+  "title": "King Kong",
   "folder": "games/kong-climb",
   "entities": [
     {
       "id": "folder",
-      "title": "Kong Climb",
-      "summary": "A recreation of the 1981 arcade climber for the browser, desktop and phone: dodge an ape's barrels, pies, springs and fireballs across four stages and reach the captive. It keeps the original's rules and feel and draws everything itself.",
-      "purpose": "Holds the whole game: the rules engine in src/engine, the canvas page, sound and input in src/client, the page and stylesheet in public/, the Worker that serves them to invited players in worker/, and the tests in test/. It is one npm project and one Cloudflare Worker, and is listed in the Recreations group on icelander.net/games.",
+      "title": "King Kong",
+      "summary": "An arcade climber after the 1981 original, for the browser on desktop and phone: four kinds of stage in the original's order, played by the original's rules, with this game's own characters, layouts, art, sound and text, and a shared high-score table checked by replaying every game. The folder keeps the game's first name, Kong Climb.",
+      "purpose": "Holds the whole game: the rules engine in src/engine, the canvas page, art, sound, input and name entry in src/client, the page and stylesheet in public/, the Worker that serves them and keeps the high-score table in worker/, the rules, design and provenance in docs/, and the tests in test/. It is one npm project and one Cloudflare Worker with one D1 database, and is listed in the Recreations group on icelander.net/games.",
       "boundaries": [
-        "The sign-in is icelander.net's; the Worker checks it with the shared library in vendor/icelander-auth/, never edited here, and serves nothing to an account without games:play, which every signed-in player holds.",
-        "The game runs wholly in the browser: no server state, no high-score table (the best score is kept in the browser's localStorage). Nothing is loaded from outside the origin.",
-        "Sprites, sounds, stage layouts, names and text are written for this game. Only the rules and the feel of the original are kept."
+        "The sign-in is icelander.net's; the Worker checks it with the shared library in vendor/icelander-auth/, never edited here, and serves the game only to accounts with games:play, which every signed-in player holds. Only the high-score table (its page and GET api/scores) is public.",
+        "The browser never reports a score: the server replays the recorded controls from the seed it issued, so the engine must stay deterministic (src/engine draws random numbers only from its Rng and uses plain arithmetic).",
+        "Characters, sprites, sounds, stage layouts and text are written for this game; only the rules, numbers and feel of the original are kept (docs/PROVENANCE.md)."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -23,6 +23,10 @@
         {
           "path": "games/kong-climb/wrangler.jsonc",
           "symbol": "kong-climb"
+        },
+        {
+          "path": "games/kong-climb/docs/PROVENANCE.md",
+          "symbol": "Provenance"
         }
       ]
     }

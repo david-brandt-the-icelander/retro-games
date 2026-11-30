@@ -17,3 +17,4 @@ canvas { image-rendering: pixelated; background: #000; touch-action: none; outli
 .jump { width: 6rem; height: 6rem; border-radius: 50% !important; background: #8a1f27 !important; }
 .jump.down { background: #d23a43 !important; }
 @media (pointer: coarse) { #pad { display: flex; } #help { display: none; } }
+#help .about { color: #6b7385; }

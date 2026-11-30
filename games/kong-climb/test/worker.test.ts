@@ -1,4 +1,4 @@
-// The Kong Climb Worker (worker/handler.ts): who may fetch what.
+// The King Kong Worker (worker/handler.ts): who may fetch what.
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { checkVendored } from "../../../vendor/icelander-auth/check.mjs";
@@ -8,7 +8,7 @@ import { handle, type Env } from "../worker/handler";
 const ORIGIN = "https://icelander.net";
 
 const FILES: Record<string, { body: string; type: string }> = {
-  "/": { body: "<!doctype html><title>Kong Climb</title>", type: "text/html" },
+  "/": { body: "<!doctype html><title>King Kong</title>", type: "text/html" },
   "/kong.js": { body: "js", type: "text/javascript" },
 };
 

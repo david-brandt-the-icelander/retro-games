@@ -2,7 +2,7 @@
   "name": "kong-climb",
   "version": "1.0.0",
   "private": true,
-  "description": "Kong Climb: a recreation of the 1981 arcade climber. Dodge the ape's barrels, climb four stages and rescue the captive.",
+  "description": "King Kong: an arcade climber after the 1981 original. Jump the ape's drums, climb four kinds of stage and rescue the photographer; a replay-checked high-score table.",
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit",
