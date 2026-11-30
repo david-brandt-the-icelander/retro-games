@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../Meta/Agents/Knowledge/schemas/runbooks.schema.json",
+  "kind": "runbooks",
+  "title": "Deep Claim runbooks",
+  "folder": "games/deep-claim",
+  "entities": [
+    {
+      "id": "set-up-database",
+      "title": "Set up the high-score database",
+      "summary": "The D1 database deep-claim-scores is new: worker/schema.sql is its first migration, applied once.",
+      "purpose": "setup",
+      "when": "Once, before the first deploy that serves the high-score API (or for a fresh local copy).",
+      "steps": [
+        "cd games/deep-claim",
+        "Locally: npx wrangler d1 execute deep-claim-scores --local --file worker/schema.sql",
+        "Production, only when the owner asks: follow docs/database-migrations.md (wrangler whoami, a time-travel bookmark), then npx wrangler d1 execute deep-claim-scores --remote -y --file worker/schema.sql",
+        "Acknowledge it in the pull request's description, as the Database migration check asks"
+      ],
+      "verify": "npx wrangler d1 execute deep-claim-scores --remote --command \"SELECT name FROM sqlite_master\" lists runs, scores and scores_by_score.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "games/deep-claim/worker/schema.sql",
+          "symbol": "runs"
+        },
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Applying it to production"
+        }
+      ]
+    },
+    {
+      "id": "change-database",
+      "title": "Change the database",
+      "summary": "A schema change is a migration applied by hand before merging.",
+      "purpose": "operate",
+      "when": "worker/schema.sql has to change.",
+      "steps": [
+        "Add games/deep-claim/worker/migrations/NNNN-what-it-does.sql, numbered from 0002 (schema.sql is the first), with a comment saying why",
+        "Make the same change in worker/schema.sql",
+        "Try it locally: npx wrangler d1 execute deep-claim-scores --local --file worker/migrations/<file>",
+        "Apply it to production before merging, and say so in the pull request's description"
+      ],
+      "verify": "The Database migration check passes.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Writing a migration"
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,12 @@
 class_name Main
 extends Node2D
 ## Game flow: title → shafts → victory or game over → best hauls → title. Owns oxygen, fuel refills, the collapse timer,
-## lighting, bloom, camera shake, audio and the HUD.
+## lighting, bloom, camera shake, audio and the HUD. In the browser, a run's haul can also go on the shared table
+## (Online): the game-over and victory screens ask for a name, send it, and show the place it got.
 
 enum State { TITLE, PLAYING, DYING, COMPLETE, PAUSED, GAMEOVER, WON, SCORES }
+## The shared table at the end of a run: nothing to do, asking for a name, sending, saved, or not saved.
+enum Net { OFF, ENTRY, SENDING, DONE, FAILED }
 
 const START_LIVES := 3
 const OXYGEN_TIME := 40.0      # seconds of air in the suit
@@ -40,6 +43,14 @@ var _refuel_t := 0.0
 var _rumble_t := 3.0
 var _autotest := false
 var _autotest_t := 0.0
+var online: Online
+var net := Net.OFF
+var net_rank := 0              # this run's place on the shared table, once saved
+var net_name := ""             # the name it was saved under
+var net_top: Array = []        # the shared table's best ten: {"name", "score", "shaft"}
+var _net_shaft := 1            # the shaft this run reached, as the table records it
+var name_box: HBoxContainer
+var name_edit: LineEdit
 
 
 func _ready() -> void:
@@ -75,6 +86,8 @@ func _ready() -> void:
 
 	sfx = Sfx.new()
 	add_child(sfx)
+	online = Online.new()
+	add_child(online)
 
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -84,6 +97,7 @@ func _ready() -> void:
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(hud)
 	_add_touch_controls(layer)
+	_add_name_entry(layer)
 	fade = ColorRect.new()
 	fade.color = Color(0, 0, 0, 1)
 	fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -185,6 +199,7 @@ func _set_attract(on: bool) -> void:
 
 func _back_to_title() -> void:
 	state = State.TITLE
+	_net_reset()
 	_load_level(0)
 	_set_attract(true)
 
@@ -195,6 +210,8 @@ func _start_game() -> void:
 	cleared = 0
 	miner_bonus = 0
 	last_rank = -1
+	_net_reset()
+	online.new_run()
 	sfx.play("start")
 	await _fade_to(1.0)
 	_load_level(0)
@@ -250,8 +267,10 @@ func _process(delta: float) -> void:
 				get_tree().paused = false
 				level._kill("CLAIM ABANDONED")
 		State.GAMEOVER, State.WON:
-			if (_pressed("start") or _pressed("jump")) and _input_lock <= 0.0:
-				if last_rank >= 0:
+			if net == Net.ENTRY or net == Net.SENDING:
+				pass  # the name entry has the keys; Enter saves, Esc skips (_input)
+			elif (_pressed("start") or _pressed("jump")) and _input_lock <= 0.0:
+				if last_rank >= 0 or not net_top.is_empty():
 					state = State.SCORES
 					_input_lock = 0.4
 					sfx.play("pickup", 1.2)
@@ -391,6 +410,7 @@ func _on_killed(reason: String) -> void:
 		state = State.GAMEOVER
 		_set_attract(true)
 		_record_score()
+		_offer_online(level_index + 1)
 		sfx.play("over")
 		_input_lock = 1.0
 		banner_t = 0.0
@@ -429,6 +449,7 @@ func _on_exit() -> void:
 		_set_attract(true)
 		state = State.WON
 		_record_score()
+		_offer_online(Levels.DATA.size())
 		_input_lock = 1.0
 		banner_t = 0.0
 	else:
@@ -475,6 +496,129 @@ func _record_score() -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_var(scores)
+
+
+# ------------------------------------------------------------------ the shared table
+
+## The name entry on the game-over and victory screens: a text box and Save and Skip buttons, hidden until a
+## run ends in the browser with a ticket and a haul. Hud draws the words around it.
+func _add_name_entry(layer: CanvasLayer) -> void:
+	var box_style := func(bg: Color, edge: Color) -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = bg
+		sb.border_color = edge
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+		sb.content_margin_top = 4
+		sb.content_margin_bottom = 4
+		return sb
+	var gold := Color(0.95, 0.8, 0.45)
+	name_box = HBoxContainer.new()
+	name_box.add_theme_constant_override("separation", 12)
+	name_box.position = Vector2(394, 450)
+	name_box.size = Vector2(492, 42)
+	name_box.visible = false
+	name_edit = LineEdit.new()
+	name_edit.custom_minimum_size = Vector2(250, 42)
+	name_edit.max_length = Online.NAME_MAX
+	name_edit.placeholder_text = "Your name"
+	name_edit.add_theme_font_size_override("font_size", 22)
+	name_edit.add_theme_color_override("font_color", Color(0.95, 0.95, 1.0))
+	name_edit.add_theme_color_override("caret_color", gold)
+	name_edit.add_theme_stylebox_override("normal", box_style.call(Color(0.04, 0.04, 0.08, 0.95), Color(0.45, 0.45, 0.55)))
+	name_edit.add_theme_stylebox_override("focus", box_style.call(Color(0.04, 0.04, 0.08, 0.95), gold))
+	name_box.add_child(name_edit)
+	for b in [["SAVE", _net_save], ["SKIP", _net_skip]]:
+		var btn := Button.new()
+		btn.text = b[0]
+		btn.custom_minimum_size = Vector2(105, 42)
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.add_theme_font_size_override("font_size", 20)
+		btn.add_theme_color_override("font_color", gold if b[0] == "SAVE" else Color(0.75, 0.78, 0.9))
+		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.8))
+		btn.add_theme_stylebox_override("normal", box_style.call(Color(0.08, 0.07, 0.1, 0.95), Color(0.45, 0.45, 0.55)))
+		btn.add_theme_stylebox_override("hover", box_style.call(Color(0.14, 0.12, 0.1, 0.95), gold))
+		btn.add_theme_stylebox_override("pressed", box_style.call(Color(0.2, 0.16, 0.08, 0.95), gold))
+		btn.pressed.connect(b[1])
+		name_box.add_child(btn)
+	layer.add_child(name_box)
+
+
+func _net_reset() -> void:
+	net = Net.OFF
+	net_rank = 0
+	net_top = []
+	if name_box:
+		name_box.visible = false
+
+
+## At the end of a run: asks for a name when the haul can go on the shared table.
+func _offer_online(shaft: int) -> void:
+	_net_shaft = clampi(shaft, 1, Levels.DATA.size())
+	if not online.enabled or online.ticket == "" or score <= 0:
+		net = Net.OFF
+		return
+	net = Net.ENTRY
+	name_box.position.y = 452.0 if state == State.GAMEOVER else 538.0
+	name_edit.text = Online.load_name()
+	name_box.visible = true
+	if not DisplayServer.is_touchscreen_available():
+		name_edit.grab_focus()
+		name_edit.select_all()
+
+
+func _net_save() -> void:
+	if net != Net.ENTRY:
+		return
+	var who := Online.clean_name(name_edit.text)
+	if who != "":
+		Online.save_name(who)
+	name_box.visible = false
+	name_edit.release_focus()
+	net = Net.SENDING
+	var r: Dictionary = await online.submit(who, score, _net_shaft)
+	if net != Net.SENDING:
+		return
+	_input_lock = 0.4
+	if not r.ok:
+		net = Net.FAILED
+		return
+	net = Net.DONE
+	net_rank = int(r.rank)
+	net_name = str(r.name)
+	sfx.play("pickup", 1.2)
+	net_top = await online.top()
+
+
+func _net_skip() -> void:
+	if net != Net.ENTRY:
+		return
+	name_box.visible = false
+	name_edit.release_focus()
+	net = Net.OFF
+	_input_lock = 0.4
+
+
+## Enter (or the gamepad's A) saves and Esc (or B) skips while the name entry is up, ahead of the text box.
+func _input(event: InputEvent) -> void:
+	if net != Net.ENTRY or not event.is_pressed() or event.is_echo():
+		return
+	if event is InputEventKey:
+		var k: Key = (event as InputEventKey).physical_keycode
+		if k == KEY_ENTER or k == KEY_KP_ENTER:
+			get_viewport().set_input_as_handled()
+			_net_save()
+		elif k == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_net_skip()
+	elif event is InputEventJoypadButton:
+		var b := (event as InputEventJoypadButton).button_index
+		if b == JOY_BUTTON_A or b == JOY_BUTTON_START:
+			_net_save()
+		elif b == JOY_BUTTON_B:
+			_net_skip()
 
 
 # ------------------------------------------------------------------ headless smoke test

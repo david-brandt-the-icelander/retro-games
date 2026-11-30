@@ -12,7 +12,7 @@ An original single-screen platformer in the spirit of the 8-bit cavern games, ma
 - Every shaft is **collapsing**. Cracks spread, grit falls, then rocks drop (a dust trickle warns where). When the timer reaches zero the shaft caves in, buggy or not. Time left over pays a bonus.
 - Ore is mostly **rare earths** (Nd, Dy, Tb, Eu) and **precious metals** (Pt, Pd, Ir, Rh, Au), with some **spacecraft building materials** (Ti, Al, nickel-iron), each worth its own credits.
 - Hazards: crystal shards, crumbling ledges, conveyors, crawler bots, security drones and proximity mines. The buggy is armoured; your suit isn't.
-- Twenty shafts, three miners. Clear the last shaft for the victory page (each miner still alive pays a bonus of 1,000 credits), then the table of best hauls. Losing your last miner also ends on the table when the haul earns a place. The ten best hauls are kept in the browser.
+- Twenty shafts, three miners. Clear the last shaft for the victory page (each miner still alive pays a bonus of 1,000 credits), then the table of best hauls. Losing your last miner also ends on the table when the haul earns a place. The ten best hauls are kept in the browser, and in the browser a haul can also go on the shared table, under a name you choose (see High scores).
 
 | Action | Keyboard | Gamepad | Touch |
 |---|---|---|---|
@@ -33,17 +33,33 @@ godot/                  the game (Godot 4.7, GDScript, Compatibility renderer fo
   scripts/player.gd     the miner: movement, jump, jetpack
   scripts/buggy.gd      the buggy: driving, refills, cargo
   scripts/guardian.gd   crawler bots, drones and mines
+  scripts/online.gd     the shared high-score table: a ticket per run, the name entry's name, sending the haul, the best ten
   scripts/hud.gd, background.gd, fx.gd, sfx.gd   HUD and screens, backdrop, lights and particles, synthesised sound
-  tests/                headless tests: every shaft loads; cave-in and suffocation kill; the whole game can be won
+  tests/                headless tests: every shaft loads; cave-in and suffocation kill; the whole game can be won;
+                        the shared table's names and request body, and no requests outside the browser
   web_shell/shell.html  the page the web export runs in
 web/                    boot.js (starts the engine), shell.css, favicon.svg, _headers (Content-Security-Policy)
-worker/index.ts         the Cloudflare Worker: the page for signed-in players, the engine joined from its parts
+worker/index.ts         the Cloudflare Worker: the page for signed-in players, the engine joined from its parts, the score API
+worker/scores.ts        the shared table in D1: tickets, the plausibility bound, names, the best scores
+worker/scores-page.ts   the public page /games/retro/deep-claim/scores/, in icelander.net's look (worker/look.ts)
+worker/schema.sql       the D1 database deep-claim-scores, fresh (its first migration)
+test/                   the Worker's tests (node:test), D1 stood in for by an in-memory fake
 tools/levels_build.py   writes godot/scripts/levels.gd and checks every ore can be reached from the buggy's lane
 ```
 
-- **No server state.** The Worker only checks the sign-in (`games:play`, through `vendor/icelander-auth`) and serves the files. There is no database and no high-score table on the server.
+- **The sign-in.** The Worker checks icelander.net's sign-in (`games:play`, through `vendor/icelander-auth`) for the page and for sending scores, and serves the files.
 - **The engine file.** Godot's WebAssembly engine is 39.5 MB and Cloudflare serves static files of at most 25 MiB, so the build stores it as `index.wasm.0` and `index.wasm.1`, and the Worker streams them back as one `index.wasm`.
 - **Glow.** The web build uses the Compatibility renderer, which has no 2D bloom; the desktop editor with Forward+ shows the HDR glow the colours are written for.
+
+## High scores
+
+The game keeps the ten best hauls of each browser on the device (`user://deep_claim.save`), as before. In the browser it also takes part in a shared, public table on the server, like MEG's:
+
+- **When a run starts**, the game asks the Worker for a ticket (`POST /games/retro/deep-claim/api/run` → `{ id }`) without waiting for it.
+- **When the run ends** with a haul and a ticket, the game-over or victory screen asks for a name (at most 12 letters, digits, spaces and `. ' _ -`; the last one used is prefilled, kept in `user://deep_claim_name.cfg`). Enter, the gamepad's A or SAVE sends it; Esc, B or SKIP doesn't. The game posts `{ id, name, score, shaft }` to `POST .../api/score` and shows the place it got (`{ score, rank, name }`), then the best ten (`GET .../api/scores`) beside this device's table. A request that fails, or takes more than 12 s, just says the haul couldn't be saved.
+- **The public page** `https://icelander.net/games/retro/deep-claim/scores/` shows the best 25 in icelander.net's look. `GET .../api/scores` returns the best ten as `{ scores: [{ name, score, shaft, created }] }`; both are open to anyone. Getting a ticket and sending a score need the sign-in (`games:play`).
+- **The trust trade-off.** The Godot simulation can't be replayed on the server, so, unlike the TypeScript games, a score is trusted from the browser within limits the server checks (`worker/scores.ts`): a ticket is issued by the server, used once, and expires after a day; the run must have lasted at least 5 s; and the score must be one the run's time and the shaft it reached could earn: ore at most 600 credits a second and 8,000 a shaft attempt (the shaft reached plus two more for lost miners), plus 1,500 collapse bonus for each shaft and 3,000 for the miners. A determined cheater can still send a plausible score; the owner accepted that (`.dev/decisions.json`, `trusted-scores`).
+- **The database** is the D1 database `deep-claim-scores` (binding `DB`): `runs` (the tickets) and `scores` (name, score, shaft reached, time), described by `worker/schema.sql`. It is new, so `schema.sql` is its first migration; later changes go in `worker/migrations/`, numbered from `0002` (`docs/database-migrations.md` at the repository root). Desktop and headless runs make no requests.
 
 ## Develop
 
@@ -55,6 +71,7 @@ npm test                 # the Worker
 npm run test:godot       # the game, headless
 npm run levels           # rebuild the shaft maps after editing tools/levels_build.py
 npm run dev              # exports the game, then wrangler dev at http://localhost:8787/games/retro/deep-claim/
+npx wrangler d1 execute deep-claim-scores --local --file worker/schema.sql   # once, for npm run dev's local table
 ```
 
 Open `godot/project.godot` in the editor to play it on the desktop.
@@ -72,4 +89,4 @@ Row 19 must be a continuous floor and rows 17–18 free of rock, so the buggy ca
 
 ## Deploy
 
-Nothing deploys from GitHub any more: the owner deploys it from their own machine by running `npm run deploy` in this folder (tests, the Godot export, then `wrangler deploy`), with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. Pull requests are still tested and built by CI (`game.yml` lists it among the Godot games, which get Godot 4.7.2 and its web templates). The Worker `deep-claim` takes the route `icelander.net/games/retro/deep-claim*`, ahead of the games hub's `icelander.net/games/*`. It needs no secrets and no database. The game is listed on icelander.net/games from `site/games.json` in the icelander.net repository.
+Nothing deploys from GitHub any more: the owner deploys it from their own machine by running `npm run deploy` in this folder (tests, the Godot export, then `wrangler deploy`), with Godot 4.7.2 and its web export templates installed and wrangler logged in to icelander.net's Cloudflare account. Pull requests are still tested and built by CI (`game.yml` lists it among the Godot games, which get Godot 4.7.2 and its web templates). The Worker `deep-claim` takes the route `icelander.net/games/retro/deep-claim*`, ahead of the games hub's `icelander.net/games/*`. It needs no secrets. Its D1 database `deep-claim-scores` was created ahead of the first deploy with a high-score table; a fresh one is set up once with `npx wrangler d1 execute deep-claim-scores --remote --file worker/schema.sql`, and changed only through migrations, by hand, before the pull request that needs them is merged. The game is listed on icelander.net/games from `site/games.json` in the icelander.net repository.
