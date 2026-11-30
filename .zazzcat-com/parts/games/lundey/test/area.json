@@ -1,0 +1,57 @@
+{
+  "kind": "area",
+  "title": "Tests",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Tests",
+      "summary": "The node:test suites for the game, recording and replay, the art and font, and the Worker.",
+      "purpose": "Checks the game without a browser: build.mjs --test bundles each *.test.ts into dist-test/, and npm test runs them after the type-check. game.test.ts checks the burrow and plays the engine step by step; replay.test.ts records games the autopilot plays and replays them, and checks name cleaning; art.test.ts checks the pictures and the font and guards against the original's names; worker.test.ts calls the Worker's handler with stand-ins for the login service, the static assets and D1. helpers.ts records a whole autopilot game the way the page does, for the replay and Worker tests.",
+      "boundaries": [
+        "What each suite checks is recorded in the verification files of the folders it checks: src/engine, src, src/ui, worker, and the game's root for the names guard.",
+        "Nothing here runs the page, the drawing, the controls or the sound (games/lundey/src#verification, page-by-eye)."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/build.mjs",
+          "symbol": "--test"
+        },
+        {
+          "path": "games/lundey/package.json",
+          "symbol": "scripts.test"
+        },
+        {
+          "path": "games/lundey/test/helpers.ts",
+          "symbol": "playRecorded"
+        },
+        {
+          "path": "games/lundey/test/worker.test.ts",
+          "symbol": "fakeEnv"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": "games/lundey/src/engine#verification",
+          "relation": "relates-to"
+        },
+        {
+          "ref": "games/lundey/src#verification",
+          "relation": "relates-to"
+        },
+        {
+          "ref": "games/lundey/src/ui#verification",
+          "relation": "relates-to"
+        },
+        {
+          "ref": "games/lundey/worker#verification",
+          "relation": "relates-to"
+        },
+        {
+          "ref": "games/lundey#verification",
+          "relation": "relates-to"
+        }
+      ]
+    }
+  ]
+}

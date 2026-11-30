@@ -1,0 +1,271 @@
+{
+  "kind": "feature",
+  "title": "UI features",
+  "description": "What the player sees, hears and plays with.",
+  "sources": [
+    {
+      "path": "games/lundey/src/ui/render.ts",
+      "symbol": "Renderer.draw"
+    },
+    {
+      "path": "games/lundey/src/ui/input.ts",
+      "symbol": "Controls"
+    },
+    {
+      "path": "games/lundey/src/ui/sound.ts",
+      "symbol": "Sound.play"
+    }
+  ],
+  "entities": [
+    {
+      "id": "controls",
+      "name": "Keyboard, swipes, on-screen buttons or a gamepad",
+      "description": "Four ways to steer the puffin, start, pause and sign the table.",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.read"
+        }
+      ],
+      "behavior": "The arrow keys or W, A, S and D point the puffin; Enter, Space or the numeric Enter starts; P or Escape pauses; M turns the sound on or off. On a touch screen a swipe anywhere on the game's screen points, and a turn can follow without lifting the finger; a touch that goes nowhere is a tap, which starts. The on-screen buttons point, start and pause. On the first connected gamepad the d-pad or left stick points, A starts, and Start pauses during a game and starts one otherwise. Controls.read hands the page everything pressed since the last step and forgets it. While the page has set onKey (the name entry), typed characters, the arrows, Backspace, Enter and Escape go to the name instead, a swipe or the cross moves through the letters, a tap or PLAY finishes and PAUSE skips.",
+      "outcome": "The game plays on a desktop, a phone or a tablet, and with a controller, without a setting to choose between them, and a name can be signed on any of them.",
+      "constraints": [
+        "A way is sent once, when it is chosen: the puffin remembers it.",
+        "Keys pressed with Ctrl, Alt or the Meta (Command) key are left to the browser, and a held key's repeats do not start or pause again.",
+        "A swipe counts once the finger has moved 14 CSS pixels.",
+        "Only the first connected gamepad is read; the stick points past six tenths of its travel."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.bindButton"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.readGamepad"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.entryKey"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "Controls.read"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "KEYS"
+        },
+        {
+          "path": "games/lundey/src/ui/input.ts",
+          "symbol": "SWIPE"
+        }
+      ]
+    },
+    {
+      "id": "arcade-screen",
+      "name": "A 224 × 288 arcade screen in pixel art",
+      "description": "The game drawn as an upright arcade screen, pixel by pixel, from pictures made for it.",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.draw"
+        },
+        {
+          "path": "games/lundey/src/ui/art.ts",
+          "symbol": "PALETTE"
+        }
+      ],
+      "behavior": "Renderer.draw paints a night sea, three rows at the top (1UP and the score, HIGH SCORE, and the level during a game), the board of green turf with bright edges, and two rows at the bottom (reserve puffins, and the treats of this level and the six before it). On the board: silver sand eels, blinking feathers, the treat under the den, the puffin waddling and gobbling as it moves, and the hunters side on, mirrored to face the way they go. A mobbed hunter is pale mint with an arctic tern hovering over it, and flashes white before the terns leave; a routed one is a cloud of dust running home. Points show where they were won. GET SET!, GAME OVER, PAUSED and DEMO - PRESS ENTER are written over the board; a cleared board's turf flashes white; a caught puffin tumbles in three pictures.",
+      "outcome": "The player can tell at a glance what each hunter is, which can be routed and when the terns are about to leave.",
+      "constraints": [
+        "Every picture is a pixel map of at most 16 × 16 in the 16 colours of PALETTE; there are no image files.",
+        "The page scales the canvas with nearest-neighbour sampling (games/lundey/src#feature, steady-loop).",
+        "A demo shows no score of its own and no reserve puffins."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.draw"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.hud"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.board"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.actors"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.hunter"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.messages"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.footer"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "paintTurf"
+        },
+        {
+          "path": "games/lundey/src/ui/art.ts",
+          "symbol": "HUNTERS"
+        },
+        {
+          "path": "games/lundey/src/ui/art.ts",
+          "symbol": "TERN"
+        },
+        {
+          "path": "games/lundey/src/ui/art.ts",
+          "symbol": "DUST"
+        },
+        {
+          "path": "games/lundey/src/ui/font.ts",
+          "symbol": "glyph"
+        }
+      ]
+    },
+    {
+      "id": "title-table-and-entry",
+      "name": "The title, the table and the name entry",
+      "description": "The screens between games.",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.title"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.tableScreen"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.entryScreen"
+        }
+      ],
+      "behavior": "The title shows GOBBLE GOBBLE in large letters, a puffin waddling across eating a row of eels, the four hunters one by one with their names (Refur the fox, Minkur the mink, Skúmur the skua written SKUMUR, Hrafn the raven) and how each hunts, the points for an eel, a feather and treats, PRESS ENTER OR TAP and the extra puffin at 10,000. The table screen, BEST PUFFINS, lists the top ten names, scores and levels, or says the table is offline or has no scores yet. The name entry says WHAT A GOBBLE!, the score, and SIGN THE TABLE with ten letter slots and a blinking cursor; then CHECKING YOUR GAME..., then the name and its place on the table, or that the table could not be reached.",
+      "outcome": "Between games a player learns the cast, sees the scores to beat, and puts their own name up.",
+      "constraints": [
+        "Names are drawn in capitals, at most ten characters."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.title"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.logo"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.tableScreen"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.entryScreen"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "View"
+        }
+      ]
+    },
+    {
+      "id": "interludes",
+      "name": "Three interlude scenes",
+      "description": "Short scenes on the cliff top while the Game is in its interlude phase.",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.interlude"
+        }
+      ],
+      "behavior": "Scene 0: the puffin flies home with a beak full of eels and its puffling pops out of the burrow for them (SUPPER IS SERVED). Scene 1: the skua dives after the puffin, which drops into its burrow, and hits the turf (MIND THE TURF). Scene 2: the raven struts after an eel and a wave rolls in over it (ALL WASHED UP).",
+      "outcome": "A short reward between levels, in the game's own story.",
+      "constraints": [
+        "Each lasts the interlude phase's 360 steps; the engine decides which plays (games/lundey/src/engine#feature, interludes)."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.interlude"
+        }
+      ]
+    },
+    {
+      "id": "made-sounds",
+      "name": "Tunes and sounds made on the fly",
+      "description": "Every game event has a sound, made with Web Audio; there are no sound files.",
+      "sources": [
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.play"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.background"
+        }
+      ],
+      "behavior": "Sound.play turns a game event into a tune or an effect: a shanty-like start tune with a bass line, a two-note gulp that alternates for eels, a rising call for a feather, a sweep for a rout, notes for a treat appearing and being taken, a fanfare for an extra puffin, a tumbling warble and a bump for the fall, a short tune for a cleared level, a reel for an interlude and a falling phrase for game over. Sound.background, called every step, keeps one hum going while playing: the sea's low pulse, quicker as the eels run out; a high wavering tern cry while the terns mob; a fast trill while a routed hunter runs home.",
+      "outcome": "The player hears what happened, and how close the level is to done, without looking away from the puffin.",
+      "constraints": [
+        "Nothing plays until the player first presses a key, touches the screen or uses the gamepad, as browsers require (Sound.unlock).",
+        "Nothing plays while Sound.on is false, or in a browser without Web Audio; the page plays no event sounds during a demo."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.play"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.background"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "Sound.unlock"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "START_TUNE"
+        },
+        {
+          "path": "games/lundey/src/ui/sound.ts",
+          "symbol": "REEL"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/lundey/src/engine#feature",
+      "relationship": "The game these draw, sound and control."
+    },
+    {
+      "ref": "games/lundey/src#feature",
+      "relationship": "What the page adds: the loop, the attract cycle, the table, the sound setting."
+    },
+    {
+      "ref": "games/lundey/src#use-case",
+      "relationship": "The use cases the controls and the screens serve."
+    }
+  ]
+}

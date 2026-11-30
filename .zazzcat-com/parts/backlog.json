@@ -1,0 +1,103 @@
+{
+  "kind": "backlog",
+  "title": "Repository backlog",
+  "entities": [
+    {
+      "id": "root-views",
+      "title": "The repository's vision, stakeholders and roadmap",
+      "summary": "The root's .dev has its diagrams, glossary and references, but the explorer's Direction group stays empty until the owner states what the repository is for.",
+      "type": "chore",
+      "acceptanceCriteria": [
+        "vision.json, stakeholders.json and roadmap.json in the root's .dev, written from what the owner states, with the owner as origin."
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "Owner",
+        "date": "2026-11-10",
+        "description": "The owner asked for a plan to refactor retro-games so that it shows everything the cyberspace explorer can show, and approved its Phase 0."
+      },
+      "status": "open",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": ".#area",
+          "symbol": "folder"
+        },
+        {
+          "path": "README.md",
+          "symbol": "Games"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/vision-and-roadmap",
+          "relation": "depends-on",
+          "description": "Waits on this decision."
+        }
+      ]
+    },
+    {
+      "id": "describe-skills",
+      "title": "Describe the clean-room skills in .dev",
+      "summary": ".claude/skills/ holds the owner's process for making a game and the repository's only clean-room tooling, and has no .dev folder.",
+      "type": "chore",
+      "acceptanceCriteria": [
+        "A component diagram of the three skills and the web template.",
+        "A user journey, Make a new retro game: research, GDD, wireframes, art bible, UI design, build and test, each followed by the owner's approval, from create-retro-game's SKILL.md.",
+        "A use case, Clean-room an existing clone, from clean-room-rebuild's SKILL.md.",
+        "A capability, Clean-room checks, with an operation per script: overlap.py, wireframe_check.py, make_guard_hashes.py, zx_basic_list.py, zx_assets.py."
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "Owner",
+        "date": "2026-11-10",
+        "description": "The owner asked for a plan to refactor retro-games so that it shows everything the cyberspace explorer can show, and approved its Phase 0."
+      },
+      "status": "open",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": ".claude/skills/create-retro-game/SKILL.md"
+        },
+        {
+          "path": ".claude/skills/clean-room-rebuild/scripts/overlap.py"
+        },
+        {
+          "path": ".claude/skills/zx-spectrum-clean-room/scripts/zx_basic_list.py"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": ".#decisions/document-skills",
+          "relation": "depends-on",
+          "description": "Waits on this decision."
+        }
+      ]
+    },
+    {
+      "id": "walk-the-explorer",
+      "title": "Walk the repository in the cyberspace explorer",
+      "summary": "Check, page by page, that the explorer shows what the plan set out to show, and record what it cannot.",
+      "type": "chore",
+      "acceptanceCriteria": [
+        "Opened at cyberspace-explorer.com/?url=…/tree/<branch>, the root opens on a component diagram that drills down to games, a game, its src and its engine, and from each web game to the shared kit.",
+        "Each of the nine view kinds and each of the eight knowledge groups appears somewhere in the tree, and the Waiting panel lists the open decisions.",
+        "What the explorer cannot show (Markdown such as the actor files and LodeStar's knowledge-driven-development documents) is a limitations record in the root's .dev."
+      ],
+      "origin": {
+        "kind": "conversation",
+        "by": "Owner",
+        "date": "2026-11-10",
+        "description": "The owner asked for a plan to refactor retro-games so that it shows everything the cyberspace explorer can show, and approved its Phase 0."
+      },
+      "status": "open",
+      "evidenceStatus": "proposed",
+      "sources": [
+        {
+          "path": ".#plan",
+          "symbol": "explorer-showcase"
+        }
+      ]
+    }
+  ]
+}

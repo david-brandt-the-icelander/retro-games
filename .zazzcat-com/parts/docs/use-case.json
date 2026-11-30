@@ -1,0 +1,231 @@
+{
+  "kind": "use-case",
+  "title": "Database use cases",
+  "description": "Changing a game's live database, which no deploy ever does.",
+  "sources": [
+    {
+      "path": "docs/database-migrations.md",
+      "symbol": "Database migrations"
+    },
+    {
+      "path": ".github/scripts/migration-gate.sh",
+      "symbol": "mode"
+    }
+  ],
+  "entities": [
+    {
+      "id": "migrate-a-database",
+      "name": "Migrate a game's database",
+      "description": "A change to a game's database is applied to production by hand, acknowledged on its pull request, and only then merged.",
+      "sources": [
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Applying it to production"
+        },
+        {
+          "path": ".github/scripts/migration-gate.sh",
+          "symbol": "pr"
+        },
+        {
+          "path": ".github/workflows/migrations.yml",
+          "symbol": "jobs"
+        }
+      ],
+      "actor": "Coding agent",
+      "actorRef": ".#actor/coding-agent",
+      "supportingActors": [
+        {
+          "name": "Owner",
+          "actorRef": ".#actor/owner"
+        }
+      ],
+      "goal": "Change a game's live D1 database so that the pull request needing it can be merged.",
+      "preconditions": [
+        "The owner has asked for the change to go live.",
+        "The change is a new file in games/<game>/worker/migrations/ and the same change in worker/schema.sql, on an open pull request."
+      ],
+      "postconditions": [
+        "The migration has been applied to production once, after a restore point was recorded on the pull request.",
+        "The pull request's description acknowledges it, and the Database migration check passes."
+      ],
+      "flow": [
+        {
+          "id": "write",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Writes the numbered migration and the matching change to schema.sql, safe for the code that is still live.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Writing a migration"
+            }
+          ]
+        },
+        {
+          "id": "check-fails",
+          "actor": "Database migration check",
+          "participantKind": "system",
+          "action": "Fails the pull request and prints the command that applies each changed file.",
+          "sources": [
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "explain"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "how_to"
+            }
+          ]
+        },
+        {
+          "id": "whoami",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Checks that wrangler reaches the repository's Cloudflare account.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            }
+          ]
+        },
+        {
+          "id": "bookmark",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Records a time-travel bookmark of the database in a comment on the pull request.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Applies each new migration file once, in filename order, and looks at a table it changed.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            }
+          ]
+        },
+        {
+          "id": "acknowledge",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Adds the acknowledgement line to the pull request's description.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "ack_re"
+            }
+          ]
+        },
+        {
+          "id": "check-passes",
+          "actor": "Database migration check",
+          "participantKind": "system",
+          "action": "Runs again on the edited description and passes.",
+          "sources": [
+            {
+              "path": ".github/workflows/migrations.yml",
+              "symbol": "on.pull_request"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "acked"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "whoami",
+          "condition": "wrangler names another account, or there are no Cloudflare credentials.",
+          "outcome": "Stop and ask the owner; the box is not ticked.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            }
+          ]
+        },
+        {
+          "atStep": "apply",
+          "condition": "A file fails part-way through.",
+          "outcome": "Stop and tell the owner; the file is not run again.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            }
+          ]
+        },
+        {
+          "atStep": "write",
+          "condition": "The change cannot affect the live database, such as a comment in schema.sql.",
+          "outcome": "The description says no migration is needed, and why, instead.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "When no migration is needed"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "ack_re"
+            }
+          ]
+        },
+        {
+          "atStep": "check-passes",
+          "condition": "The change reached main without an acknowledgement.",
+          "outcome": "Nothing stops its deploy any more: apply the migration before the game is deployed with npm run deploy.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "When something went wrong"
+            }
+          ]
+        },
+        {
+          "atStep": "apply",
+          "condition": "The migration broke production.",
+          "outcome": "The owner decides whether to restore the bookmark, which undoes every write since it.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "When something went wrong"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": ".github#use-case",
+      "relationship": "Merging afterwards, and the owner's deploy, ship the change."
+    },
+    {
+      "ref": ".github#operation",
+      "relationship": "The gate that checks it."
+    },
+    {
+      "ref": ".github#capability",
+      "relationship": "The capability whose pull request check enforces it."
+    }
+  ]
+}

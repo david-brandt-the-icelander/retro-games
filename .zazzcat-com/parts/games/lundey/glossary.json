@@ -1,0 +1,489 @@
+{
+  "kind": "glossary",
+  "title": "Gobble Gobble glossary",
+  "entities": [
+    {
+      "id": "gobble-gobble",
+      "title": "Gobble Gobble",
+      "summary": "The game's name since 2026-11-30, after the sound a puffin makes eating a row of eels.",
+      "notToBeConfusedWith": [
+        "Lundey: the game's earlier name, kept in its folder, its address, its Worker's name and its npm package's name."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/README.md",
+          "symbol": "Gobble Gobble"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.logo"
+        }
+      ]
+    },
+    {
+      "id": "lundey",
+      "title": "Lundey",
+      "summary": "\"Puffin island\": the original maze chase this game began as (2026-11-27), and the name its folder, address (icelander.net/games/lundey/) and Worker still carry.",
+      "sources": [
+        {
+          "path": "games/lundey/worker/config.ts",
+          "symbol": "BASE"
+        },
+        {
+          "path": "games/lundey/wrangler.jsonc",
+          "symbol": "name"
+        },
+        {
+          "path": "games/lundey/docs/PROVENANCE.md",
+          "symbol": "Provenance"
+        }
+      ]
+    },
+    {
+      "id": "burrow",
+      "title": "Burrow",
+      "summary": "The one maze every level is played on: 28 × 31 tiles of turf and passages, designed by hand for this game and mirrored left to right.",
+      "aliases": [
+        "maze",
+        "board"
+      ],
+      "notToBeConfusedWith": [
+        "The den, which sits in the middle of the burrow.",
+        "A level: each level is the same burrow, refilled."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "LAYOUT"
+        }
+      ]
+    },
+    {
+      "id": "level",
+      "title": "Level",
+      "summary": "One time through the burrow, from a full board to its last eel. Speeds, mobbing, the fox's rush and the den's counts change by level (LevelTable).",
+      "aliases": [
+        "LV"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "levelTable"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.nextLevel"
+        }
+      ]
+    },
+    {
+      "id": "puffin",
+      "title": "Puffin",
+      "summary": "The player's character; also a life: a game starts with three, and earns one more at 10,000 points.",
+      "aliases": [
+        "life"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Puffin"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "START_LIVES"
+        }
+      ]
+    },
+    {
+      "id": "sand-eel",
+      "title": "Sand eel",
+      "summary": "What the puffin gobbles: one on most passage tiles, 266 in all, 10 points each. The level is cleared when the last eel and feather are eaten.",
+      "aliases": [
+        "eel"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "EEL_COUNT"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "EEL_POINTS"
+        }
+      ]
+    },
+    {
+      "id": "tern-feather",
+      "title": "Tern feather",
+      "summary": "One of four in the burrow, 50 points; eating it brings the arctic terns, who mob the hunters.",
+      "aliases": [
+        "feather"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "FEATHER_COUNT"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "FEATHER_POINTS"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.startFright"
+        }
+      ]
+    },
+    {
+      "id": "hunter",
+      "title": "Hunter",
+      "summary": "One of the four that chase the puffin: Refur the fox, Minkur the mink, Skúmur the skua and Hrafn the raven, each aiming its own way.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "KINDS"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.target"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.title"
+        }
+      ]
+    },
+    {
+      "id": "mobbed",
+      "title": "Mobbed",
+      "summary": "A hunter the terns are at (Hunter.scared): slower, pale mint with a tern over it, wandering at random, and routed if the puffin touches it. It flashes before the terns leave.",
+      "aliases": [
+        "scared",
+        "fright",
+        "the terns"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Hunter"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.startFright"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.flashing"
+        }
+      ]
+    },
+    {
+      "id": "routed",
+      "title": "Routed",
+      "summary": "A mobbed hunter the puffin has touched: 200, 400, 800 or 1,600 points by how many this feather has routed, then it runs home to the den as a cloud of dust, drops in and comes out again as itself.",
+      "aliases": [
+        "rout"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.touch"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "ROUT_BASE"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "HunterState"
+        }
+      ]
+    },
+    {
+      "id": "den",
+      "title": "Den",
+      "summary": "The 8 × 5 enclosure in the middle of the burrow, with a two-tile door at the top, where the mink, the skua and the raven wait and a routed hunter goes; closed to the puffin.",
+      "notToBeConfusedWith": [
+        "The burrow: the whole maze."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "DEN_DOOR_TILE"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.releaseFromDen"
+        }
+      ]
+    },
+    {
+      "id": "scatter-and-hunt",
+      "title": "Scatter and hunt",
+      "summary": "The hunters' shared clock: while scattering each heads for its own corner, while hunting each aims at the puffin in its own way; every change turns them round.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "moodSpans"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.scattering"
+        }
+      ]
+    },
+    {
+      "id": "rush",
+      "title": "The fox's rush",
+      "summary": "When few eels are left on a level the fox runs faster, twice, and hunts even while the others scatter; after a lost puffin it waits until the raven is out of the den.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.rush"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "LevelTable"
+        }
+      ]
+    },
+    {
+      "id": "treat",
+      "title": "Treat",
+      "summary": "A herring, crab, mussel, starfish, urchin, lobster, pearl or golden egg that appears under the den after the 70th and 170th thing eaten on a level, for 9 to 10 seconds, worth 100 to 5,000 by level.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "TREATS"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "TREAT_POINTS"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.eat"
+        }
+      ]
+    },
+    {
+      "id": "tunnel",
+      "title": "Tunnel",
+      "summary": "Rows 9 and 21: they run off one side of the island and come back on the other, and hunters slow down in them.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "isTunnel"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "wrapX"
+        }
+      ]
+    },
+    {
+      "id": "interlude",
+      "title": "Interlude",
+      "summary": "A six-second scene after levels 2, 5, 9, 13 and 17: supper for a puffling, the skua's crash landing, or a wave over the raven.",
+      "aliases": [
+        "intermission"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "INTERLUDES"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.interlude"
+        }
+      ]
+    },
+    {
+      "id": "step",
+      "title": "Step",
+      "summary": "One sixtieth of a second: the unit the engine moves in and counts every time in.",
+      "notToBeConfusedWith": [
+        "A frame the page draws: the screen may draw more or fewer of those than there are steps."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "STEPS_PER_SECOND"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.step"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "title": "Seed",
+      "summary": "A 32-bit number that fixes every random choice of a game. For a game that can sign the table it is issued by the Worker.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rng.ts",
+          "symbol": "Rng"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        },
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "issueGame"
+        }
+      ]
+    },
+    {
+      "id": "ticket",
+      "title": "Ticket",
+      "summary": "What POST api/game answers: the issued seed and the id it is kept under in the database. A game started on a ticket can be submitted once, within a day.",
+      "aliases": [
+        "issued seed",
+        "game id"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/scores.ts",
+          "symbol": "Ticket"
+        },
+        {
+          "path": "games/lundey/worker/schema.sql",
+          "symbol": "games"
+        }
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "Runs",
+      "summary": "A recorded game: each step's Input packed into five bits, stored as [bits, count] pairs for runs of the same input.",
+      "aliases": [
+        "recording",
+        "controls"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "Recorder"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "toBits"
+        }
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Replay",
+      "summary": "The server playing a submitted game again from its seed and runs with the same engine; only the score and level the replay reaches are listed.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "replay"
+        },
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "submitScore"
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "title": "The table",
+      "summary": "The shared high-score table: the top ten on the game's table screen (BEST PUFFINS), the top 25 on /games/lundey/scores/. Each row is a name, a score, a level and a date.",
+      "aliases": [
+        "high-score table",
+        "high scores"
+      ],
+      "notToBeConfusedWith": [
+        "HIGH SCORE at the top of the screen: the higher of the table's best and this device's best."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "top"
+        },
+        {
+          "path": "games/lundey/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.tableScreen"
+        }
+      ]
+    },
+    {
+      "id": "sign-the-table",
+      "title": "Sign the table",
+      "summary": "Give a name after a game good enough for the table, so the server checks it and lists it.",
+      "aliases": [
+        "name entry"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "beginEntry"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.entryScreen"
+        }
+      ]
+    },
+    {
+      "id": "attract",
+      "title": "Attract cycle",
+      "summary": "What the screen does between games: the title and cast, a demo, then the table, in turn.",
+      "aliases": [
+        "title screen"
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "step"
+        },
+        {
+          "path": "games/lundey/src/ui/render.ts",
+          "symbol": "Renderer.title"
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "title": "Demo",
+      "summary": "A game the autopilot plays in the attract cycle; it scores nothing and ends when its puffin falls or its level is cleared.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        },
+        {
+          "path": "games/lundey/src/engine/autopilot.ts",
+          "symbol": "autopilot"
+        }
+      ]
+    },
+    {
+      "id": "signed-in-player",
+      "title": "Signed-in player",
+      "summary": "A player signed in to icelander.net. Every player holds the role games:play, which is all the game and its API ask for.",
+      "notToBeConfusedWith": [
+        "An account signed in without games:play: it gets the 403 page, not the game.",
+        "A visitor to the scores page, who need not be signed in."
+      ],
+      "sources": [
+        {
+          "path": "games/lundey/worker/config.ts",
+          "symbol": "ROLE"
+        },
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ]
+    }
+  ]
+}

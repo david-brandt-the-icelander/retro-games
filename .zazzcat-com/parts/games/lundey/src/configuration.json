@@ -1,0 +1,86 @@
+{
+  "kind": "configuration",
+  "title": "Browser game settings",
+  "entities": [
+    {
+      "id": "best",
+      "title": "Best score on this device",
+      "summary": "The best score reached in this browser; the HIGH SCORE line shows it or the table's top score, whichever is higher.",
+      "key": "localStorage gobble.best (read from lundey.best when gobble.best is not set)",
+      "type": "whole number",
+      "default": "0",
+      "sensitive": false,
+      "scope": "per browser",
+      "takesEffect": "at-startup",
+      "details": "Read once when the page loads, falling back to the key Lundey used; written at game over when a player's game beat it. A demo never changes it. A browser that refuses storage starts at 0 each time.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "BEST_KEY"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "OLD_BEST_KEY"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "stepGame"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "refreshTable"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "title": "Sound",
+      "summary": "Whether sound is on, remembered in this browser.",
+      "key": "localStorage gobble.sound",
+      "type": "on | off",
+      "default": "on",
+      "sensitive": false,
+      "scope": "per browser",
+      "takesEffect": "per-use",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "SOUND_KEY"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "toggleSound"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "title": "Last name signed",
+      "summary": "The name last signed on the table from this browser, offered again the next time.",
+      "key": "localStorage gobble.name",
+      "type": "string, cleaned by cleanName (at most 10 characters)",
+      "default": "empty",
+      "sensitive": false,
+      "scope": "per browser",
+      "takesEffect": "per-use",
+      "details": "Written when a name is sent; read when the name entry opens, in capitals.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "NAME_KEY"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "beginEntry"
+        },
+        {
+          "path": "games/lundey/src/main.ts",
+          "symbol": "send"
+        }
+      ]
+    }
+  ]
+}

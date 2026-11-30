@@ -1,0 +1,567 @@
+{
+  "kind": "feature",
+  "title": "Engine features",
+  "description": "The game itself: the burrow, the puffin, the four hunters, the den, the terns, what scores, how the levels get harder, and a game that replays exactly. docs/RULES.md is the full behaviour spec; these records follow the code.",
+  "sources": [
+    {
+      "path": "games/lundey/src/engine/game.ts",
+      "symbol": "Game"
+    },
+    {
+      "path": "games/lundey/src/engine/maze.ts",
+      "symbol": "LAYOUT"
+    },
+    {
+      "path": "games/lundey/src/engine/rules.ts",
+      "symbol": "levelTable"
+    },
+    {
+      "path": "games/lundey/src/engine/replay.ts",
+      "symbol": "replay"
+    }
+  ],
+  "entities": [
+    {
+      "id": "fixed-burrow",
+      "name": "One hand-made burrow, mirrored",
+      "description": "Every level is played on the same burrow, designed for this game.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "LAYOUT"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "tileAt"
+        }
+      ],
+      "behavior": "maze.ts holds the left half of a 28 × 31 board as text and mirrors it for the right half. Each tile is turf, an eel, a feather, an open tile with nothing on it, a tunnel, the den's door or inside the den. Rows 9 and 21 are tunnels off both sides: off the edge of a tunnel row is more tunnel, and a mover's x runs a tile past each side and comes back on the other (wrapX). The den, in the middle, has a two-tile door at the top; only hunters leaving or entering it use the door. The puffin starts on row 21 under the den, the fox above the door, the mink, the skua and the raven inside it; treats appear under the den.",
+      "outcome": "A player learns one burrow and gets better at it, as in the arcade game the rules follow.",
+      "constraints": [
+        "Every open tile has at least two ways out and all are joined; every passage is one tile wide.",
+        "266 sand eels and 4 tern feathers (EEL_COUNT, FEATHER_COUNT).",
+        "Turf, the door and the den are closed to the puffin and to hunters that are out."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "LAYOUT"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "TILES"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "tileAt"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "open"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "wrapX"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "HUNTER_STARTS"
+        },
+        {
+          "path": "games/lundey/src/engine/maze.ts",
+          "symbol": "PUFFIN_START"
+        }
+      ]
+    },
+    {
+      "id": "puffin",
+      "name": "The puffin turns where it was pointed, cutting corners",
+      "description": "The player points; the puffin takes the way as soon as it is open, and eats what it runs over.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.movePuffin"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.puffinPixel"
+        }
+      ],
+      "behavior": "Each step the puffin banks its speed and moves a pixel for every SPEED_DEN banked. A way the player points is kept (Puffin.want) until it can be taken. Turning round is taken at once; a turn to the side is taken as soon as the tile beside the puffin's in that way is open, even a few pixels before or after the tile's middle, and the puffin then also drifts back onto the new passage's middle line each pixel, so a well-timed turn cuts the corner. It stops at a tile's middle when turf is ahead. Eating stalls it: one step for an eel, three for a feather.",
+      "outcome": "Turns can be chosen ahead, during the count-in too, and good turns gain ground on the hunters.",
+      "constraints": [
+        "Speed by level, as a percentage of 75 pixels a second: 80 on level 1, 90 on 2 to 4, 100 on 5 to 20, 90 from 21; while the terns mob, 90, 95, 100 and 90 (LevelTable.puffin, puffinFright).",
+        "Pointing into turf does nothing until a way that way opens."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.movePuffin"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.puffinPixel"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.eat"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "EEL_STOP"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "FEATHER_STOP"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "levelTable"
+        }
+      ]
+    },
+    {
+      "id": "four-hunters",
+      "name": "Four hunters, each aiming its own way",
+      "description": "A fox, a mink, a skua and a raven chase the puffin, each towards a target tile of its own.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.target"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.chooseWay"
+        }
+      ],
+      "behavior": "A hunter out in the burrow decides only at a tile's middle. It never turns back; of the open ways left it takes the one whose next tile is nearest its target in a straight line (compared squared), preferring up, then left, then down, then right on a tie. While hunting, the fox aims at the puffin's tile; the mink four tiles ahead of the puffin, and four to the left as well when the puffin faces up (the arcade original's quirk, kept); the skua at the point two tiles ahead of the puffin (with the same quirk), doubled away from the fox; the raven at the puffin's tile while it is more than eight tiles away, and at its own corner when closer. A hunter on the puffin's tile, out or leaving the den and not mobbed, catches it; this is checked after the puffin moves and again after the hunters move.",
+      "outcome": "Each hunter can be read and played differently: the fox chases, the mink heads the puffin off, the skua flanks with the fox, and the raven keeps its distance.",
+      "constraints": [
+        "Hunter speeds by level, as percentages: out 75 on level 1, 85 on 2 to 4, 95 from 5; in a tunnel 40, 45, 50; mobbed 50, 55, 60; in the den and leaving it 50; routed 160.",
+        "A hunter and the puffin that swap tiles within one step pass through each other."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.target"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.chooseWay"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.hunterPixel"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.hunterSpeed"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.touch"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "MINK_AHEAD"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "SKUA_AHEAD"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "RAVEN_SHY"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "CORNERS"
+        }
+      ]
+    },
+    {
+      "id": "scatter-and-hunt",
+      "name": "Scatter and hunt, on one clock",
+      "description": "All four hunters take turns heading for their own corners and hunting.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "moodSpans"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.scattering"
+        }
+      ],
+      "behavior": "One clock per Game runs through spans of scatter and hunt, scatter first. While scattering, each hunter aims at its corner, which lies off the board, so it circles that part of the burrow. At every change of span every hunter out in the burrow turns round. The clock stands still while the terns mob, and the last span lasts for ever.",
+      "outcome": "The chase has a rhythm a player can learn and use.",
+      "constraints": [
+        "Level 1: scatter 7 s, hunt 20, scatter 7, hunt 20, scatter 5, hunt 20, scatter 5, then hunt. Levels 2 to 4: 7, 20, 7, 20, 5, 1033 s, one step. Level 5 on: 5, 20, 5, 20, 5, 1037 s, one step.",
+        "The fox in its rush hunts even while the others scatter."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "moodSpans"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.scattering"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.play"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.reverseAll"
+        }
+      ]
+    },
+    {
+      "id": "the-den",
+      "name": "The den lets the hunters out by counting eels",
+      "description": "The mink, the skua and the raven come out in turn as the puffin eats.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.releaseFromDen"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "denEels"
+        }
+      ],
+      "behavior": "Only the next hunter due out (mink, then skua, then raven) counts what the puffin eats, and leaves when its count for the level is reached. After a lost puffin one shared count lets them out instead, until the raven is out again. If the puffin eats nothing for a while, the next hunter due out leaves anyway and the wait starts again. A hunter leaves across to the door, up through it and out to the left.",
+      "outcome": "The hunters come out at a pace the player sets by eating, and a player who hides is not left alone for long.",
+      "constraints": [
+        "Own counts: level 1 mink 0, skua 30, raven 60; level 2: 0, 0, 50; from level 3 all 0. They carry over after a lost puffin on the same level and start again on a new level.",
+        "Shared count after a lost puffin: the mink at 7, the skua at 17, the raven at 32.",
+        "Patience: 4 s up to level 4, 3 s from level 5."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.releaseFromDen"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.countForDen"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.nextInDen"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "denEels"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "SHARED_DEN_EELS"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "denPatience"
+        }
+      ]
+    },
+    {
+      "id": "tern-feathers",
+      "name": "A tern feather turns the chase round",
+      "description": "Eating a feather brings the arctic terns, who mob the hunters so the puffin can rout them.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.startFright"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.touch"
+        }
+      ],
+      "behavior": "A feather scores 50 and every hunter out in the burrow turns round. Unless the level has no mobbing, every hunter not routed is then mobbed: slower, drawn pale, and at each tile's middle taking a random way (a random starting way, then the first open one in the order up, left, down, right, never back). Touching a mobbed hunter routs it for 200, 400, 800 and 1,600 for the first to fourth on one feather, and play holds still for a second while the points show. A routed hunter runs to the tile above the door, drops into the den and leaves again at once, no longer mobbed. Near the end of the terns' time the mobbed hunters flash.",
+      "outcome": "Four chances a level to turn on the hunters, worth most when several are routed on one feather.",
+      "constraints": [
+        "Mobbing lasts 6, 5, 4, 3, 2, 5, 2, 2, 1, 5, 2, 1, 1, 3, 1, 1, 0, 1 seconds on levels 1 to 18, and none from level 19.",
+        "Flashes: 5, or 3 on the one-second levels, each FLASH_STEPS (28) long.",
+        "The count of routs starts again with each feather."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.startFright"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.touch"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.chooseWay"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.flashing"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "ROUT_BASE"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "levelTable"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "ROUTED_SPEED"
+        }
+      ]
+    },
+    {
+      "id": "score-and-lives",
+      "name": "Points, treats and puffins",
+      "description": "What scores, what appears under the den, and how many puffins a game has.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.eat"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.addScore"
+        }
+      ],
+      "behavior": "An eel is 10 points, a feather 50. After the 70th and the 170th thing eaten on a level a treat appears under the den for 9 seconds and a random 0 to 59 steps: herring 100 on level 1, crab 300, mussel 500, starfish 700, urchin 1,000, lobster 2,000, pearl 3,000 and from level 13 the golden egg, 5,000. Its points show for two seconds. A game starts with three puffins and earns one more at 10,000 points, once. A lost puffin leaves the eels eaten and puts everyone back at their starts; with none left the game is over and the Game's best is raised to the score.",
+      "outcome": "A score that rewards clearing levels, chaining routs and taking treats.",
+      "constraints": [
+        "A demo scores nothing and earns no puffin.",
+        "A treat is taken away when the puffin is caught or the level is cleared."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.eat"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.addScore"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.afterFall"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "BONUS_AT"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "TREAT_POINTS"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "treatFor"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "EXTRA_LIFE_AT"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "START_LIVES"
+        }
+      ]
+    },
+    {
+      "id": "harder-levels",
+      "name": "Levels get harder, and the fox rushes",
+      "description": "Speeds and mobbing change by level, and the fox speeds up as the eels run low.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "levelTable"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.rush"
+        }
+      ],
+      "behavior": "Each level reads its LevelTable: the puffin's and the hunters' speeds, the terns' time and flashes, and the two points at which the fox rushes. When that few eels and feathers are left, the fox runs faster, twice, and hunts even during scatter. After a lost puffin its rush waits until the raven has left the den again.",
+      "outcome": "A game asks more of the player the longer it lasts, and the end of each level is the most dangerous part.",
+      "constraints": [
+        "Rush points (left, then speed): level 1 at 20 (80%) and 10 (85%); level 2 at 30 and 15 (90%, 95%); levels 3 and 4 at 40 and 20; level 5 at 40 and 20 (100%, 105%); 6 to 8 at 50 and 25; 9 to 11 at 60 and 30; 12 to 14 at 80 and 40; 15 to 18 at 100 and 50; from 19 at 120 and 60.",
+        "From level 21 the table stays the same (LATE)."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "levelTable"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "LevelTable"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.rush"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.hunterSpeed"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.releaseFromDen"
+        }
+      ]
+    },
+    {
+      "id": "interludes",
+      "name": "Interludes between some levels",
+      "description": "A short scene plays after levels 2, 5, 9, 13 and 17.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "INTERLUDES"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.afterClear"
+        }
+      ],
+      "behavior": "When a level is cleared and INTERLUDES names a scene for it, the Game spends INTERMISSION_STEPS (six seconds) in its interlude phase with Game.interlude set to the scene, then starts the next level. The UI draws the scene (games/lundey/src/ui#feature, interludes).",
+      "outcome": "A breather, and a reward for getting that far.",
+      "constraints": [
+        "Scene 0 after level 2, scene 1 after level 5, scene 2 after levels 9, 13 and 17.",
+        "A demo never reaches one."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "INTERLUDES"
+        },
+        {
+          "path": "games/lundey/src/engine/rules.ts",
+          "symbol": "INTERMISSION_STEPS"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.afterClear"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.nextLevel"
+        }
+      ]
+    },
+    {
+      "id": "demo-player",
+      "name": "A player for the demo",
+      "description": "The engine can play itself, for the attract cycle's demo and for the tests.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/autopilot.ts",
+          "symbol": "autopilot"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        }
+      ],
+      "behavior": "autopilot answers a direction for the puffin from the state of a Game: the open way whose next tile is worth most, counting closeness to the nearest eel, feather or treat along the burrow, closeness to mobbed hunters while the terns have more than a second and a half left, distance from hunters out and not mobbed within six tiles, and a little against turning back. A game started with newGame(true) is a demo: it scores nothing and goes back to attract when its puffin has fallen or its burrow is cleared.",
+      "outcome": "The title cycle shows the game being played, and the tests can play whole games.",
+      "constraints": [
+        "It is a simple player and no champion.",
+        "It answers -1 outside the ready and play phases."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/autopilot.ts",
+          "symbol": "autopilot"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.addScore"
+        },
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.afterFall"
+        }
+      ]
+    },
+    {
+      "id": "same-seed-same-game",
+      "name": "The same seed and the same controls give the same game",
+      "description": "A finished game can be played again exactly, which is what lets the server check a score.",
+      "sources": [
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "replay"
+        },
+        {
+          "path": "games/lundey/src/engine/rng.ts",
+          "symbol": "Rng"
+        }
+      ],
+      "behavior": "The Game moves only when step() is called, uses only whole numbers (pixels, banked speed, steps) and draws random numbers only from its Rng, which newGame seeds afresh from the game's seed; random numbers are drawn only for a mobbed hunter's way and for how long a treat stays. The page records every step's Input from the start press to game over with a Recorder; replay plays those runs again on a new Game from the same seed and gives the score, level and steps reached. It refuses runs that are malformed, longer than MAX_STEPS (two hours) or MAX_RUNS pairs, that do not start a game on their first step, that go on after the game is over, or that end before it is.",
+      "outcome": "The Worker lists only the score a replay reaches, never a score the browser claims.",
+      "constraints": [
+        "Anything that changes how the Game plays (rules.ts, maze.ts, game.ts, rng.ts) changes what an old recording replays to; recordings are not kept after they are scored.",
+        "What the page does before the start press (the title screen, a demo) must not change the game that follows: newGame reseeds the Rng."
+      ],
+      "implementation": [
+        {
+          "path": "games/lundey/src/engine/game.ts",
+          "symbol": "Game.newGame"
+        },
+        {
+          "path": "games/lundey/src/engine/rng.ts",
+          "symbol": "Rng"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "Recorder"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "toBits"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "replay"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "MAX_STEPS"
+        }
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/lundey/src/engine#capability",
+      "relationship": "The capabilities these belong to."
+    },
+    {
+      "ref": "games/lundey/src/engine#operation",
+      "relationship": "The operations through which it is reached."
+    },
+    {
+      "ref": "games/lundey/src/engine#Game.phase (src/engine/game.ts, type Phase)",
+      "relationship": "The phases of a game."
+    },
+    {
+      "ref": "games/lundey/src/engine#Hunter.state (src/engine/game.ts, type HunterState)",
+      "relationship": "A hunter's round."
+    },
+    {
+      "ref": "games/lundey/worker#feature",
+      "relationship": "Scores checked by replay."
+    }
+  ]
+}

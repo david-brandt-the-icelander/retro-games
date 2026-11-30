@@ -1,0 +1,50 @@
+{
+  "kind": "component",
+  "title": "Double Cross Godot project",
+  "description": "The Godot project: the scripts that make the game, the main scene that starts them, the web page shell and the tests.",
+  "sources": [
+    {
+      "path": "games/double-cross/godot/project.godot",
+      "symbol": "autoload"
+    },
+    {
+      "path": "games/double-cross/godot/scenes/main.tscn",
+      "symbol": "Main"
+    }
+  ],
+  "components": [
+    {
+      "id": "scripts",
+      "name": "Scripts",
+      "responsibility": "Menus, lobby, match, world, agents, HUD, spectator grid, effects and networking.",
+      "area": "games/double-cross/godot/scripts",
+      "diagram": "games/double-cross/godot/scripts#component"
+    },
+    {
+      "id": "shell",
+      "name": "Web page shell",
+      "responsibility": "The HTML around the canvas, with the loading screen.",
+      "area": "games/double-cross/godot/web_shell"
+    },
+    {
+      "id": "tests",
+      "name": "Godot tests",
+      "responsibility": "Maps over many seeds, and the message layer's rules.",
+      "area": "games/double-cross/godot/tests"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "tests",
+      "to": "scripts",
+      "kind": "depends-on",
+      "description": "Load maps.gd and net.gd directly."
+    },
+    {
+      "from": "shell",
+      "to": "scripts",
+      "kind": "depends-on",
+      "description": "Hosts the exported game."
+    }
+  ]
+}

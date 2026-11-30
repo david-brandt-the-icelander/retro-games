@@ -1,0 +1,107 @@
+{
+  "kind": "component",
+  "title": "Gobble Gobble component diagram",
+  "description": "Gobble Gobble (formerly Lundey), an arcade maze chase: the browser plays the whole game; the Worker decides who may fetch it, keeps the shared high-score table in D1 and replays every submitted game with the same engine before listing it.",
+  "sources": [
+    {
+      "path": "games/lundey/wrangler.jsonc",
+      "symbol": "lundey"
+    },
+    {
+      "path": "games/lundey/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/lundey/src/main.ts",
+      "symbol": "frame"
+    },
+    {
+      "path": "games/lundey/build.mjs",
+      "symbol": "SITE"
+    }
+  ],
+  "components": [
+    {
+      "id": "game",
+      "name": "Gobble Gobble",
+      "responsibility": "One game: the browser game and its Worker, built and deployed together.",
+      "area": "games/lundey"
+    },
+    {
+      "id": "client",
+      "name": "Browser game",
+      "responsibility": "The engine, the screens, the controls, the sound, the page's loop and attract cycle, recording a game and signing the table.",
+      "area": "games/lundey/src",
+      "diagram": "games/lundey/src#component"
+    },
+    {
+      "id": "page",
+      "name": "Page (public/)",
+      "responsibility": "index.html with the canvas and touch buttons, gobble.css, icon.svg and _headers.",
+      "area": "games/lundey/public"
+    },
+    {
+      "id": "worker",
+      "name": "Worker",
+      "responsibility": "Serves the built game to players who hold games:play; issues seeds, replays submitted games and keeps the table; shows the table to anyone.",
+      "area": "games/lundey/worker",
+      "diagram": "games/lundey/worker#component"
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "responsibility": "Who is signed in to icelander.net, and which games: roles they hold.",
+      "external": true
+    },
+    {
+      "id": "db",
+      "name": "D1 gobble-gobble-scores",
+      "responsibility": "Issued seeds and replayed scores.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "game",
+      "to": "client",
+      "kind": "contains",
+      "description": "Bundled by build.mjs into dist/games/lundey/game.js."
+    },
+    {
+      "from": "game",
+      "to": "page",
+      "kind": "contains",
+      "description": "Copied by build.mjs into dist/games/lundey/, _headers to dist/."
+    },
+    {
+      "from": "game",
+      "to": "worker",
+      "kind": "contains",
+      "description": "Deployed with wrangler, with dist/ as its static assets."
+    },
+    {
+      "from": "client",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "The high-score API under api/: a seed before each game, a finished game's controls after it, the table between games."
+    },
+    {
+      "from": "worker",
+      "to": "client",
+      "kind": "depends-on",
+      "description": "Serves the built page and game.js, and bundles src/engine to replay games and src/name.ts to clean names."
+    },
+    {
+      "from": "worker",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Asks, on every request but the table's, whether the visitor is signed in and holds games:play."
+    },
+    {
+      "from": "worker",
+      "to": "db",
+      "kind": "depends-on",
+      "description": "Binding DB."
+    }
+  ]
+}

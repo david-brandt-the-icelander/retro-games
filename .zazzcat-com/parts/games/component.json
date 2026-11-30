@@ -1,0 +1,266 @@
+{
+  "kind": "component",
+  "title": "Retro games component diagram",
+  "description": "The games folder groups eight independent games. Five are browser games, each its own npm project with its own Cloudflare Worker: four have an engine, a page and a replay-checked high-score table, and Gambit is a Godot client whose Worker handles sign-in, games and history. LodeStar is a desktop game, a Rust workspace presented by Godot, with no server. MEG is a browser game served by a Worker behind the sign-in, with a shared table of trusted scores in a Durable Object, Hedgerow is a single-player Godot client whose Worker only serves it behind the sign-in, and Swarmhold is another. They share no code at build time, and three carry identical copies of the online module.",
+  "sources": [
+    {
+      "path": "README.md",
+      "symbol": "Games"
+    },
+    {
+      "path": "games/rally/src/online.ts",
+      "symbol": "Room.open"
+    },
+    {
+      "path": "games/rally/src/scores.ts",
+      "symbol": "defaultName"
+    },
+    {
+      "path": "games/dictator/src/scores.ts",
+      "symbol": "defaultName"
+    },
+    {
+      "path": "games/chess/README.md",
+      "symbol": "How it works"
+    },
+    {
+      "path": "games/lodestar/Cargo.toml",
+      "symbol": "workspace"
+    }
+  ],
+  "components": [
+    {
+      "id": "games",
+      "name": "Retro games",
+      "responsibility": "The eight games, side by side.",
+      "area": "games"
+    },
+    {
+      "id": "rally",
+      "name": "Rally",
+      "responsibility": "Table tennis against the computer, or a friend online on their own device.",
+      "area": "games/rally",
+      "diagram": "games/rally#component"
+    },
+    {
+      "id": "hivestorm",
+      "name": "Hivestorm",
+      "responsibility": "An arcade shooter for one player, or two online taking turns.",
+      "area": "games/hivestorm",
+      "diagram": "games/hivestorm#component"
+    },
+    {
+      "id": "shatterbelt",
+      "name": "Shatterbelt",
+      "responsibility": "A rock-breaking shooter for one pilot, or up to nine online, co-op or versus.",
+      "area": "games/shatterbelt",
+      "diagram": "games/shatterbelt#component"
+    },
+    {
+      "id": "samosa",
+      "name": "Samosa",
+      "responsibility": "A remake of a 1983 ZX Spectrum strategy game, played screen by screen.",
+      "area": "games/dictator",
+      "diagram": "games/dictator#component"
+    },
+    {
+      "id": "gambit",
+      "name": "Gambit",
+      "responsibility": "3D chess in Godot: friends invited by email and played at their own pace with chat, or Stockfish at eight strengths; every game kept and replayable.",
+      "area": "games/chess",
+      "diagram": "games/chess#component"
+    },
+    {
+      "id": "hedgerow",
+      "name": "Hedgerow",
+      "responsibility": "Single-player, turn-based WWII hex tactics in Godot against a computer opponent; everything runs in the browser.",
+      "area": "games/hedgerow",
+      "diagram": "games/hedgerow#component"
+    },
+    {
+      "id": "snake",
+      "name": "Neon Snake",
+      "responsibility": "Snake made new in Godot: a glowing snake that glides, combos and bonus stars, on a board that fits any window.",
+      "area": "games/snake",
+      "diagram": "games/snake#component"
+    },
+    {
+      "id": "swarmhold",
+      "name": "Swarmhold",
+      "responsibility": "An original single-player rescue game in Godot: lead the last person out of a walled desert city overrun by giant ants; everything runs in the browser.",
+      "area": "games/swarmhold",
+      "diagram": "games/swarmhold#component"
+    },
+    {
+      "id": "lodestar",
+      "name": "LodeStar",
+      "responsibility": "A desktop space trading and combat game: deterministic rules in the Rust lodestar-core crate, presented in Godot 4.",
+      "area": "games/lodestar",
+      "diagram": "games/lodestar#component"
+    },
+    {
+      "id": "meg",
+      "name": "MEG",
+      "responsibility": "An original cartoon shark game: the player is the last megalodon, hiding in a warm current from the Directorate.",
+      "area": "games/meg",
+      "diagram": "games/meg#component"
+    },
+    {
+      "id": "kong-climb",
+      "name": "King Kong",
+      "responsibility": "An arcade climber after a 1981 original: a pure, deterministic engine and a canvas page, served by a Worker to every signed-in player, with a replay-checked high-score table in D1.",
+      "area": "games/kong-climb",
+      "diagram": "games/kong-climb#component"
+    },
+    {
+      "id": "hub",
+      "name": "Games hub",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in, /me, the multiplayer lobby and one WebSocket relay per online match.",
+      "external": true
+    },
+    {
+      "id": "double-cross",
+      "name": "Double Cross",
+      "responsibility": "A new spy-trap party game in Godot: search for intel, rig traps, reach the extraction door, alone or online with up to eight agents.",
+      "area": "games/double-cross",
+      "diagram": "games/double-cross#component"
+    },
+    {
+      "id": "kvardinn",
+      "name": "Kvarðinn",
+      "responsibility": "A new Icelandic team guessing game on a 0–100 scale for 4–12 players on their own phones, served by a Cloudflare Worker with a Durable Object per room and no sign-in.",
+      "area": "games/kvardinn",
+      "diagram": "games/kvardinn#component"
+    },
+    {
+      "id": "laumufarthegi",
+      "name": "Laumufarþegi",
+      "responsibility": "An Icelandic outsider word game for 3–10 players on their own phones: a Worker with a Durable Object per room; anyone with the link plays, starting a room needs the sign-in.",
+      "area": "games/laumufarthegi",
+      "diagram": "games/laumufarthegi#component"
+    },
+    {
+      "id": "lundey",
+      "name": "Gobble Gobble",
+      "responsibility": "A single-player arcade maze chase in TypeScript on a 224 × 288 canvas (formerly Lundey, still in lundey/): a puffin gobbles sand eels in a fixed burrow maze, hunted by a fox, a mink, a skua and a raven, by the rules and timing of the 1980 arcade maze game with material of its own. Its Worker serves it to holders of the role games:play (every player) and keeps a replay-checked high-score table in the D1 database gobble-gobble-scores.",
+      "area": "games/lundey",
+      "diagram": "games/lundey#component"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "games",
+      "to": "rally",
+      "kind": "contains",
+      "description": "Rally is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "hivestorm",
+      "kind": "contains",
+      "description": "Hivestorm is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "shatterbelt",
+      "kind": "contains",
+      "description": "Shatterbelt is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "samosa",
+      "kind": "contains",
+      "description": "Samosa is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "gambit",
+      "kind": "contains",
+      "description": "Gambit is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "hedgerow",
+      "kind": "contains",
+      "description": "Hedgerow is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "lodestar",
+      "kind": "contains",
+      "description": "LodeStar is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "meg",
+      "kind": "contains",
+      "description": "MEG is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "kong-climb",
+      "kind": "contains",
+      "description": "King Kong is one of the games."
+    },
+    {
+      "from": "rally",
+      "to": "hub",
+      "kind": "depends-on",
+      "description": "Online matches use the hub's relay; the default table name comes from /me."
+    },
+    {
+      "from": "hivestorm",
+      "to": "hub",
+      "kind": "depends-on",
+      "description": "Online games use the hub's relay."
+    },
+    {
+      "from": "shatterbelt",
+      "to": "hub",
+      "kind": "depends-on",
+      "description": "Online games use the hub's relay."
+    },
+    {
+      "from": "samosa",
+      "to": "hub",
+      "kind": "depends-on",
+      "description": "The default table name comes from /me."
+    },
+    {
+      "from": "games",
+      "to": "snake",
+      "kind": "contains",
+      "description": "Neon Snake is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "swarmhold",
+      "kind": "contains",
+      "description": "Swarmhold is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "double-cross",
+      "kind": "contains",
+      "description": "Double Cross is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "kvardinn",
+      "kind": "contains",
+      "description": "Kvarðinn is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "laumufarthegi",
+      "kind": "contains",
+      "description": "Laumufarþegi is one of the games."
+    },
+    {
+      "from": "games",
+      "to": "lundey",
+      "kind": "contains",
+      "description": "Gobble Gobble is one of the games."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "kind": "verification",
+  "title": "How ships is checked",
+  "entities": [
+    {
+      "id": "ships",
+      "title": "Ship types and their stats",
+      "summary": "The 1 tests in src/capabilities/ships/mod.rs.",
+      "subject": [
+        {
+          "ref": "games/lodestar/src/capabilities/ships#area/folder"
+        }
+      ],
+      "criteria": [
+        "Relationships the rules rely on"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "games/lodestar/src/capabilities/ships/mod.rs",
+          "symbol": "relationships_the_rules_rely_on",
+          "command": "cargo test (in games/lodestar)"
+        }
+      ]
+    }
+  ]
+}

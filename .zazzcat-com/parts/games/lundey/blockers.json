@@ -1,0 +1,77 @@
+{
+  "kind": "blockers",
+  "title": "Gobble Gobble blockers",
+  "entities": [
+    {
+      "id": "first-deploy",
+      "title": "Nobody can play yet",
+      "summary": "The game has not been deployed, so no player can reach it.",
+      "blocked": [
+        {
+          "ref": "games/lundey#user-journey/climb-the-table",
+          "description": "No player can reach the game."
+        },
+        {
+          "ref": "games/lundey#user-journey/read-the-table",
+          "description": "No one can read the table."
+        },
+        {
+          "ref": "games/lundey#delivery/production",
+          "description": "The first deploy."
+        }
+      ],
+      "cause": "The Worker has not been deployed: deploying is the owner's. Its database, gobble-gobble-scores, was created and seeded on 2026-11-30. The game's card on icelander.net's games page is the icelander.net repository's business; the role it asks for, games:play, is one the login service already knows and every player holds.",
+      "unblockWhen": "The owner runs npm run deploy in games/lundey, and the game's card on icelander.net is live.",
+      "canUnblock": "Owner",
+      "since": "2026-11-27",
+      "details": "The icelander.net repository was not read from here. Whether to publish was the open decision stands-in-for-request until 2026-11-30, when the owner's request answered it.",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "games/lundey/README.md",
+          "symbol": "Gobble Gobble"
+        },
+        {
+          "path": "games/lundey/worker/config.ts",
+          "symbol": "ROLE"
+        },
+        {
+          "path": "games/lundey/package.json",
+          "symbol": "scripts.deploy"
+        }
+      ],
+      "relationships": [
+        {
+          "ref": "games/lundey#runbooks/first-publish",
+          "relation": "relates-to"
+        }
+      ]
+    },
+    {
+      "id": "zizd-not-registered",
+      "title": "The lundey pipeline is not in the orchestrator",
+      "summary": "The game's zizd pipeline is written down in .zazzle/zizd/README.md, but nothing runs it until its file is added to the orchestrator.",
+      "blocked": [
+        {
+          "ref": "games/lundey#pipeline/zizd",
+          "description": "Building and deploying Gobble Gobble through zizd."
+        }
+      ],
+      "cause": "Pipeline files live in the orchestrator (continuous_integration_and_delivery), which is another repository; .zazzle/zizd/README.md holds only the copy that goes there.",
+      "unblockWhen": "The owner adds david-brandt-the-icelander/retro-games:lundey to the orchestrator, with the pipeline file the README gives.",
+      "canUnblock": "Owner",
+      "since": "2026-11-27",
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "lundey"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The pipeline files"
+        }
+      ]
+    }
+  ]
+}

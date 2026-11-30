@@ -1,0 +1,19 @@
+{
+  "kind": "area",
+  "title": "Double Cross Worker",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Worker",
+      "summary": "Serves the build at icelander.net/games/retro/double-cross.",
+      "purpose": "The page for invited players (games:double-cross), the engine joined back from its parts, and the static files.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/double-cross/worker/index.ts",
+          "symbol": "default.fetch"
+        }
+      ]
+    }
+  ]
+}
