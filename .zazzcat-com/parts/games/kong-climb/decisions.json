@@ -4,9 +4,9 @@
   "entities": [
     {
       "id": "title",
-      "title": "Keep the title King Kong?",
-      "summary": "The owner renamed Kong Climb to King Kong on 2026-11-30. The name is also the 1933 film character's and a trademark held by others, separate from the arcade game's rights, so docs/PROVENANCE.md leaves open whether to keep it.",
-      "status": "open",
+      "title": "Keep the title King Kong",
+      "summary": "The game keeps the title King Kong, the owner's choice, with the trademark risk docs/PROVENANCE.md records. The folder and the address stay kong-climb.",
+      "status": "accepted",
       "context": "The game is shown as King Kong on its page, its title screen, its 403 page, its scores page and in its README; the folder and the address stay kong-climb, because links already point there. docs/PROVENANCE.md records the trademark risk and lists alternatives, and leaves the title as an open decision for the owner.",
       "options": [
         {
@@ -20,13 +20,6 @@
         {
           "title": "Girder King, Steeplejack or another new name",
           "consequences": "Every place the title is shown changes."
-        }
-      ],
-      "waitingOn": "The owner",
-      "blocks": [
-        {
-          "path": "games/kong-climb/docs/PROVENANCE.md",
-          "description": "Only the open box in its Open decisions; nothing in the code or the deploy waits on it."
         }
       ],
       "origin": {
@@ -45,7 +38,11 @@
           "path": "games/kong-climb/docs/DESIGN.md",
           "symbol": "Decision log"
         }
-      ]
+      ],
+      "decision": "Keep King Kong.",
+      "rationale": "The owner's answer on 2026-11-30: \"keep the title King Kong\".",
+      "decidedBy": "The owner",
+      "decidedOn": "2026-11-30"
     },
     {
       "id": "table-names",
