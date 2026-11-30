@@ -3,64 +3,34 @@
   "kind": "feature",
   "title": "Worker features",
   "folder": "games/lundey/worker",
-  "description": "How the game's files are guarded and cached.",
+  "description": "How the game's files are guarded and cached, and how the high-score table is kept honest and shown.",
   "sources": [
-    {
-      "path": "games/lundey/worker/index.ts",
-      "symbol": "default.fetch"
-    },
-    {
-      "path": "games/lundey/wrangler.jsonc",
-      "symbol": "assets"
-    }
+    { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+    { "path": "games/lundey/wrangler.jsonc", "symbol": "assets" }
   ],
   "entities": [
     {
       "id": "signed-in-only",
-      "name": "Nothing of the game for anyone not signed in",
-      "description": "Every file, not only the page, is behind the sign-in and the role.",
+      "name": "The game only for signed-in players",
+      "description": "Every file of the game, not only the page, is behind the sign-in and the role; only the table is public.",
       "sources": [
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        },
-        {
-          "path": "games/lundey/wrangler.jsonc",
-          "symbol": "assets"
-        }
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+        { "path": "games/lundey/wrangler.jsonc", "symbol": "assets" }
       ],
-      "behavior": "Cloudflare runs the Worker before its static assets for every request on the route. The Worker asks the sign-in library whether the request comes from a player holding games:play, and only then fetches the file. Someone signed out is redirected to sign in and comes back to the same address; someone signed in without the role gets a short 403 page that says the game is open to signed-in players, suggests signing in with another account, and links back to the games.",
-      "outcome": "The page, the script, the styles and the icon reach signed-in players only.",
+      "behavior": "Cloudflare runs the Worker before its static assets for every request on the route. Apart from the table (api/scores and scores/), the Worker asks the sign-in library whether the request comes from a player holding games:play, and only then answers. Someone signed out is redirected to sign in and comes back to the same address; someone signed in without the role gets a short 403 page that says the game is open to signed-in players, suggests signing in with another account, and links back to the games. The API answers the library's own 401 or 403 instead.",
+      "outcome": "The page, the script, the styles, the icon and the API reach signed-in players only.",
       "constraints": [
-        "GET and HEAD only: the Worker takes no writes.",
+        "The game's files answer GET and HEAD only.",
         "Nothing is remembered between requests: the login service is asked each time.",
-        "If the login service or its keys are not configured, nobody counts as signed in, so nobody gets a file."
+        "If the login service or its keys are not configured, nobody counts as signed in, so nobody gets the game; the table is still shown."
       ],
       "implementation": [
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "AUTH"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "notInvited"
-        },
-        {
-          "path": "games/lundey/worker/config.ts",
-          "symbol": "ROLE"
-        },
-        {
-          "path": "games/lundey/wrangler.jsonc",
-          "symbol": "assets"
-        },
-        {
-          "path": "vendor/icelander-auth/index.js",
-          "symbol": "requireRole"
-        }
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "AUTH" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "notInvited" },
+        { "path": "games/lundey/worker/config.ts", "symbol": "ROLE" },
+        { "path": "games/lundey/wrangler.jsonc", "symbol": "assets" },
+        { "path": "vendor/icelander-auth/index.js", "symbol": "requireRole" }
       ]
     },
     {
@@ -68,44 +38,64 @@
       "name": "Files are marked private",
       "description": "No shared cache may keep a file of the game.",
       "sources": [
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "notInvited"
-        }
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "notInvited" }
       ],
-      "behavior": "The Worker replaces the static assets' caching header on every file it serves: the page is private and checked again on every visit, and everything else is private and kept for at most an hour. The 403 page is never stored.",
+      "behavior": "The Worker replaces the static assets' caching header on every file it serves: the page is private and checked again on every visit, and everything else is private and kept for at most an hour. The 403 page is never stored, and the API's answers are no-store.",
       "outcome": "A cache between Cloudflare and the player never holds a copy it could hand to someone not signed in, and a new page is seen on the next visit after a deploy.",
       "constraints": [
-        "game.js has the same name in every build, so for up to an hour after a deploy a player's own browser may run the previous script with the new page."
+        "game.js has the same name in every build, so for up to an hour after a deploy a player's own browser may run the previous script with the new page, and its recordings are then replayed by the new engine."
       ],
       "implementation": [
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "notInvited"
-        }
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "notInvited" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "json" }
+      ]
+    },
+    {
+      "id": "unfakeable-scores",
+      "name": "High scores that can't be faked",
+      "description": "A score is listed only as the server's replay of the game reaches it.",
+      "sources": [
+        { "path": "games/lundey/worker/index.ts", "symbol": "submitScore" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" }
+      ],
+      "behavior": "The server issues each game's seed and keeps it. The browser sends the game's recorded controls with the seed's id and a name; the Worker cleans the name, checks the seed is known, unused and under a day old, replays the whole game with the same engine from that seed, and if the replay ends in game over with a score above 0, claims the seed and stores the name with the replay's score and level. It answers the entry with its rank. Unused seeds older than a day are deleted whenever a new one is issued.",
+      "outcome": "Players can trust the table: a score cannot be typed in, edited or submitted twice.",
+      "constraints": [
+        "One submission per seed; a refused submission leaves the seed usable.",
+        "A body of more than 2,000,000 characters is refused before it is read as JSON.",
+        "Only the name, score, level and time are kept."
+      ],
+      "implementation": [
+        { "path": "games/lundey/worker/index.ts", "symbol": "issueGame" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "submitScore" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" },
+        { "path": "games/lundey/src/name.ts", "symbol": "cleanName" },
+        { "path": "games/lundey/worker/schema.sql", "symbol": "games" }
+      ]
+    },
+    {
+      "id": "public-scores-page",
+      "name": "Public scores page",
+      "description": "The table as a page of icelander.net, for anyone.",
+      "sources": [
+        { "path": "games/lundey/worker/scores-page.ts", "symbol": "scoresPage" }
+      ],
+      "behavior": "/games/lundey/scores/ lists the best 25 with place, name, score, level and date, in the site's look, with a link to play and a note that only the name, score, level and day are kept. With no rows it says no score has been recorded yet. If the database cannot be read it answers 503.",
+      "outcome": "Anyone can see the table without signing in or opening the game.",
+      "constraints": ["25 rows.", "Names are escaped.", "Dates are written YYYY-MM-DD, in UTC."],
+      "implementation": [
+        { "path": "games/lundey/worker/scores-page.ts", "symbol": "scoresPage" },
+        { "path": "games/lundey/worker/look.ts", "symbol": "sitePage" },
+        { "path": "games/lundey/worker/look.ts", "symbol": "escapeHtml" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "top" }
       ]
     }
   ],
   "relatedViews": [
-    {
-      "kind": "capability",
-      "folder": "games/lundey/worker",
-      "path": "games/lundey/worker/.dev/capability.json",
-      "relationship": "The capability this belongs to."
-    },
-    {
-      "kind": "operation",
-      "folder": "games/lundey/worker",
-      "path": "games/lundey/worker/.dev/operation.json",
-      "relationship": "The one way in."
-    }
+    { "kind": "capability", "folder": "games/lundey/worker", "path": "games/lundey/worker/.dev/capability.json", "relationship": "The capabilities these belong to." },
+    { "kind": "operation", "folder": "games/lundey/worker", "path": "games/lundey/worker/.dev/operation.json", "relationship": "The ways in." },
+    { "kind": "state", "folder": "games/lundey/worker", "path": "games/lundey/worker/.dev/Seed.state-diagram.json", "relationship": "An issued seed's life." }
   ]
 }

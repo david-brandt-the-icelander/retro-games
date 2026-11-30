@@ -1,50 +1,59 @@
 {
   "$schema": "../../../../../Meta/Agents/Skills/describe-class-diagram/schema.json",
   "kind": "class",
-  "title": "Lundey UI classes",
+  "title": "Gobble Gobble UI classes",
   "folder": "games/lundey/src/ui",
-  "description": "The renderer, the controls and the sound, with the engine types they read, produce and play. Private members are left out.",
+  "description": "The renderer, the controls and the sound, with the types they share with the page and the engine types they read, produce and play. Private members are left out.",
   "sources": [
-    {
-      "path": "games/lundey/src/ui/render.ts",
-      "symbol": "Renderer"
-    },
-    {
-      "path": "games/lundey/src/ui/input.ts",
-      "symbol": "Controls"
-    },
-    {
-      "path": "games/lundey/src/ui/sound.ts",
-      "symbol": "Sound"
-    },
-    {
-      "path": "games/lundey/src/ui/art.ts",
-      "symbol": "Coat"
-    }
+    { "path": "games/lundey/src/ui/render.ts", "symbol": "Renderer" },
+    { "path": "games/lundey/src/ui/input.ts", "symbol": "Controls" },
+    { "path": "games/lundey/src/ui/sound.ts", "symbol": "Sound" },
+    { "path": "games/lundey/src/ui/art.ts", "symbol": "Sprite" }
   ],
   "types": [
     {
       "id": "ui.Renderer",
       "name": "Renderer",
       "kind": "class",
-      "sources": [
-        "games/lundey/src/ui/render.ts"
-      ],
+      "sources": ["games/lundey/src/ui/render.ts"],
+      "members": ["constructor(ctx: CanvasRenderingContext2D)", "draw(g: Game, v: View): void"]
+    },
+    {
+      "id": "ui.View",
+      "name": "View",
+      "kind": "interface",
+      "sources": ["games/lundey/src/ui/render.ts"],
       "members": [
-        "constructor(c: CanvasRenderingContext2D)",
-        "draw(g: Game, scale: number): void"
+        "screen: title | table | game | entry",
+        "t: number",
+        "table: TableRow[] | null",
+        "high: number",
+        "entry?: { name; cursor; score; state: typing | sending | sent | failed; rank? }"
       ]
+    },
+    {
+      "id": "ui.TableRow",
+      "name": "TableRow",
+      "kind": "interface",
+      "sources": ["games/lundey/src/ui/render.ts"],
+      "members": ["name: string", "score: number", "level: number"]
+    },
+    {
+      "id": "ui.Sprite",
+      "name": "Sprite",
+      "kind": "interface",
+      "sources": ["games/lundey/src/ui/art.ts"],
+      "members": ["rows: string[]"]
     },
     {
       "id": "ui.Controls",
       "name": "Controls",
       "kind": "class",
-      "sources": [
-        "games/lundey/src/ui/input.ts"
-      ],
+      "sources": ["games/lundey/src/ui/input.ts"],
       "members": [
         "onActivity: () => void",
         "onMute: () => void",
+        "onKey: ((k: EntryKey) => void) | null",
         "constructor(root: Document, screen: HTMLElement)",
         "bindButton(el: HTMLElement, action: string): void",
         "queuePause(): void",
@@ -52,113 +61,38 @@
       ]
     },
     {
+      "id": "ui.EntryKey",
+      "name": "EntryKey",
+      "kind": "type",
+      "sources": ["games/lundey/src/ui/input.ts"],
+      "members": ["{ char: string } | { key: up | down | left | right | back | done | skip }"]
+    },
+    {
       "id": "ui.Sound",
       "name": "Sound",
       "kind": "class",
-      "sources": [
-        "games/lundey/src/ui/sound.ts"
-      ],
+      "sources": ["games/lundey/src/ui/sound.ts"],
       "members": [
         "on: boolean",
         "unlock(): void",
         "play(e: GameEvent): void",
-        "tern(): void"
+        "background(mood: none | sea | terns | routed, eelsLeftFraction: number): void",
+        "stopHum(): void"
       ]
     },
-    {
-      "id": "ui.Coat",
-      "name": "Coat",
-      "kind": "interface",
-      "sources": [
-        "games/lundey/src/ui/art.ts"
-      ],
-      "members": [
-        "main: string",
-        "dark: string",
-        "light: string",
-        "eye: string"
-      ]
-    },
-    {
-      "id": "ui.Season",
-      "name": "Season",
-      "kind": "interface",
-      "sources": [
-        "games/lundey/src/ui/render.ts"
-      ],
-      "members": [
-        "name: string",
-        "sea: string",
-        "turf: string",
-        "shade: string",
-        "tuft: string",
-        "flower: string",
-        "earth: string",
-        "sand: string",
-        "grit: string"
-      ]
-    },
-    {
-      "id": "engine.Game",
-      "name": "Game",
-      "kind": "class",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [],
-      "external": true
-    },
-    {
-      "id": "engine.Input",
-      "name": "Input",
-      "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [],
-      "external": true
-    },
-    {
-      "id": "engine.GameEvent",
-      "name": "GameEvent",
-      "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [],
-      "external": true
-    }
+    { "id": "engine.Game", "name": "Game", "kind": "class", "sources": ["games/lundey/src/engine/game.ts"], "members": [], "external": true },
+    { "id": "engine.Hunter", "name": "Hunter", "kind": "interface", "sources": ["games/lundey/src/engine/game.ts"], "members": [], "external": true },
+    { "id": "engine.Input", "name": "Input", "kind": "interface", "sources": ["games/lundey/src/engine/game.ts"], "members": [], "external": true },
+    { "id": "engine.GameEvent", "name": "GameEvent", "kind": "type", "sources": ["games/lundey/src/engine/game.ts"], "members": [], "external": true }
   ],
   "relationships": [
-    {
-      "from": "ui.Renderer",
-      "to": "engine.Game",
-      "kind": "depends-on",
-      "description": "draw() reads a Game and never changes it."
-    },
-    {
-      "from": "ui.Renderer",
-      "to": "ui.Coat",
-      "kind": "depends-on",
-      "description": "A hunter's own coat, or the washed-out one while terns mob it."
-    },
-    {
-      "from": "ui.Renderer",
-      "to": "ui.Season",
-      "kind": "depends-on",
-      "description": "The island's colours for the level."
-    },
-    {
-      "from": "ui.Controls",
-      "to": "engine.Input",
-      "kind": "depends-on",
-      "description": "read() returns one step's Input."
-    },
-    {
-      "from": "ui.Sound",
-      "to": "engine.GameEvent",
-      "kind": "depends-on",
-      "description": "play() takes one event."
-    }
+    { "from": "ui.Renderer", "to": "engine.Game", "kind": "depends-on", "description": "draw() reads a Game and never changes it." },
+    { "from": "ui.Renderer", "to": "engine.Hunter", "kind": "depends-on", "description": "Each hunter drawn by its state and whether it is mobbed." },
+    { "from": "ui.Renderer", "to": "ui.View", "kind": "depends-on", "description": "Which screen to draw, and what the page knows besides the game: the table, the high score, the name being entered." },
+    { "from": "ui.View", "to": "ui.TableRow", "kind": "depends-on", "description": "The shared table, as the server sent it." },
+    { "from": "ui.Renderer", "to": "ui.Sprite", "kind": "depends-on", "description": "Every picture." },
+    { "from": "ui.Controls", "to": "engine.Input", "kind": "depends-on", "description": "read() returns one step's Input." },
+    { "from": "ui.Controls", "to": "ui.EntryKey", "kind": "depends-on", "description": "While onKey is set, keys and buttons go to the name entry as EntryKeys." },
+    { "from": "ui.Sound", "to": "engine.GameEvent", "kind": "depends-on", "description": "play() takes one event." }
   ]
 }

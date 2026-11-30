@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../../Meta/Agents/Knowledge/schemas/verification.schema.json",
+  "kind": "verification",
+  "title": "UI verification",
+  "folder": "games/lundey/src/ui",
+  "entities": [
+    {
+      "id": "art-and-font",
+      "title": "The pictures and the font",
+      "summary": "Every sprite is well formed and in the palette, the four hunters are four different shapes, and the font has every character the screens use.",
+      "subject": [
+        { "path": "games/lundey/src/ui/.dev/feature.json", "entityId": "arcade-screen" },
+        { "path": "games/lundey/src/ui/.dev/feature.json", "entityId": "title-table-and-entry" }
+      ],
+      "criteria": [
+        "The palette has 16 colours; every sprite is a rectangle of at most 16 × 16 using only those colours",
+        "Four hunters, each two pictures that differ, no two sharing a shape",
+        "The font draws A to Z, 0 to 9, space and . - ' _ ! : +"
+      ],
+      "checks": [
+        { "type": "automated", "path": "games/lundey/test/art.test.ts", "symbol": "every sprite is a rectangle drawn only in the palette's colours", "command": "npm test" },
+        { "type": "automated", "path": "games/lundey/test/art.test.ts", "symbol": "the cast are four different animals, each two pictures that differ", "command": "npm test" },
+        { "type": "automated", "path": "games/lundey/test/art.test.ts", "symbol": "the font draws every character the screens and the table use", "command": "npm test" }
+      ],
+      "notChecked": [
+        "Nothing runs render.ts, input.ts or sound.ts: the tests have no browser. How the screens look, the controls on a real touch screen or gamepad, and the sounds are not checked automatically (games/lundey/src/.dev/verification.json, page-by-eye)."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        { "path": "games/lundey/test/art.test.ts", "symbol": "all" },
+        { "path": "games/lundey/src/ui/art.ts", "symbol": "PALETTE" },
+        { "path": "games/lundey/src/ui/font.ts", "symbol": "glyph" }
+      ]
+    }
+  ]
+}

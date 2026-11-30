@@ -1,76 +1,68 @@
 {
   "$schema": "../../../Meta/Agents/Knowledge/schemas/limitations.schema.json",
   "kind": "limitations",
-  "title": "Lundey limitations",
+  "title": "Gobble Gobble limitations",
   "folder": "games/lundey",
   "entities": [
     {
       "id": "not-play-tested",
       "title": "No person has play-tested it",
-      "summary": "The game's numbers (speeds, waits, how long the terns stay, how fast it gets harder) were chosen by the coding agent, and checked only by the automated tests and a look in a headless browser. No person has played it.",
-      "impact": "How hard the game is, and how it feels to play, are not known. The numbers in src/engine/rules.ts may want tuning once the first players have tried it.",
+      "summary": "The numbers follow the arcade original's documented behaviour, but the burrow is new and the game has been checked only by the automated tests and the autopilot. No person has played it.",
+      "impact": "How hard the new burrow is with those numbers, and how the game feels to play, are not known.",
       "evidenceStatus": "documented",
       "sources": [
-        {
-          "path": "games/lundey/src/engine/rules.ts",
-          "symbol": "HUNTER_SPEED"
-        },
-        {
-          "path": "games/lundey/src/engine/rules.ts",
-          "symbol": "hunterSpeed"
-        }
+        { "path": "games/lundey/src/engine/rules.ts", "symbol": "levelTable" },
+        { "path": "games/lundey/src/engine/maze.ts", "symbol": "LAYOUT" }
       ],
       "relationships": [
-        {
-          "relation": "relates-to",
-          "path": "games/lundey/src/.dev/verification.json",
-          "entityId": "page-by-eye"
-        }
+        { "relation": "relates-to", "path": "games/lundey/src/.dev/verification.json", "entityId": "page-by-eye" }
       ]
     },
     {
-      "id": "best-on-device-only",
-      "title": "The best score stays on the device",
-      "summary": "The best score is kept in the browser's localStorage only. There is no high-score table and no check of a score by replay.",
-      "impact": "A best score cannot be compared with anyone else's, does not follow the player to another device or browser, and is gone when the browser's site data is cleared; a private window keeps none.",
+      "id": "table-needs-the-server",
+      "title": "Only a game started on an issued seed can sign the table",
+      "summary": "A game started while the page holds no ticket (the server out of reach or slow to answer) plays from a seed of the page's own and cannot be entered, however well it goes.",
+      "impact": "A player who starts very quickly after loading, or while offline, may play a game that cannot sign the table. A game left before game over is not recorded at all.",
+      "workaround": "Wait a moment on the title screen before starting; the table screen says THE TABLE IS OFFLINE when the server cannot be read.",
       "evidenceStatus": "source-verified",
       "sources": [
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "BEST_KEY"
-        },
-        {
-          "path": "games/lundey/src/main.ts",
-          "symbol": "save"
-        },
-        {
-          "path": "games/lundey/worker/index.ts",
-          "symbol": "default.fetch"
-        }
-      ],
-      "relationships": [
-        {
-          "relation": "relates-to",
-          "path": "games/lundey/.dev/backlog.json",
-          "entityId": "replay-checked-table"
-        }
+        { "path": "games/lundey/src/main.ts", "symbol": "startGame" },
+        { "path": "games/lundey/src/main.ts", "symbol": "stepGame" },
+        { "path": "games/lundey/src/scores.ts", "symbol": "newTicket" }
+      ]
+    },
+    {
+      "id": "engine-change-rescores",
+      "title": "A change to how the game plays changes what a recording replays to",
+      "summary": "The server replays a game with the engine it was deployed with. A recording made by an older page and submitted after a deploy that changed the engine may be refused or scored differently.",
+      "impact": "Around a deploy that changes src/engine, a few games in flight may not reach the table. Scores already listed are not replayed again and stay as they are.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        { "path": "games/lundey/worker/index.ts", "symbol": "submitScore" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "default.fetch" }
+      ]
+    },
+    {
+      "id": "names-not-moderated",
+      "title": "Names on the table are not moderated",
+      "summary": "A name is cleaned to letters, digits, spaces and . - ' _ and cut to ten characters, but nothing checks what it says.",
+      "impact": "An unkind name can appear on the public table until the owner removes its row from the database by hand.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        { "path": "games/lundey/src/name.ts", "symbol": "cleanName" },
+        { "path": "games/lundey/worker/index.ts", "symbol": "submitScore" }
       ]
     },
     {
       "id": "one-player",
       "title": "One player, on one device",
       "summary": "A game has one puffin and one set of controls; there is no second player, on the same device or online.",
-      "impact": "Friends cannot play together or against each other, except by comparing scores themselves.",
+      "impact": "Friends cannot play together or against each other, except through the shared table.",
       "evidenceStatus": "source-verified",
       "sources": [
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game"
-        },
-        {
-          "path": "games/lundey/src/ui/input.ts",
-          "symbol": "Controls.read"
-        }
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game" },
+        { "path": "games/lundey/src/ui/input.ts", "symbol": "Controls.read" }
       ]
     }
   ]

@@ -1,94 +1,59 @@
 {
   "$schema": "../../../../../Meta/Agents/Skills/describe-capability/schema.json",
   "kind": "capability",
-  "title": "Engine capability",
+  "title": "Engine capabilities",
   "folder": "games/lundey/src/engine",
-  "description": "What the engine can do for the page and the tests.",
+  "description": "What the engine can do for the page, the Worker and the tests.",
   "sources": [
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game.step"
-    },
-    {
-      "path": "games/lundey/src/engine/maze.ts",
-      "symbol": "buildMaze"
-    }
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.step" },
+    { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" }
   ],
   "entities": [
     {
       "id": "deterministic-maze-chase",
       "name": "Deterministic maze chase",
-      "description": "Plays a game of Lundey with no page, no clock and no randomness of its own.",
+      "description": "Plays a game of Gobble Gobble with no page, no clock and no chance of its own.",
       "sources": [
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game"
-        },
-        {
-          "path": "games/lundey/src/engine/maze.ts",
-          "symbol": "buildMaze"
-        },
-        {
-          "path": "games/lundey/src/engine/rng.ts",
-          "symbol": "Rng"
-        }
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game" },
+        { "path": "games/lundey/src/engine/rules.ts", "symbol": "levelTable" },
+        { "path": "games/lundey/src/engine/rng.ts", "symbol": "Rng" }
       ],
-      "responsibility": "Holds the rules of the game, digs each level's burrow from a seed and plays the game one step at a time, so the same seed and the same controls always give the same game.",
+      "responsibility": "Holds the rules of the game and plays it one step at a time on the fixed burrow, with whole-number arithmetic and random numbers only from its seeded Rng, so the same seed and the same controls always give the same game.",
       "operations": [
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.step"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.newGame"
-        },
-        {
-          "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.takeEvents"
-        },
-        {
-          "path": "games/lundey/src/engine/maze.ts",
-          "symbol": "buildMaze"
-        },
-        {
-          "path": "games/lundey/src/engine/autopilot.ts",
-          "symbol": "autopilot"
-        }
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.step" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.newGame" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.takeEvents" },
+        { "path": "games/lundey/src/engine/game.ts", "symbol": "Game.target" },
+        { "path": "games/lundey/src/engine/autopilot.ts", "symbol": "autopilot" }
       ],
       "access": [
-        "Nothing checks: it is a library bundled into the page (src/main.ts) and into the tests. Who may load the page is the Worker's business (games/lundey/worker)."
+        "Nothing checks: it is a library bundled into the page (src/main.ts), the Worker (worker/index.ts, through replay) and the tests."
+      ]
+    },
+    {
+      "id": "record-and-replay",
+      "name": "Record and replay a game",
+      "description": "Turns a game into its controls, and its controls back into the score they reach.",
+      "sources": [
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "Recorder" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" }
+      ],
+      "responsibility": "Records every step's Input as runs of five-bit values while the page plays, and replays a recording from its seed for the Worker, answering the score, level and steps it reaches, or nothing when the controls do not start a game on their first step and end it on their last.",
+      "operations": [
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "Recorder.push" },
+        { "path": "games/lundey/src/engine/replay.ts", "symbol": "replay" }
+      ],
+      "access": [
+        "Nothing checks here: the Worker calls replay only for a signed-in player's submission, on a seed it issued (games/lundey/worker/.dev/capability.json, high-score-table)."
       ]
     }
   ],
   "relatedViews": [
-    {
-      "kind": "operation",
-      "folder": "games/lundey/src/engine",
-      "path": "games/lundey/src/engine/.dev/operation.json",
-      "relationship": "The operations through which it is reached."
-    },
-    {
-      "kind": "feature",
-      "folder": "games/lundey/src/engine",
-      "path": "games/lundey/src/engine/.dev/feature.json",
-      "relationship": "The features it offers."
-    },
-    {
-      "kind": "state",
-      "folder": "games/lundey/src/engine",
-      "path": "games/lundey/src/engine/.dev/Game.state-diagram.json",
-      "relationship": "The phases of a game."
-    },
-    {
-      "kind": "state",
-      "folder": "games/lundey/src/engine",
-      "path": "games/lundey/src/engine/.dev/Hunter.state-diagram.json",
-      "relationship": "A hunter's round: den, leaving, out, mobbed, routed."
-    }
+    { "kind": "operation", "folder": "games/lundey/src/engine", "path": "games/lundey/src/engine/.dev/operation.json", "relationship": "The operations through which it is reached." },
+    { "kind": "feature", "folder": "games/lundey/src/engine", "path": "games/lundey/src/engine/.dev/feature.json", "relationship": "The features it offers." },
+    { "kind": "state", "folder": "games/lundey/src/engine", "path": "games/lundey/src/engine/.dev/Game.state-diagram.json", "relationship": "The phases of a game." },
+    { "kind": "state", "folder": "games/lundey/src/engine", "path": "games/lundey/src/engine/.dev/Hunter.state-diagram.json", "relationship": "A hunter's round: den, leaving, out, routed, entering." },
+    { "kind": "capability", "folder": "games/lundey/worker", "path": "games/lundey/worker/.dev/capability.json", "relationship": "The high-score table, which replays games with this engine." }
   ]
 }

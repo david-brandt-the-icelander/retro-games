@@ -1,394 +1,411 @@
-// Draws the game: the island and its burrow (kept as a picture until the burrow or the screen size changes), the
-// eels, feathers and treat, the puffin and the hunters, the score line and the words over the top of it all.
-import { Game, Hunter, position } from "../engine/game";
-import { DEN_TILES, DOOR_TILE, GATE_TILE, Maze, neighbour, tileAt, tileX, tileY } from "../engine/maze";
-import { CAUGHT_STEPS, COLS, Dir, HunterKind, KINDS, MOB_WARNING, PATH, ROWS, RIGHT, DOWN, TREATS, UNIT, mobSteps, treatFor } from "../engine/rules";
-import { COATS, COWED, drawEel, drawFeather, drawHunter, drawPuffin, drawTern, drawTreat } from "./art";
+// Draws Gobble Gobble onto a 224 × 288 canvas: three rows of score at the top, the 28 × 31 board, two rows of
+// puffins and treats at the bottom. The page scales the canvas up with nearest-neighbour sampling, so every pixel
+// stays a crisp square.
+import { Game, Hunter } from "../engine/game";
+import { DEN, DOOR, FEATHER as FEATHER_TILE, LAYOUT, TILES, TREAT_SPOT, WALL, tileAt } from "../engine/maze";
+import { BOARD_H, COLS, LEFT, RIGHT, ROWS, TILE, treatFor } from "../engine/rules";
+import {
+  DOOR_COLOUR, DUST, EEL_COLOUR, FEATHER, HUNTERS, PALETTE, PUFFIN, PUFFIN_FALL, SEA, Sprite, TERN, TREAT_ART, TURF,
+  TURF_DARK, TURF_EDGE,
+} from "./art";
+import { CELL, glyph } from "./font";
 
-/** A tile's width on the screen at scale 1, the height of the score line above the island and of the line below it. */
-export const TILE = 16;
-export const TOP = 26;
-export const BOTTOM = 26;
-export const W = COLS * TILE;
-export const H = TOP + ROWS * TILE + BOTTOM;
+export const W = 224;
+export const H = 288;
+/** The board starts three rows down. */
+export const TOP = 3 * TILE;
 
 type Ctx = CanvasRenderingContext2D;
 
-/** The island's colours, a different season on each burrow. */
-interface Season { name: string; sea: string; turf: string; shade: string; tuft: string; flower: string; earth: string; sand: string; grit: string }
-const SEASONS: Season[] = [
-  { name: "SUMMER TURF", sea: "#12395a", turf: "#3a8a42", shade: "#2f7437", tuft: "#57a85c", flower: "#f6e05a", earth: "#4a2f1a", sand: "#dcbb80", grit: "#c4a064" },
-  { name: "SEA PINKS", sea: "#143f5e", turf: "#3f8a5c", shade: "#33724b", tuft: "#5faa78", flower: "#ff9ab8", earth: "#463020", sand: "#e0c48e", grit: "#c9aa70" },
-  { name: "AUTUMN HEATH", sea: "#1b3550", turf: "#8f6f2c", shade: "#775a22", tuft: "#b08c3e", flower: "#d9552b", earth: "#3d2616", sand: "#e2c792", grit: "#c8aa72" },
-  { name: "FIRST FROST", sea: "#16324a", turf: "#7da0a6", shade: "#67898f", tuft: "#a9c8cc", flower: "#ffffff", earth: "#2d3a45", sand: "#bccace", grit: "#9eafb5" },
-  { name: "MIDNIGHT SUN", sea: "#2a2148", turf: "#5d4474", shade: "#4c3760", tuft: "#7d6094", flower: "#ffb955", earth: "#2a1a33", sand: "#e4b98e", grit: "#c99b70" },
-];
-export const seasonOf = (level: number): Season => SEASONS[(level - 1) % SEASONS.length];
-
-const ANGLE = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
-const FONT = 'ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace';
-const NAMES: Record<HunterKind, [string, string]> = {
-  fox: ["REFUR THE FOX", "follows your scent"],
-  mink: ["MINKUR THE MINK", "takes the shortest way"],
-  skua: ["SKÚMUR THE SKUA", "waits at your next meal"],
-  raven: ["HRAFN THE RAVEN", "dives when it sees you"],
+export const COLOURS = {
+  white: "#f2f2ec", yellow: "#ffd84a", orange: "#ff8a24", red: "#e8402a", grey: "#9aa0b8", dim: "#5a6078",
+  mint: "#8fd6b0", sky: "#6ec8ff", fox: "#ff8a24", mink: "#b07cff", skua: "#d9b27a", raven: "#7a8cff",
 };
+const CAST_COLOURS = [COLOURS.fox, COLOURS.mink, COLOURS.skua, COLOURS.raven];
 
-/** A number that looks random but is always the same for the same tile. */
-const speck = (x: number, y: number, n: number): number => {
-  let h = Math.imul(x + 11, 73856093) ^ Math.imul(y + 7, 19349663) ^ Math.imul(n + 3, 83492791);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-};
+/** A row of the high-score table, as the game shows it. */
+export interface TableRow { name: string; score: number; level: number }
 
-const cx = (tile: number): number => tileX(tile) * TILE + TILE / 2;
-const cy = (tile: number): number => TOP + tileY(tile) * TILE + TILE / 2;
-
-function text(c: Ctx, s: string, x: number, y: number, size: number, fill: string, align: CanvasTextAlign = "center", edge = "rgba(8,14,24,.85)"): void {
-  c.font = `bold ${size}px ${FONT}`;
-  c.textAlign = align;
-  c.textBaseline = "middle";
-  c.lineJoin = "round";
-  c.lineWidth = Math.max(2, size / 4);
-  c.strokeStyle = edge;
-  c.strokeText(s, x, y);
-  c.fillStyle = fill;
-  c.fillText(s, x, y);
+/** What the page is showing besides the game itself. */
+export interface View {
+  screen: "title" | "table" | "game" | "entry";
+  /** Steps since this screen began, for its animation. */
+  t: number;
+  table: TableRow[] | null;
+  high: number;
+  entry?: { name: string; cursor: number; score: number; state: "typing" | "sending" | "sent" | "failed"; rank?: number };
 }
 
-function panel(c: Ctx, x: number, y: number, w: number, h: number, fill = "rgba(10,18,30,.82)"): void {
-  c.beginPath();
-  c.roundRect(x, y, w, h, 6);
-  c.fillStyle = fill;
-  c.fill();
-}
+// ---- Text -----------------------------------------------------------------------------------------------------------
 
-/** The island with its tunnels and den, without anything that moves. */
-function drawIsland(c: Ctx, maze: Maze, s: Season, bright: boolean): void {
-  c.fillStyle = s.sea;
-  c.fillRect(0, 0, W, H);
-  // Surf, then the turf.
-  c.beginPath();
-  c.roundRect(1, TOP + 1, W - 2, ROWS * TILE - 2, 12);
-  c.fillStyle = "rgba(255,255,255,.22)";
-  c.fill();
-  c.beginPath();
-  c.roundRect(3, TOP + 3, W - 6, ROWS * TILE - 6, 10);
-  c.fillStyle = bright ? s.tuft : s.turf;
-  c.fill();
-  c.save();
-  c.clip();
-  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-    if (maze.tiles[tileAt(x, y)] === PATH) continue;
-    const px = x * TILE, py = TOP + y * TILE;
-    if (speck(x, y, 0) < 0.5) { c.fillStyle = s.shade; c.fillRect(px + speck(x, y, 1) * 8, py + speck(x, y, 2) * 8, 6, 5); }
-    const kind = speck(x, y, 3), tx = px + 3 + speck(x, y, 4) * 10, ty = py + 5 + speck(x, y, 5) * 8;
-    if (kind < 0.32) {
-      c.strokeStyle = s.tuft;
-      c.lineWidth = 1;
-      c.lineCap = "round";
-      c.beginPath();
-      c.moveTo(tx - 1.6, ty); c.lineTo(tx - 2.4, ty - 3);
-      c.moveTo(tx, ty); c.lineTo(tx, ty - 3.8);
-      c.moveTo(tx + 1.6, ty); c.lineTo(tx + 2.4, ty - 3);
-      c.stroke();
-    } else if (kind < 0.42) {
-      c.fillStyle = s.flower;
-      c.beginPath();
-      c.arc(tx, ty - 2, 1.2, 0, Math.PI * 2);
-      c.fill();
+export function text(ctx: Ctx, s: string, x: number, y: number, colour: string, scale = 1): void {
+  ctx.fillStyle = colour;
+  let cx = x;
+  for (const ch of s.toUpperCase()) {
+    const g = glyph(ch);
+    if (g) g.forEach((row, ry) => row.forEach((on, rx) => { if (on) ctx.fillRect(cx + rx * scale, y + ry * scale, scale, scale); }));
+    cx += CELL * scale;
+  }
+}
+/** Text on the 8-pixel grid: column and row. */
+const at = (ctx: Ctx, s: string, c: number, r: number, colour: string) => text(ctx, s, c * CELL, r * CELL, colour);
+const centred = (ctx: Ctx, s: string, r: number, colour: string, scale = 1) =>
+  text(ctx, s, Math.round((W - s.length * CELL * scale) / 2), r * CELL, colour, scale);
+const right = (ctx: Ctx, s: string, endCol: number, r: number, colour: string) => at(ctx, s, endCol - s.length + 1, r, colour);
+
+// ---- Sprites --------------------------------------------------------------------------------------------------------
+
+/** Draws a sprite with its middle at (x, y), mirrored if `flip`, every colour replaced by `tint` if given, `scale` times the size. */
+export function sprite(ctx: Ctx, s: Sprite, x: number, y: number, flip = false, tint?: (letter: string) => string | null, scale = 1): void {
+  const h = s.rows.length, w = s.rows[0].length;
+  const ox = Math.round(x - (w * scale) / 2), oy = Math.round(y - (h * scale) / 2);
+  for (let r = 0; r < h; r++) {
+    const row = s.rows[r];
+    for (let c = 0; c < w; c++) {
+      const letter = row[c];
+      if (letter === ".") continue;
+      const colour = tint ? tint(letter) : PALETTE[letter];
+      if (!colour) continue;
+      ctx.fillStyle = colour;
+      ctx.fillRect(ox + (flip ? w - 1 - c : c) * scale, oy + r * scale, scale, scale);
     }
   }
-  c.restore();
+}
 
-  // The tunnels: every pair of neighbouring tunnel tiles joined by a thick round line, earth under sand.
-  const lines = (width: number, colour: string) => {
-    c.strokeStyle = colour;
-    c.lineWidth = width;
-    c.lineCap = "round";
-    c.beginPath();
-    for (let i = 0; i < maze.tiles.length; i++) {
-      if (maze.tiles[i] !== PATH) continue;
-      c.moveTo(cx(i), cy(i));
-      c.lineTo(cx(i), cy(i));
-      for (const d of [RIGHT, DOWN] as Dir[]) {
-        const n = neighbour(i, d);
-        if (n < 0 || maze.tiles[n] !== PATH) continue;
-        const wraps = d === RIGHT && tileX(n) === 0;
-        c.moveTo(cx(i), cy(i));
-        c.lineTo(wraps ? W + TILE : cx(n), cy(n));
-        if (wraps) { c.moveTo(-TILE, cy(n)); c.lineTo(cx(n), cy(n)); }
-      }
-    }
-    c.stroke();
+// ---- The board ------------------------------------------------------------------------------------------------------
+
+/** The turf, drawn once: green blocks with a bright edge wherever they meet open ground, the den's door a tan bar. */
+function paintTurf(edge: string): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = BOARD_H;
+  const ctx = cv.getContext("2d")!;
+  const solid = (c: number, r: number) => {
+    if (r < 0 || r >= ROWS) return true;
+    if (c < 0 || c >= COLS) return tileAt(c, r) === WALL;
+    return TILES[r * COLS + c] === WALL;
   };
-  lines(15.5, s.earth);
-  lines(12.5, s.sand);
-  for (let i = 0; i < maze.tiles.length; i++) {
-    if (maze.tiles[i] !== PATH) continue;
-    const x = tileX(i), y = tileY(i);
-    if (speck(x, y, 6) < 0.45) {
-      c.fillStyle = s.grit;
-      c.beginPath();
-      c.arc(cx(i) - 3.5 + speck(x, y, 7) * 7, cy(i) - 3.5 + speck(x, y, 8) * 7, 0.8, 0, Math.PI * 2);
-      c.fill();
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const t = TILES[r * COLS + c];
+      const x = c * TILE, y = r * TILE;
+      if (t === DOOR) {
+        ctx.fillStyle = DOOR_COLOUR;
+        ctx.fillRect(x, y + 3, TILE, 2);
+        continue;
+      }
+      if (t !== WALL) continue;
+      ctx.fillStyle = TURF;
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.fillStyle = TURF_DARK;
+      for (let py = 0; py < TILE; py++) for (let px = 0; px < TILE; px++) if (((x + px) * 5 + (y + py) * 3) % 11 === 0) ctx.fillRect(x + px, y + py, 1, 1);
+      ctx.fillStyle = edge;
+      if (!solid(c, r - 1)) ctx.fillRect(x, y, TILE, 2);
+      if (!solid(c, r + 1)) ctx.fillRect(x, y + TILE - 1, TILE, 1);
+      if (!solid(c - 1, r)) ctx.fillRect(x, y, 1, TILE);
+      if (!solid(c + 1, r)) ctx.fillRect(x + TILE - 1, y, 1, TILE);
+      // Inner corners, so the edges join up.
+      if (solid(c, r - 1) && solid(c - 1, r) && !solid(c - 1, r - 1)) ctx.fillRect(x, y, 1, 1);
+      if (solid(c, r - 1) && solid(c + 1, r) && !solid(c + 1, r - 1)) ctx.fillRect(x + TILE - 1, y, 1, 1);
+      if (solid(c, r + 1) && solid(c - 1, r) && !solid(c - 1, r + 1)) ctx.fillRect(x, y + TILE - 1, 1, 1);
+      if (solid(c, r + 1) && solid(c + 1, r) && !solid(c + 1, r + 1)) ctx.fillRect(x + TILE - 1, y + TILE - 1, 1, 1);
     }
   }
-
-  // The den: a hollow under a slab of rock, with a doorway of driftwood on top.
-  const left = cx(DEN_TILES[0]) - TILE / 2 - 3, top = cy(DEN_TILES[0]) - TILE / 2 - 1;
-  c.beginPath();
-  c.roundRect(left - 2, top - 2, TILE * 3 + 10, TILE + 6, 7);
-  c.fillStyle = "#565c68";
-  c.fill();
-  c.beginPath();
-  c.roundRect(left + 1, top + 1, TILE * 3 + 4, TILE, 5);
-  c.fillStyle = "#1c2029";
-  c.fill();
-  c.fillStyle = "#1c2029";
-  c.fillRect(cx(DOOR_TILE) - 5.5, cy(GATE_TILE) + 5, 11, cy(DEN_TILES[1]) - cy(GATE_TILE) - 8);
-  c.strokeStyle = "#b9a184";
-  c.lineWidth = 2;
-  c.lineCap = "round";
-  for (const dy of [-3, 1.5]) {
-    c.beginPath();
-    c.moveTo(cx(DOOR_TILE) - 6.5, cy(DOOR_TILE) + dy);
-    c.lineTo(cx(DOOR_TILE) + 6.5, cy(DOOR_TILE) + dy + 0.6);
-    c.stroke();
-  }
-}
-
-/** Draws something at a place on the island and again on the far side when it is in the tunnel off the edge. */
-function across(x: number, draw: (px: number) => void): void {
-  const px = (x / UNIT) * TILE + TILE / 2;
-  draw(px);
-  if (px < TILE) draw(px + W);
-  else if (px > W - TILE) draw(px - W);
+  // The den's floor, a shade lighter than the sea.
+  ctx.fillStyle = "#0a1020";
+  LAYOUT.forEach((line, r) => [...line].forEach((_, c) => { if (TILES[r * COLS + c] === DEN) ctx.fillRect(c * TILE, r * TILE, TILE, TILE); }));
+  return cv;
 }
 
 export class Renderer {
-  private island: HTMLCanvasElement | null = null;
-  private key = "";
+  private turf: HTMLCanvasElement;
+  private turfFlash: HTMLCanvasElement;
+  /** Which way each sprite last faced sideways: the puffin, then the four hunters. */
+  private facing = [LEFT, LEFT, LEFT, LEFT, LEFT];
 
-  constructor(private c: Ctx) {}
-
-  draw(g: Game, scale: number): void {
-    const c = this.c;
-    c.setTransform(scale, 0, 0, scale, 0, 0);
-    const season = seasonOf(g.level);
-    const flash = g.phase === "cleared" && Math.floor(g.timer / 12) % 2 === 1;
-    this.background(g.maze, season, flash, scale);
-
-    // What lies in the tunnels.
-    for (let i = 0; i < g.eels.length; i++) {
-      if (g.eels[i]) {
-        c.save();
-        c.translate(cx(i), cy(i));
-        c.rotate((tileX(i) + tileY(i)) % 2 ? 0.5 : -0.4);
-        drawEel(c, Math.sin(g.frame / 9 + i) * 0.9);
-        c.restore();
-      } else if (g.feathers[i]) {
-        c.save();
-        c.translate(cx(i), cy(i));
-        drawFeather(c, g.frame);
-        c.restore();
-      }
-    }
-    if (g.treat && (g.treat.steps > 120 || Math.floor(g.treat.steps / 8) % 2 === 0)) {
-      c.save();
-      c.translate(cx(g.treat.tile), cy(g.treat.tile));
-      drawTreat(c, TREATS[treatFor(g.level)]);
-      c.restore();
-    }
-
-    if (g.phase !== "attract" && g.phase !== "over") {
-      for (const h of g.hunters) if (g.phase !== "caught" || g.timer > CAUGHT_STEPS - 40) this.hunter(g, h);
-      this.puffin(g);
-    }
-    for (const p of g.popups) {
-      const rise = (1 - p.steps / 60) * 8;
-      text(c, String(p.points), Math.min(W - 16, Math.max(16, (p.x / UNIT) * TILE + TILE / 2)), TOP + (p.y / UNIT) * TILE + TILE / 2 - 6 - rise, 9, "#fff6b0");
-    }
-
-    this.scoreLine(g, season);
-    this.words(g);
+  constructor(private ctx: Ctx) {
+    this.turf = paintTurf(TURF_EDGE);
+    this.turfFlash = paintTurf(COLOURS.white);
+    ctx.imageSmoothingEnabled = false;
   }
 
-  private background(maze: Maze, season: Season, flash: boolean, scale: number): void {
-    const key = `${maze.seed}:${season.name}:${flash}:${scale}`;
-    if (!this.island || this.key !== key) {
-      this.island ??= document.createElement("canvas");
-      this.island.width = Math.round(W * scale);
-      this.island.height = Math.round(H * scale);
-      const ic = this.island.getContext("2d")!;
-      ic.setTransform(scale, 0, 0, scale, 0, 0);
-      drawIsland(ic, maze, season, flash);
-      this.key = key;
+  draw(g: Game, v: View): void {
+    const ctx = this.ctx;
+    ctx.fillStyle = SEA;
+    ctx.fillRect(0, 0, W, H);
+    this.hud(g, v);
+    if (v.screen === "title") return this.title(g, v);
+    if (v.screen === "table") return this.tableScreen(v);
+    if (v.screen === "entry") return this.entryScreen(v);
+    if (g.phase === "interlude") return this.interlude(g);
+    this.board(g);
+    this.actors(g);
+    this.messages(g);
+    this.footer(g);
+    if (g.paused) {
+      ctx.fillStyle = SEA;
+      ctx.fillRect(7 * CELL, 16 * CELL - 4, 14 * CELL, 16);
+      centred(ctx, "PAUSED", 16, COLOURS.yellow);
     }
-    this.c.drawImage(this.island, 0, 0, W, H);
   }
 
-  private puffin(g: Game): void {
-    const c = this.c, p = g.puffin, at = position(p);
-    across(at.x, (px) => {
-      c.save();
-      c.translate(px, TOP + (at.y / UNIT) * TILE + TILE / 2);
-      if (g.phase === "caught") {
-        // Caught: the puffin spins away in a puff of feathers.
-        const left = Math.max(0, g.timer - 20) / (CAUGHT_STEPS - 20), gone = 1 - left;
-        for (let i = 0; i < 7; i++) {
-          const a = (i / 7) * Math.PI * 2 + 0.4, r = gone * 15;
-          c.fillStyle = `rgba(255,255,255,${left * 0.9})`;
-          c.beginPath();
-          c.ellipse(Math.cos(a) * r, Math.sin(a) * r, 2.2, 0.9, a, 0, Math.PI * 2);
-          c.fill();
-        }
-        c.rotate(ANGLE[p.dir] + gone * 9);
-        c.scale(left, left);
-      } else {
-        c.rotate(ANGLE[p.dir]);
-      }
-      drawPuffin(c, g.frame, p.moving && g.phase === "play");
-      c.restore();
-    });
+  // ---- Score lines ----------------------------------------------------------------------------------------------
+
+  private hud(g: Game, v: View): void {
+    const ctx = this.ctx;
+    const playing = v.screen === "game" && !g.demo;
+    if (!playing || g.phase !== "play" || Math.floor(g.frame / 16) % 2 === 0) at(ctx, "1UP", 2, 0, COLOURS.white);
+    at(ctx, "HIGH SCORE", 9, 0, COLOURS.white);
+    const score = playing || g.phase === "over" ? g.score : 0;
+    right(ctx, score > 0 ? String(score) : "00", 7, 1, COLOURS.white);
+    const high = Math.max(v.high, playing ? g.score : 0);
+    if (high > 0) right(ctx, String(high), 17, 1, COLOURS.white);
+    if (v.screen === "game" && !g.demo) { at(ctx, "LV", 22, 0, COLOURS.grey); right(ctx, String(g.level), 25, 1, COLOURS.grey); }
   }
 
-  private hunter(g: Game, h: Hunter): void {
-    const c = this.c, at = position(h);
-    const warning = h.state === "mobbed" && g.mob < MOB_WARNING && Math.floor(g.mob / 8) % 2 === 0;
-    const coat = h.state === "mobbed" && !warning ? COWED : COATS[h.kind];
-    const flies = h.kind === "skua" || h.kind === "raven";
-    across(at.x, (px) => {
-      const py = TOP + (at.y / UNIT) * TILE + TILE / 2 + (h.state === "den" ? Math.sin(g.frame / 11 + px) * 1.2 : 0);
-      c.save();
-      c.translate(px, py);
-      if (h.state === "routed") { c.globalAlpha = 0.45; c.scale(0.8, 0.8); }
-      if (flies && h.state !== "den") {
-        c.fillStyle = "rgba(0,0,0,.22)";
-        c.beginPath();
-        c.ellipse(2.5, 3.5, 6, 4, 0, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.save();
-      c.rotate(ANGLE[h.dir]);
-      drawHunter(c, h.kind, coat, g.phase === "play" ? g.frame : 0, h.dive > 0);
-      c.restore();
-      if (h.state === "mobbed") {
-        // Two terns wheel round a mobbed hunter.
-        for (let i = 0; i < 2; i++) {
-          const a = g.frame / 7 + i * Math.PI + px;
-          c.save();
-          c.translate(Math.cos(a) * 9.5, Math.sin(a) * 8);
-          c.rotate(a + Math.PI / 2);
-          drawTern(c, Math.sin(g.frame / 2.5 + i));
-          c.restore();
-        }
-      }
-      c.restore();
-    });
+  /** Puffins in reserve at the bottom left; the treats of this level and the six before it at the bottom right. */
+  private footer(g: Game): void {
+    const ctx = this.ctx;
+    const y = TOP + BOARD_H + 8;
+    if (!g.demo) for (let i = 0; i < Math.min(g.lives - 1, 5); i++) sprite(ctx, PUFFIN[0], 16 + i * 16, y);
+    const first = Math.max(1, g.level - 6);
+    for (let lv = g.level, i = 0; lv >= first; lv--, i++) sprite(ctx, TREAT_ART[treatFor(lv)], W - 16 - i * 14, y + 1);
   }
 
-  private scoreLine(g: Game, season: Season): void {
-    const c = this.c;
-    text(c, "SCORE", 6, 8, 7, "#9fc3dc", "left");
-    text(c, String(g.demo ? 0 : g.score).padStart(5, "0"), 6, 18, 11, "#ffffff", "left");
-    text(c, "BEST", W / 2, 8, 7, "#9fc3dc");
-    text(c, String(g.best).padStart(5, "0"), W / 2, 18, 11, "#ffe27a");
-    text(c, "BURROW", W - 6, 8, 7, "#9fc3dc", "right");
-    text(c, String(g.level), W - 6, 18, 11, "#ffffff", "right");
+  // ---- Play -----------------------------------------------------------------------------------------------------
 
-    const y = TOP + ROWS * TILE + BOTTOM / 2;
-    if (g.phase !== "attract" && !g.demo) {
-      const spare = g.phase === "caught" || g.phase === "over" ? g.lives : g.lives - 1;
-      for (let i = 0; i < spare; i++) {
-        c.save();
-        c.translate(14 + i * 20, y);
-        drawPuffin(c, 0, false);
-        c.restore();
-      }
+  private board(g: Game): void {
+    const ctx = this.ctx;
+    const flashing = g.phase === "cleared" && g.timer < 120 && Math.floor(g.timer / 12) % 2 === 0;
+    ctx.drawImage(flashing ? this.turfFlash : this.turf, 0, TOP);
+    if (g.phase === "cleared") return;
+    const blink = g.phase !== "play" || Math.floor(g.frame / 10) % 2 === 0;
+    ctx.fillStyle = EEL_COLOUR;
+    for (let i = 0; i < g.food.length; i++) {
+      if (!g.food[i]) continue;
+      const c = i % COLS, r = (i - c) / COLS;
+      const x = c * TILE + 4, y = TOP + r * TILE + 4;
+      if (TILES[i] === FEATHER_TILE) { if (blink) sprite(ctx, FEATHER, x, y); continue; }
+      // A sand eel: a tiny silver squiggle.
+      ctx.fillRect(x - 2, y, 1, 1);
+      ctx.fillRect(x - 1, y - 1, 2, 1);
+      ctx.fillRect(x + 1, y, 1, 1);
     }
-    if (g.mob > 0 && g.phase === "play") {
-      // How much longer the terns stay.
-      const full = mobSteps(g.level), w = 90;
-      panel(c, W / 2 - w / 2 - 2, y - 5, w + 4, 10, "rgba(10,18,30,.7)");
-      c.fillStyle = g.mob < MOB_WARNING && Math.floor(g.mob / 8) % 2 ? "#ff8a6a" : "#ffffff";
-      c.fillRect(W / 2 - w / 2, y - 3, (w * g.mob) / full, 6);
-    } else if (g.phase !== "attract") {
-      text(c, season.name, W / 2, y, 7, "#9fc3dc");
-    }
-    c.save();
-    c.translate(W - 16, y);
-    drawTreat(c, TREATS[treatFor(g.level)]);
-    c.restore();
+    if (g.treat) sprite(ctx, TREAT_ART[g.treat.kind], TREAT_SPOT.x, TOP + TREAT_SPOT.y);
   }
 
-  private words(g: Game): void {
-    const c = this.c, mid = TOP + (ROWS * TILE) / 2, blink = Math.floor(g.frame / 30) % 2 === 0;
-    if (g.phase === "attract") return this.title(g);
-    if (g.demo) {
-      panel(c, W / 2 - 92, TOP + ROWS * TILE - 46, 184, 34);
-      text(c, "DEMO", W / 2, TOP + ROWS * TILE - 36, 9, "#ffe27a");
-      if (blink) text(c, "PRESS ENTER OR TAP TO PLAY", W / 2, TOP + ROWS * TILE - 22, 8, "#ffffff");
+  private actors(g: Game): void {
+    const ctx = this.ctx;
+    const p = g.puffin;
+    if (p.dir === LEFT || p.dir === RIGHT) this.facing[0] = p.dir;
+    const showHunters = g.phase !== "dying" && g.phase !== "cleared" && g.phase !== "over" && g.phase !== "attract";
+    if (showHunters) g.hunters.forEach((h, i) => this.hunter(g, h, i));
+    for (const pop of g.popups) {
+      const s = String(pop.points);
+      text(ctx, s, Math.round(pop.x - (s.length * CELL) / 2), TOP + pop.y - 3, pop.kind === "rout" ? COLOURS.sky : COLOURS.yellow);
+    }
+    if (g.phase === "rout" || g.phase === "over" || g.phase === "attract") return;
+    if (g.phase === "dying") {
+      const k = Math.min(PUFFIN_FALL.length - 1, Math.floor((96 - g.timer) / 24));
+      if (g.timer > 12 || Math.floor(g.timer / 3) % 2 === 0) sprite(ctx, PUFFIN_FALL[k], p.x, TOP + p.y, this.facing[0] === LEFT);
       return;
     }
-    if (g.paused) {
-      panel(c, W / 2 - 60, mid - 20, 120, 40);
-      text(c, "PAUSED", W / 2, mid - 5, 14, "#ffffff");
-      text(c, "P TO CARRY ON", W / 2, mid + 10, 7, "#9fc3dc");
-    } else if (g.phase === "ready") {
-      panel(c, W / 2 - 54, cy(tileAt(10, 15)) - 17, 108, 34);
-      text(c, `BURROW ${g.level}`, W / 2, cy(tileAt(10, 15)) - 7, 8, "#9fc3dc");
-      text(c, "READY!", W / 2, cy(tileAt(10, 15)) + 6, 13, "#ffe27a");
-    } else if (g.phase === "cleared") {
-      panel(c, W / 2 - 78, mid - 20, 156, 40);
-      text(c, "BURROW CLEARED", W / 2, mid - 5, 13, "#ffe27a");
-      text(c, g.clean ? "NOT A FEATHER LOST: +500" : "ON TO THE NEXT", W / 2, mid + 10, 7, "#ffffff");
-    } else if (g.phase === "over") {
-      panel(c, W / 2 - 80, mid - 30, 160, 60);
-      text(c, "GAME OVER", W / 2, mid - 13, 16, "#ff8a6a");
-      text(c, `SCORE ${g.score}`, W / 2, mid + 4, 9, "#ffffff");
-      if (blink) text(c, "ENTER OR TAP TO PLAY AGAIN", W / 2, mid + 18, 7, "#9fc3dc");
+    const gobble = p.moving && Math.floor(g.frame / 6) % 2 === 1;
+    sprite(ctx, PUFFIN[gobble ? 1 : 0], p.x, TOP + p.y, this.facing[0] === LEFT);
+  }
+
+  private hunter(g: Game, h: Hunter, i: number): void {
+    const ctx = this.ctx;
+    if (g.phase === "rout" && h.state === "routed" && g.popups.some((p) => p.kind === "rout" && p.x === h.x && p.y === h.y)) return;
+    if (h.dir === LEFT || h.dir === RIGHT) this.facing[i + 1] = h.dir;
+    const flip = this.facing[i + 1] === LEFT;
+    const step = Math.floor(g.frame / 8) % 2;
+    const y = TOP + h.y;
+    if (h.state === "routed" || h.state === "entering") { sprite(ctx, DUST[step], h.x, y, flip); return; }
+    if (h.scared) {
+      const pale = g.flashing ? "#f2f2ec" : PALETTE.m;
+      sprite(ctx, HUNTERS[h.kind][step], h.x, y, flip, (l) => (l === "e" ? PALETTE.e : pale));
+      sprite(ctx, TERN[Math.floor(g.frame / 5) % 2], h.x + (Math.floor(g.frame / 20) % 2 ? 2 : -2), y - 10);
+      return;
+    }
+    sprite(ctx, HUNTERS[h.kind][step], h.x, y, flip);
+  }
+
+  private messages(g: Game): void {
+    const ctx = this.ctx;
+    if (g.phase === "ready") centred(ctx, "GET SET!", 3 + 18, COLOURS.orange);
+    if (g.phase === "over") {
+      ctx.fillStyle = SEA;
+      ctx.fillRect(8 * CELL, (3 + 18) * CELL - 1, 12 * CELL, 9);
+      centred(ctx, "GAME OVER", 3 + 18, COLOURS.red);
+    }
+    if (g.demo) centred(ctx, "DEMO - PRESS ENTER", 3 + 18, COLOURS.yellow);
+  }
+
+  // ---- Interludes -----------------------------------------------------------------------------------------------
+
+  /** Three short scenes on the cliff top, between some levels, drawn twice the size of play. `t` runs from 0 to 360. */
+  private interlude(g: Game): void {
+    const ctx = this.ctx;
+    const t = 360 - g.timer;
+    const ground = 200;
+    const big = (sp: Sprite, x: number, y: number, flip = false) => sprite(ctx, sp, x, y - 16, flip, undefined, 2);
+    // The cliff top: turf with a bright edge, the sea below it, a moon.
+    ctx.fillStyle = TURF;
+    ctx.fillRect(0, ground, W, 24);
+    ctx.fillStyle = TURF_EDGE;
+    ctx.fillRect(0, ground, W, 2);
+    ctx.fillStyle = PALETTE.u;
+    ctx.fillRect(0, ground + 24, W, 40);
+    ctx.fillStyle = COLOURS.white;
+    for (let x = (t % 16) - 16; x < W; x += 16) ctx.fillRect(x, ground + 26, 6, 1);
+    sprite(ctx, { rows: ["...yyyy.", ".yyyy...", "yyyy....", "yyy.....", "yyy.....", "yyyy....", ".yyyy...", "...yyyy."] }, 182, 54, false, undefined, 2);
+    const flap = Math.floor(t / 6) % 2;
+    const burrow = (x: number) => { ctx.fillStyle = SEA; ctx.fillRect(x - 12, ground, 24, 12); };
+    const eels = (x: number, y: number) => { ctx.fillStyle = EEL_COLOUR; for (let k = 0; k < 4; k++) ctx.fillRect(x + 12, y - 22 + k * 3, 8, 1); };
+    const wings = (x: number, y: number) => { ctx.fillStyle = PALETTE.k; if (flap) ctx.fillRect(x - 12, y - 34, 14, 8); else ctx.fillRect(x - 12, y - 12, 14, 6); };
+    if (g.interlude === 0) {
+      // Supper: the puffin flies home with a beak full of eels, and its puffling pops out of the burrow for them.
+      burrow(160);
+      const px = Math.min(136, -24 + t * 1.2), py = t < 134 ? 120 + Math.round(((t % 40) - 20) / 5) : Math.min(ground, 120 + (t - 134) * 2);
+      big(PUFFIN[0], px, py);
+      if (py < ground) wings(px, py);
+      if (t < 230) eels(px, py);
+      if (t > 200) sprite(ctx, { rows: ["..kkk..", ".kwwwk.", "kwewwwk", "kwwwwwo", ".kkkkk."] }, 162, ground - (t < 224 ? (t - 200) / 3 : 8), true, undefined, 2);
+      if (t > 230) eels(136, ground - 4 - (Math.floor(t / 10) % 2) * 2);
+      if (t > 250) centred(ctx, "SUPPER IS SERVED", 30, COLOURS.yellow);
+    } else if (g.interlude === 1) {
+      // The skua's mistake: it dives after the puffin, which drops into its burrow; the skua hits the turf.
+      burrow(176);
+      const px = Math.min(176, -24 + t * 1.4), py = px >= 176 ? Math.min(ground + 24, 110 + (t - 143) * 3) : 110;
+      if (py < ground + 20) { big(PUFFIN[0], px, py); if (px < 176) { wings(px, py); eels(px, py); } }
+      const sx = Math.min(150, -80 + t * 1.5), sy = t < 160 ? 96 : Math.min(ground, 96 + (t - 160) * 3);
+      big(HUNTERS[2][sy >= ground ? 0 : flap], sx, sy);
+      if (sy >= ground) {
+        ctx.fillStyle = COLOURS.yellow;
+        for (let k = 0; k < 4; k++) { const a = (t * 3 + k * 90) % 360; ctx.fillRect(sx - 14 + ((a * 28) / 360), ground - 40 + (k % 2) * 4, 3, 3); }
+        if (t > 250) centred(ctx, "MIND THE TURF", 30, COLOURS.skua);
+      }
+    } else {
+      // A wet raven: it struts along after an eel, and a wave rolls up over the cliff top and soaks it.
+      const rx = Math.min(112, -24 + t), eelX = 140;
+      if (t < 200) { ctx.fillStyle = EEL_COLOUR; ctx.fillRect(eelX, ground - 3, 8, 2); }
+      big(HUNTERS[3][rx < 112 ? flap : 0], rx, ground);
+      if (t > 150 && t < 260) {
+        const front = W - (t - 150) * 3;
+        ctx.fillStyle = PALETTE.u;
+        ctx.fillRect(front, ground - 28, W - front, 28);
+        ctx.fillStyle = COLOURS.white;
+        for (let x = front; x < W; x += 6) ctx.fillRect(x, ground - 29 + (x % 4 === 0 ? 1 : 0), 3, 2);
+      }
+      if (t >= 260) {
+        ctx.fillStyle = PALETTE.s;
+        for (let k = 0; k < 8; k++) ctx.fillRect(rx - 16 + k * 4, ground - 40 + ((t + k * 7) % 12), 1, 3);
+        centred(ctx, "ALL WASHED UP", 30, COLOURS.white);
+      }
     }
   }
 
-  /** The title screen: the name, who hunts you and how, and what the feather does. */
-  private title(g: Game): void {
-    const c = this.c;
-    panel(c, 14, TOP + 10, W - 28, ROWS * TILE - 20, "rgba(9,17,29,.9)");
-    c.save();
-    c.translate(W / 2 - 86, TOP + 43);
-    c.scale(2.2, 2.2);
-    drawPuffin(c, g.frame, true);
-    c.restore();
-    text(c, "LUNDEY", W / 2 + 18, TOP + 40, 34, "#ffe27a", "center", "#b3401f");
-    text(c, "A PUFFIN, A BURROW AND FOUR HUNTERS", W / 2, TOP + 70, 7.5, "#9fc3dc");
+  // ---- The title screens ----------------------------------------------------------------------------------------
 
-    let y = TOP + 98;
-    c.save();
-    c.translate(42, y);
-    drawEel(c, Math.sin(g.frame / 9) * 0.9);
-    c.restore();
-    text(c, "GATHER EVERY SAND EEL IN THE BURROW", 62, y, 7.5, "#ffffff", "left");
-    y += 26;
-    KINDS.forEach((kind, i) => {
-      c.save();
-      c.translate(42, y);
-      c.scale(1.25, 1.25);
-      drawHunter(c, kind, COATS[kind], g.frame + i * 20);
-      c.restore();
-      text(c, NAMES[kind][0], 66, y - 5, 8.5, "#ffe27a", "left");
-      text(c, NAMES[kind][1], 66, y + 6, 7.5, "#ffffff", "left");
-      y += 32;
+  /** The name in letters three times the size: orange, the top half lit yellow, a brown copy behind. */
+  private logo(row: number): void {
+    const ctx = this.ctx;
+    for (const r of [row, row + 3]) {
+      const word = "GOBBLE", x = Math.round((W - word.length * CELL * 3) / 2), y = r * CELL;
+      text(ctx, word, x + 2, y + 2, PALETTE.b, 3);
+      text(ctx, word, x, y, COLOURS.orange, 3);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, y, W, 9);
+      ctx.clip();
+      text(ctx, word, x, y, COLOURS.yellow, 3);
+      ctx.restore();
+    }
+  }
+
+  private title(g: Game, v: View): void {
+    const ctx = this.ctx;
+    const t = v.t;
+    ctx.fillStyle = SEA;
+    ctx.fillRect(0, 3 * CELL, W, H);
+    this.logo(4);
+    // A puffin waddles across under the name, gobbling a row of eels.
+    const px = ((t * 1.2) % (W + 64)) - 32;
+    ctx.fillStyle = EEL_COLOUR;
+    for (let x = 12; x < W; x += 12) if (x > px + 6) { ctx.fillRect(x - 2, 104, 1, 1); ctx.fillRect(x - 1, 103, 2, 1); ctx.fillRect(x + 1, 104, 1, 1); }
+    sprite(ctx, PUFFIN[Math.floor(t / 6) % 2], px, 102);
+
+    const cast = [
+      ["REFUR THE FOX", "MAKES STRAIGHT FOR YOU"],
+      ["MINKUR THE MINK", "HEADS YOU OFF"],
+      ["SKUMUR THE SKUA", "WORKS WITH THE FOX"],
+      ["HRAFN THE RAVEN", "KEEPS ITS DISTANCE"],
+    ];
+    cast.forEach(([name, way], i) => {
+      if (t < 40 + i * 50) return;
+      const r = 15 + i * 3;
+      sprite(ctx, HUNTERS[i][Math.floor(t / 10) % 2], 2 * CELL + 4, r * CELL + 6);
+      at(ctx, name, 5, r, CAST_COLOURS[i]);
+      if (t >= 60 + i * 50) at(ctx, way, 5, r + 1, COLOURS.grey);
     });
-    c.save();
-    c.translate(42, y);
-    drawFeather(c, g.frame);
-    c.restore();
-    text(c, "A TERN'S FEATHER", 66, y - 5, 8.5, "#ffe27a", "left");
-    text(c, "the terns mob them: give chase!", 66, y + 6, 7.5, "#ffffff", "left");
-    y += 30;
-    text(c, "ARROWS OR WASD · SWIPE · GAMEPAD", W / 2, y, 7, "#9fc3dc");
-    if (Math.floor(g.frame / 30) % 2 === 0) text(c, "PRESS ENTER OR TAP TO PLAY", W / 2, y + 22, 10, "#ffffff");
-    text(c, "P PAUSE · M SOUND", W / 2, y + 40, 7, "#9fc3dc");
+    if (t >= 260) {
+      ctx.fillStyle = EEL_COLOUR;
+      ctx.fillRect(3 * CELL, 28 * CELL + 3, 1, 1); ctx.fillRect(3 * CELL + 1, 28 * CELL + 2, 2, 1); ctx.fillRect(3 * CELL + 3, 28 * CELL + 3, 1, 1);
+      at(ctx, "10", 5, 28, COLOURS.white);
+      sprite(ctx, FEATHER, 10 * CELL + 2, 28 * CELL + 3);
+      at(ctx, "50", 12, 28, COLOURS.white);
+      sprite(ctx, TREAT_ART.crab, 17 * CELL + 2, 28 * CELL + 3);
+      at(ctx, "100+", 19, 28, COLOURS.white);
+    }
+    if (Math.floor(t / 30) % 2 === 0) centred(ctx, "PRESS ENTER OR TAP", 31, COLOURS.yellow);
+    centred(ctx, "EXTRA PUFFIN AT 10000", 33, COLOURS.mint);
+    void g;
+  }
+
+  private tableScreen(v: View): void {
+    const ctx = this.ctx;
+    centred(ctx, "BEST PUFFINS", 4, COLOURS.yellow);
+    at(ctx, "NO", 2, 7, COLOURS.grey);
+    at(ctx, "NAME", 6, 7, COLOURS.grey);
+    right(ctx, "SCORE", 22, 7, COLOURS.grey);
+    right(ctx, "LV", 26, 7, COLOURS.grey);
+    if (!v.table) { centred(ctx, "THE TABLE IS OFFLINE", 16, COLOURS.dim); return; }
+    if (v.table.length === 0) centred(ctx, "NO SCORES YET", 16, COLOURS.dim);
+    const colours = [COLOURS.yellow, COLOURS.orange, COLOURS.mink, COLOURS.sky, COLOURS.mint];
+    v.table.slice(0, 10).forEach((row, i) => {
+      const r = 9 + i * 2, colour = colours[i % colours.length];
+      right(ctx, String(i + 1), 3, r, colour);
+      at(ctx, row.name.toUpperCase().slice(0, 10), 6, r, colour);
+      right(ctx, String(row.score), 22, r, colour);
+      right(ctx, String(row.level), 26, r, colour);
+    });
+    if (Math.floor(v.t / 30) % 2 === 0) centred(ctx, "PRESS ENTER OR TAP", 31, COLOURS.yellow);
+  }
+
+  private entryScreen(v: View): void {
+    const ctx = this.ctx;
+    const e = v.entry!;
+    centred(ctx, "WHAT A GOBBLE!", 6, COLOURS.yellow);
+    centred(ctx, `SCORE ${e.score}`, 9, COLOURS.white);
+    if (e.state === "typing") {
+      centred(ctx, "SIGN THE TABLE", 13, COLOURS.orange);
+      const slots = 10, x0 = Math.round((W - slots * CELL) / 2);
+      for (let i = 0; i < slots; i++) {
+        const ch = e.name[i] ?? "";
+        const x = x0 + i * CELL;
+        ctx.fillStyle = i === e.cursor && Math.floor(v.t / 15) % 2 === 0 ? COLOURS.yellow : COLOURS.dim;
+        ctx.fillRect(x, 17 * CELL + 9, 6, 1);
+        if (ch) text(ctx, ch, x, 17 * CELL, i === e.cursor ? COLOURS.yellow : COLOURS.white);
+      }
+      centred(ctx, "TYPE, OR UP AND DOWN", 22, COLOURS.grey);
+      centred(ctx, "LEFT AND RIGHT TO MOVE", 24, COLOURS.grey);
+      centred(ctx, "ENTER WHEN DONE", 26, COLOURS.grey);
+      centred(ctx, "ESC TO SKIP", 28, COLOURS.dim);
+    } else if (e.state === "sending") centred(ctx, "CHECKING YOUR GAME...", 16, COLOURS.grey);
+    else if (e.state === "sent") {
+      centred(ctx, e.name.toUpperCase(), 15, COLOURS.orange);
+      centred(ctx, e.rank ? `IS NUMBER ${e.rank}` : "IS ON THE TABLE", 17, COLOURS.white);
+    } else centred(ctx, "THE TABLE COULD NOT BE REACHED", 16, COLOURS.red);
   }
 }

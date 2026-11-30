@@ -143,8 +143,8 @@
     },
     {
       "id": "lundey",
-      "name": "Lundey",
-      "responsibility": "An original single-player maze chase in TypeScript on a canvas: a puffin gathers sand eels in a burrow maze dug afresh from a seed on every level, hunted by a fox, a mink, a skua and a raven. Its Worker serves it only to holders of the role games:play (every player) and keeps nothing; the best score stays on the device.",
+      "name": "Gobble Gobble",
+      "responsibility": "A single-player arcade maze chase in TypeScript on a 224 × 288 canvas (formerly Lundey, still in lundey/): a puffin gobbles sand eels in a fixed burrow maze, hunted by a fox, a mink, a skua and a raven, by the rules and timing of the 1980 arcade maze game with material of its own. Its Worker serves it to holders of the role games:play (every player) and keeps a replay-checked high-score table in the D1 database gobble-gobble-scores.",
       "folder": "games/lundey",
       "diagram": "games/lundey/.dev/component-diagram.json"
     }
@@ -262,7 +262,7 @@
       "from": "games",
       "to": "lundey",
       "kind": "contains",
-      "description": "Lundey is one of the games."
+      "description": "Gobble Gobble is one of the games."
     }
   ]
 }
