@@ -40,7 +40,7 @@
     {
       "id": "hub",
       "name": "Games hub",
-      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in, /me, the multiplayer lobby and one WebSocket relay per online match.",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): /games/me (who is signed in), the multiplayer lobby and one WebSocket relay per online match.",
       "external": true
     },
     {
@@ -79,7 +79,7 @@
       "from": "client",
       "to": "hub",
       "kind": "depends-on",
-      "description": "Joins online matches through the relay WebSocket, and reads /me for a signed-in player's name."
+      "description": "Joins online matches through the relay WebSocket, and reads /games/me for a signed-in player's name."
     },
     {
       "from": "worker",

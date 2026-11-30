@@ -42,7 +42,7 @@
         "Or run the desktop build against it: godot --path godot -- --dev-email=you@test.io (no computer opponent on the desktop)"
       ],
       "verify": "Two players can invite each other and play a game.",
-      "details": "Never set DEV_LOGIN in production. The development switches (--goto, --moves, --shot and the rest) are in godot/scripts/.dev/configuration.json.",
+      "details": "Never set DEV_LOGIN in production. The development switches (--goto, --moves, --shot and the rest) are in [the client's configuration](games/chess/godot/scripts#configuration/dev-switches).",
       "evidenceStatus": "documented",
       "sources": [
         {
@@ -91,7 +91,7 @@
         "Try it locally: npx wrangler d1 execute chess --local --file worker/migrations/<file>",
         "Apply it to production before merging, as docs/database-migrations.md says, and acknowledge it in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The pull request's description says production has been migrated, so the zizd deploy step's migration gate (.github/scripts/migration-gate.sh) lets Gambit deploy.",
       "evidenceStatus": "documented",
       "sources": [
         {

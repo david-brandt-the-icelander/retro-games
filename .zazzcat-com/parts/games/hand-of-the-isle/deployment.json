@@ -20,8 +20,8 @@
       "symbol": "preset.0"
     },
     {
-      "path": ".github/workflows/game.yml",
-      "symbol": "GODOT_GAMES"
+      "path": "games/hand-of-the-isle/package.json",
+      "symbol": "scripts.deploy"
     }
   ],
   "nodes": [

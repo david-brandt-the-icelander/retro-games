@@ -39,7 +39,7 @@
         "Open http://localhost:8787/games/retro/samosa/"
       ],
       "verify": "After the sign-in, the title screen appears and a reign can be entered on the table.",
-      "details": "The page needs a sign-in, through the ACCOUNTS service binding; the sign-in pages and /games/me are the games hub's, from its own repository.",
+      "details": "The page needs a sign-in, through the ACCOUNTS service binding; the sign-in pages under /auth/ are icelander.net's site Worker's and /games/me the games hub's, both from other repositories.",
       "evidenceStatus": "documented",
       "sources": [
         {
@@ -60,7 +60,7 @@
         "Try it locally: npx wrangler d1 execute samosa-scores --local --file worker/migrations/<file>",
         "Apply it to production before merging, as docs/database-migrations.md says, and say so in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The migration has run on production, and the pull request's description says so (docs/database-migrations.md); the zizd deploy step's migration gate reads that acknowledgement.",
       "evidenceStatus": "documented",
       "sources": [
         {

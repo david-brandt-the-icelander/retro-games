@@ -8,7 +8,8 @@
       "summary": "Every word the presentation shows, in one table.",
       "purpose": "words.gd holds the title, menus, timed messages, notices, ranks, legal standings, ship names, tabs, refusals, epitaphs and the other labels, and the helpers that format money, tenths and names, so the words are checked for overlap with the original in one place.",
       "boundaries": [
-        "GDD data the sim already holds (goods, equipment, systems, economies, governments, Reaches) comes from the bridge, not from here."
+        "GDD data the sim already holds (goods, equipment, systems, economies, governments, Reaches) comes from the bridge, not from here.",
+        "It needs no views beyond this record: words.gd is one table of constants and formatting helpers with no behaviour of its own."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

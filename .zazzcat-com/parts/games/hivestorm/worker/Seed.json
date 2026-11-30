@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Seed",
   "title": "Issued seed state diagram",
-  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The machine is A row of the D1 table games (worker/schema.sql), written by worker/index.ts.",
+  "description": "One row of the D1 table games (worker/schema.sql: \"Issued seeds\"): the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The rows are written only by worker/index.ts; the browser holds an issued seed as a Ticket (src/scores.ts). There is no class for the row: the machine is named after what it holds.",
   "sources": [
     {
       "path": "games/hivestorm/worker/index.ts",

@@ -164,7 +164,7 @@
     {
       "id": "demo-match",
       "name": "A match behind the menus",
-      "description": "The computer plays itself behind the title, help and online screens.",
+      "description": "The computer plays itself behind the title, help and online screens, and behind the table opened from the title.",
       "sources": [
         {
           "path": "games/rally/src/main.ts",
@@ -184,6 +184,10 @@
         {
           "path": "games/rally/src/main.ts",
           "symbol": "frame"
+        },
+        {
+          "path": "games/rally/src/main.ts",
+          "symbol": "demoShowing"
         }
       ]
     }

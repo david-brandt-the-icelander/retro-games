@@ -21,12 +21,6 @@
           "path": "games/snake/godot/scripts/main.gd",
           "symbol": "_draw_glow"
         }
-      ],
-      "links": [
-        {
-          "path": "games/snake/godot#component",
-          "label": "Component diagram"
-        }
       ]
     }
   ]

@@ -26,24 +26,6 @@
           "path": "games/snake/worker/schema.sql",
           "symbol": "runs"
         }
-      ],
-      "links": [
-        {
-          "path": "games/snake#component",
-          "label": "Component diagram"
-        },
-        {
-          "path": "games/snake#deployment",
-          "label": "Deployment diagram"
-        },
-        {
-          "path": "games/snake#decisions",
-          "label": "Decisions"
-        },
-        {
-          "path": "games/snake#runbooks",
-          "label": "Runbooks"
-        }
       ]
     }
   ]

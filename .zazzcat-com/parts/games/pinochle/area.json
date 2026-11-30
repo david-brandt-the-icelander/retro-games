@@ -1,0 +1,36 @@
+{
+  "kind": "area",
+  "title": "Pinochle",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Pinochle",
+      "summary": "Four-player partnership auction pinochle in the browser, played solo against three computer players, for invited players of icelander.net.",
+      "purpose": "Holds the game: the rules, bots and table in public/engine.js, the page in public/ (an installable PWA), the Worker that serves it behind icelander.net's sign-in in worker/, the Worker's tests in test/, and in server/ a Node server for online rooms that is not deployed. It is one npm project, built by build.mjs into dist/games/pinochle/ and deployed as one Worker at icelander.net/games/pinochle.",
+      "boundaries": [
+        "Every file is for signed-in players holding the invite-only role games:pinochle; the sign-in library is vendor/icelander-auth/, never edited here.",
+        "The game runs entirely in the browser: the Worker only serves files, with no storage and no game state.",
+        "server/ is not part of the site: build.mjs leaves it out and the page hides online play (ONLINE false)."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/pinochle/build.mjs",
+          "symbol": "SITE"
+        },
+        {
+          "path": "games/pinochle/wrangler.jsonc",
+          "symbol": "routes"
+        },
+        {
+          "path": "games/pinochle/worker/index.ts",
+          "symbol": "default.fetch"
+        },
+        {
+          "path": "games/pinochle/public/app.js",
+          "symbol": "ONLINE"
+        }
+      ]
+    }
+  ]
+}

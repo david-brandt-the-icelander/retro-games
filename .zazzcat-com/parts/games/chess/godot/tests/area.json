@@ -9,7 +9,7 @@
       "purpose": "test_rules.gd and test_formats.gd run as SceneTree scripts (npm run test:godot) and quit with status 1 on any failure. pieces_shot.gd renders the piece models in a row for docs/screens/23-pieces.png; it is a tool for looking, not a test that fails.",
       "boundaries": [
         "The Web export leaves this folder out (exclude_filter in export_presets.cfg).",
-        "What the two tests check is recorded in godot/chess/.dev/verification.json and godot/scripts/.dev/verification.json."
+        "What the two tests check is recorded in [the rules' verification](games/chess/godot/chess#verification) and [the scripts' verification](games/chess/godot/scripts#verification)."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

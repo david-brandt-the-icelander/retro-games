@@ -4,13 +4,38 @@
   "entities": [
     {
       "id": "title",
-      "title": "The title King Kong",
-      "summary": "The owner renamed Kong Climb to King Kong; the name is also a film character's and a trademark held by others.",
+      "title": "Keep the title King Kong?",
+      "summary": "The owner renamed Kong Climb to King Kong on 2026-11-30. The name is also the 1933 film character's and a trademark held by others, separate from the arcade game's rights, so docs/PROVENANCE.md leaves open whether to keep it.",
       "status": "open",
-      "context": "The owner asked for the rename on 2026-11-30. The folder and the address stay kong-climb, because links already point there.",
-      "decision": "Shown as King Kong everywhere (page title, title screen, README, the card on icelander.net). Whether to keep the name given its trademark risk is the owner's call; alternatives are listed in docs/PROVENANCE.md.",
-      "rationale": "The owner's choice; the risk is recorded so it is decided knowingly.",
-      "evidenceStatus": "source-verified",
+      "context": "The game is shown as King Kong on its page, its title screen, its 403 page, its scores page and in its README; the folder and the address stay kong-climb, because links already point there. docs/PROVENANCE.md records the trademark risk and lists alternatives, and leaves the title as an open decision for the owner.",
+      "options": [
+        {
+          "title": "Keep King Kong",
+          "consequences": "Nothing changes; the trademark risk stays, as recorded in docs/PROVENANCE.md."
+        },
+        {
+          "title": "Go back to Kong Climb",
+          "consequences": "The game's first name, which the folder and the address still carry; every place the title is shown changes."
+        },
+        {
+          "title": "Girder King, Steeplejack or another new name",
+          "consequences": "Every place the title is shown changes."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "path": "games/kong-climb/docs/PROVENANCE.md",
+          "description": "Only the open box in its Open decisions; nothing in the code or the deploy waits on it."
+        }
+      ],
+      "origin": {
+        "kind": "document",
+        "by": "Coding agent",
+        "date": "2026-11-30",
+        "reference": "games/kong-climb/docs/PROVENANCE.md, Open decisions; docs/DESIGN.md, Decision log"
+      },
+      "evidenceStatus": "documented",
       "sources": [
         {
           "path": "games/kong-climb/docs/PROVENANCE.md",
@@ -28,13 +53,60 @@
       "summary": "The high-score table takes names of up to 10 characters instead of three initials.",
       "status": "accepted",
       "context": "The table is shared by every player on the site, like Hivestorm's.",
-      "decision": "A name of up to 10 characters, picked from a letter grid or typed, cleaned by src/client/name.ts the same way in the browser and on the server.",
+      "decision": "A name of up to 10 characters, picked from a letter grid or typed, cleaned by src/client/name.ts the same way in the browser and on the server; an entry left for 45 seconds finishes itself.",
       "rationale": "Handles and first names are easier to recognise on a shared table than initials.",
       "evidenceStatus": "source-verified",
       "sources": [
         {
           "path": "games/kong-climb/src/client/name.ts",
           "symbol": "NAME_MAX"
+        },
+        {
+          "path": "games/kong-climb/docs/DESIGN.md",
+          "symbol": "Decision log"
+        },
+        {
+          "path": "games/kong-climb/src/client/main.ts",
+          "symbol": "gameOver"
+        }
+      ],
+      "decidedBy": "Coding agent",
+      "decidedOn": "2026-11-30"
+    },
+    {
+      "id": "rights-holder-permission",
+      "title": "Ask the arcade original's rights holder for permission?",
+      "summary": "docs/PROVENANCE.md leaves open whether to ask the original's rights holder for permission: not needed for rules and mechanics, worth it only if the game were ever sold.",
+      "status": "open",
+      "context": "King Kong keeps the 1981 arcade original's rules, numbers and feel, with its own characters, layouts, art, sound and text, and says it is an independent remake not affiliated with or endorsed by the original's makers (README, docs/PROVENANCE.md).",
+      "options": [
+        {
+          "title": "Do not ask",
+          "consequences": "Nothing changes; the game stays free on icelander.net as an independent remake."
+        },
+        {
+          "title": "Ask for permission",
+          "consequences": "The owner writes to the rights holder; what follows depends on the answer."
+        }
+      ],
+      "waitingOn": "The owner",
+      "blocks": [
+        {
+          "path": "games/kong-climb/docs/PROVENANCE.md",
+          "description": "Only the open box in its Open decisions; nothing in the code or the deploy waits on it."
+        }
+      ],
+      "origin": {
+        "kind": "document",
+        "by": "Coding agent",
+        "date": "2026-11-30",
+        "reference": "games/kong-climb/docs/PROVENANCE.md, Open decisions"
+      },
+      "evidenceStatus": "documented",
+      "sources": [
+        {
+          "path": "games/kong-climb/docs/PROVENANCE.md",
+          "symbol": "Open decisions"
         }
       ]
     }

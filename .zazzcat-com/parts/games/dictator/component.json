@@ -44,7 +44,7 @@
     {
       "id": "hub",
       "name": "Games hub",
-      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker). Samosa uses its sign-in pages (/auth/…), /games/me and the play-time script /games/play.js; it has no online play.",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker). Samosa uses /games/me and the play-time script /games/play.js; it has no online play. The sign-in pages under /auth/ are icelander.net's site Worker's, not the hub's.",
       "external": true
     },
     {

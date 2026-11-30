@@ -20,8 +20,12 @@
       "symbol": "preset.0"
     },
     {
-      "path": ".github/workflows/game.yml",
-      "symbol": "GODOT_GAMES"
+      "path": "games/twelve-banners/package.json",
+      "symbol": "scripts.deploy"
+    },
+    {
+      "path": "games/twelve-banners/godot/scripts/Net.gd",
+      "symbol": "DEFAULT_PORT"
     }
   ],
   "nodes": [
@@ -86,7 +90,7 @@
       "name": "index.html, shell.css, boot.js, favicon.svg, screenshots, _headers",
       "source": "games/twelve-banners/web/index.html",
       "deployedTo": "edge",
-      "description": "The landing page, the play page's stylesheet and boot script, the icon, three screenshots and the Content-Security-Policy."
+      "description": "The landing page, the play page's stylesheet and boot script, the icon, two screenshots and the Content-Security-Policy."
     },
     {
       "id": "script",
@@ -113,13 +117,19 @@
       "from": "desktop",
       "to": "worker",
       "kind": "connects-to",
-      "description": "Only to download the build, through the browser; the game makes no network requests."
+      "description": "Only to download the build, through the browser."
     },
     {
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
       "description": "Service binding ACCOUNTS (entrypoint Internal)."
+    },
+    {
+      "from": "desktop",
+      "to": "desktop",
+      "kind": "connects-to",
+      "description": "Online games: one player's desktop build hosts over ENet (UDP, port 24565 by default) and the others join it; the host's commands keep every copy in lockstep."
     }
   ]
 }

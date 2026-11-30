@@ -10,7 +10,7 @@
       "compromise": "The file is copied rather than shared, and kept identical by hand.",
       "cost": "A fix made in one game and not the others would put the games' online play out of step with each other, and nothing would say so.",
       "acceptanceCriteria": [
-        "A check in CI fails when the three copies differ, or the file is shared from one place."
+        "A check fails when the three copies differ, or the file is shared from one place."
       ],
       "origin": {
         "kind": "code",
@@ -85,9 +85,6 @@
         {
           "path": "games/rally/src/main.ts",
           "symbol": "show"
-        },
-        {
-          "path": "games/rally/src#Screen"
         }
       ],
       "relationships": [
@@ -95,6 +92,11 @@
           "ref": "games#decisions/split-long-files",
           "relation": "depends-on",
           "description": "Waits on this decision."
+        },
+        {
+          "ref": "games/rally/src#Screen",
+          "relation": "affects",
+          "description": "The state diagram that would move with the machine."
         }
       ]
     }

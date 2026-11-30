@@ -93,7 +93,7 @@
       "from": "game",
       "to": "client",
       "kind": "contains",
-      "description": "Exported by Godot (build.mjs) into dist/retro/chess/."
+      "description": "Exported by Godot (build.mjs) into dist/games/retro/chess/."
     },
     {
       "from": "game",

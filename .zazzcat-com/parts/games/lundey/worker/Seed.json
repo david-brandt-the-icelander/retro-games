@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Seed",
   "title": "Issued seed state diagram",
-  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is used at most once. The first rows (migrations/0002-first-rows.sql) are inserted already used, so their seeds can never be submitted. The machine is A row of the D1 table games (worker/schema.sql), written by worker/index.ts.",
+  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is used at most once. The first rows (migrations/0002-first-rows.sql) are inserted already used, so their seeds can never be submitted. There is no Seed type in the code: the machine is the used column of a row of the table games (worker/schema.sql), written by issueGame and submitScore in worker/index.ts; the browser holds the same seed as a Ticket (src/scores.ts).",
   "sources": [
     {
       "path": "games/lundey/worker/index.ts",

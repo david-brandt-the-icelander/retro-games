@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Main",
   "title": "Gambit screen navigation state diagram",
-  "description": "Which screen the shell shows in front of the 3D table. Main._screen_name changes only in go(), which frees the old screen (a GameScreen closes its live connection and cancels Stockfish on the way out), stops the lobby's 10-second refresh, and shows the new one; go() also pushes onto a back stack of up to 12 entries that go(\"back\") pops. The top bar is there from the start and stays on every screen, so its buttons lead from each state. go() waits for Api.load_me() before showing the lobby, contact or history. Continue with Google or GitHub leaves the page for icelander.net's sign-in (auth/login/{provider} redirects to the host's /auth/sign-in) and comes back as a fresh start; it is not a transition here. Desktop-only development switches (--goto and others) are left out. The machine is Main._screen_name (godot/scripts/main.gd), changed only by go().",
+  "description": "Which screen the shell shows in front of the 3D table. Main._screen_name changes only in go(), which frees the old screen (a GameScreen closes its live connection and cancels Stockfish on the way out), stops the lobby's 10-second refresh, and shows the new one; go() also pushes onto a back stack of up to 12 entries that go(\"back\") pops. The top bar stays on every screen: the Gambit logo and Play from the start; Friends, History and Sign out only once someone is signed in, and Sign in only once Api.load_me() has found nobody is. On the list screens (setup, lobby, contact, history) Escape, or a click on the bare table around the page, closes it (Main._input). go() waits for Api.load_me() before showing the lobby, contact or history. Continue with Google or GitHub leaves the page for icelander.net's sign-in (auth/login/{provider} redirects to the host's /auth/sign-in) and comes back as a fresh start; it is not a transition here. Desktop-only development switches (--goto and others) are left out. The machine is Main._screen_name (godot/scripts/main.gd), changed only by go().",
   "sources": [
     {
       "path": "games/chess/godot/scripts/main.gd",
@@ -27,6 +27,14 @@
     {
       "path": "games/chess/godot/scripts/game_screen.gd",
       "symbol": "GameScreen.leave"
+    },
+    {
+      "path": "games/chess/godot/scripts/main.gd",
+      "symbol": "Main._input"
+    },
+    {
+      "path": "games/chess/godot/scripts/main.gd",
+      "symbol": "Main._render_user"
     }
   ],
   "machine": "Main",
@@ -149,7 +157,7 @@
     {
       "from": "contact",
       "to": "lobby",
-      "trigger": "Back (go(\"back\")), or Remove from contacts once the server has removed it"
+      "trigger": "Back, Escape or a click on the bare table (go(\"back\")), or Remove from contacts once the server has removed it"
     },
     {
       "from": "contact",
@@ -173,13 +181,13 @@
       "from": "game",
       "to": "lobby",
       "trigger": "Leave (GameScreen.leave(\"back\") → go(\"back\"))",
-      "guard": "the screen before was the lobby, or home or another game while signed in"
+      "guard": "signed in, and the screen before was the lobby or another game, or the game was the first screen shown"
     },
     {
       "from": "game",
       "to": "home",
       "trigger": "Leave (GameScreen.leave(\"back\") → go(\"back\"))",
-      "guard": "the screen before was home or another game, while signed out"
+      "guard": "the screen before was home; or, signed out, it was another game or nothing"
     },
     {
       "from": "game",
@@ -208,7 +216,7 @@
     {
       "from": "loading",
       "to": "home",
-      "trigger": "top bar: the Gambit logo or Play; or Sign out, after Api.logout()"
+      "trigger": "top bar: the Gambit logo or Play"
     },
     {
       "from": "setup",
@@ -236,11 +244,6 @@
       "trigger": "top bar: the Gambit logo or Play; or Sign out, after Api.logout()"
     },
     {
-      "from": "loading",
-      "to": "lobby",
-      "trigger": "top bar: Friends; or Sign in, while signed out"
-    },
-    {
       "from": "home",
       "to": "lobby",
       "trigger": "top bar: Friends; or Sign in, while signed out"
@@ -266,34 +269,52 @@
       "trigger": "top bar: Friends; or Sign in, while signed out"
     },
     {
-      "from": "loading",
-      "to": "history",
-      "trigger": "top bar: History"
-    },
-    {
       "from": "home",
       "to": "history",
-      "trigger": "top bar: History"
+      "trigger": "top bar: History",
+      "guard": "signed in (History is hidden otherwise)"
     },
     {
       "from": "setup",
       "to": "history",
-      "trigger": "top bar: History"
+      "trigger": "top bar: History",
+      "guard": "signed in (History is hidden otherwise)"
     },
     {
       "from": "lobby",
       "to": "history",
-      "trigger": "top bar: History"
+      "trigger": "top bar: History",
+      "guard": "signed in (History is hidden otherwise)"
     },
     {
       "from": "contact",
       "to": "history",
-      "trigger": "top bar: History"
+      "trigger": "top bar: History",
+      "guard": "signed in (History is hidden otherwise)"
     },
     {
       "from": "game",
       "to": "history",
-      "trigger": "top bar: History"
+      "trigger": "top bar: History",
+      "guard": "signed in (History is hidden otherwise)"
+    },
+    {
+      "from": "setup",
+      "to": "home",
+      "trigger": "Escape, or a click on the bare table around the page (Main._input)",
+      "action": "The click is used up; go(\"home\")."
+    },
+    {
+      "from": "lobby",
+      "to": "home",
+      "trigger": "Escape, or a click on the bare table around the page (Main._input)",
+      "action": "The click is used up; go(\"home\")."
+    },
+    {
+      "from": "history",
+      "to": "home",
+      "trigger": "Escape, or a click on the bare table around the page (Main._input)",
+      "action": "The click is used up; go(\"home\")."
     }
   ]
 }

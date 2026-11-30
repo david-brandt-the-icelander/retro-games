@@ -35,21 +35,25 @@
     {
       "id": "change-database",
       "title": "Change the database",
-      "summary": "A schema change is a migration applied by hand before merging.",
+      "summary": "A schema change is a migration, applied to production by hand before merging.",
       "purpose": "operate",
       "when": "worker/schema.sql has to change.",
       "steps": [
         "Add games/hivestorm/worker/migrations/NNNN-what-it-does.sql, numbered from 0002 (Hivestorm has none yet), with a comment saying why",
         "Make the same change in worker/schema.sql",
         "Try it locally: npx wrangler d1 execute hivestorm-scores --local --file worker/migrations/<file>",
-        "Apply it to production before merging, and say so in the pull request's description"
+        "Only when the owner has asked for it to go live: apply it to production as docs/database-migrations.md (Applying it to production) says, before merging, and say so in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The table the migration changed shows the change in production (docs/database-migrations.md, Applying it to production), and the pull request's description acknowledges the migration.",
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "docs/database-migrations.md",
           "symbol": "Writing a migration"
+        },
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Applying it to production"
         }
       ]
     }

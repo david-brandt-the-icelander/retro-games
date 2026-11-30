@@ -16,7 +16,7 @@
     {
       "id": "migrate-a-database",
       "name": "Migrate a game's database",
-      "description": "A change to a game's database is applied to production by hand, acknowledged on its pull request, and only then merged.",
+      "description": "A change to a game's database is applied to production by hand and acknowledged on its pull request before the merge.",
       "sources": [
         {
           "path": "docs/database-migrations.md",
@@ -25,10 +25,6 @@
         {
           "path": ".github/scripts/migration-gate.sh",
           "symbol": "pr"
-        },
-        {
-          "path": ".github/workflows/migrations.yml",
-          "symbol": "jobs"
         }
       ],
       "actor": "Coding agent",
@@ -39,14 +35,14 @@
           "actorRef": ".#actor/owner"
         }
       ],
-      "goal": "Change a game's live D1 database so that the pull request needing it can be merged.",
+      "goal": "Change a game's live D1 database so that the pull request needing it can be merged and the game deployed.",
       "preconditions": [
         "The owner has asked for the change to go live.",
         "The change is a new file in games/<game>/worker/migrations/ and the same change in worker/schema.sql, on an open pull request."
       ],
       "postconditions": [
         "The migration has been applied to production once, after a restore point was recorded on the pull request.",
-        "The pull request's description acknowledges it, and the Database migration check passes."
+        "The pull request's description acknowledges it, in the line the migration gate looks for."
       ],
       "flow": [
         {
@@ -59,22 +55,6 @@
             {
               "path": "docs/database-migrations.md",
               "symbol": "Writing a migration"
-            }
-          ]
-        },
-        {
-          "id": "check-fails",
-          "actor": "Database migration check",
-          "participantKind": "system",
-          "action": "Fails the pull request and prints the command that applies each changed file.",
-          "sources": [
-            {
-              "path": ".github/scripts/migration-gate.sh",
-              "symbol": "explain"
-            },
-            {
-              "path": ".github/scripts/migration-gate.sh",
-              "symbol": "how_to"
             }
           ]
         },
@@ -133,22 +113,6 @@
               "symbol": "ack_re"
             }
           ]
-        },
-        {
-          "id": "check-passes",
-          "actor": "Database migration check",
-          "participantKind": "system",
-          "action": "Runs again on the edited description and passes.",
-          "sources": [
-            {
-              "path": ".github/workflows/migrations.yml",
-              "symbol": "on.pull_request"
-            },
-            {
-              "path": ".github/scripts/migration-gate.sh",
-              "symbol": "acked"
-            }
-          ]
         }
       ],
       "alternatives": [
@@ -190,13 +154,17 @@
           ]
         },
         {
-          "atStep": "check-passes",
+          "atStep": "acknowledge",
           "condition": "The change reached main without an acknowledgement.",
-          "outcome": "Nothing stops its deploy any more: apply the migration before the game is deployed with npm run deploy.",
+          "outcome": "Nothing stops its deploy by hand: apply the migration before the game is deployed with npm run deploy. The zizd deploy step, once its pipelines are registered, refuses until the change is acknowledged.",
           "sources": [
             {
               "path": "docs/database-migrations.md",
               "symbol": "When something went wrong"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "deploy"
             }
           ]
         },
@@ -211,21 +179,23 @@
             }
           ]
         }
-      ]
+      ],
+      "evidenceStatus": "documented",
+      "details": "Read from `docs/database-migrations.md`. That document still names a \"Database migration\" pull request check (`migrations.yml`) that no longer exists; see [the open decision](.github#decisions/pull-request-checks)."
     }
   ],
   "relatedViews": [
     {
-      "ref": ".github#use-case",
+      "ref": ".#use-case",
       "relationship": "Merging afterwards, and the owner's deploy, ship the change."
     },
     {
       "ref": ".github#operation",
-      "relationship": "The gate that checks it."
+      "relationship": "The gate that looks for the acknowledgement."
     },
     {
       "ref": ".github#capability",
-      "relationship": "The capability whose pull request check enforces it."
+      "relationship": "The capability that holds back an unacknowledged change."
     }
   ]
 }

@@ -5,20 +5,24 @@
     {
       "id": "set-up-database",
       "title": "Set up the high-score database",
-      "summary": "The D1 database swarmhold-scores is new: worker/schema.sql is its first migration, applied once by hand.",
-      "purpose": "operate",
-      "when": "Before the first deploy with the high-score table, on the database named in wrangler.jsonc.",
+      "summary": "worker/schema.sql is the first migration of the D1 database swarmhold-scores: it makes the tables runs and scores in a fresh database.",
+      "purpose": "setup",
+      "when": "For a working copy, before running the Worker locally (npm run dev); on production only if the database is ever made again, and only when the owner asks.",
       "steps": [
-        "Check that wrangler reaches icelander.net's account, as docs/database-migrations.md says",
-        "In games/swarmhold: npx wrangler d1 execute swarmhold-scores --remote -y --file worker/schema.sql",
-        "Check the tables: npx wrangler d1 execute swarmhold-scores --remote --command \"SELECT name FROM sqlite_master WHERE type = 'table'\""
+        "cd games/swarmhold",
+        "Locally: npx wrangler d1 execute swarmhold-scores --local --file worker/schema.sql",
+        "Production, only when the owner asks: follow docs/database-migrations.md, Applying it to production (wrangler whoami, a time-travel bookmark), then npx wrangler d1 execute swarmhold-scores --remote -y --file worker/schema.sql"
       ],
-      "verify": "The tables runs and scores exist, and GET /games/retro/swarmhold/api/scores answers { scores: [...] }.",
+      "verify": "npx wrangler d1 execute swarmhold-scores --local (or --remote) --command \"SELECT name FROM sqlite_master WHERE type = 'table'\" lists runs and scores.",
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "games/swarmhold/worker/schema.sql",
           "symbol": "runs"
+        },
+        {
+          "path": "games/swarmhold/package.json",
+          "symbol": "scripts.dev"
         },
         {
           "path": "docs/database-migrations.md",
@@ -36,14 +40,18 @@
         "Add games/swarmhold/worker/migrations/NNNN-what-it-does.sql, starting at 0002 (schema.sql is the first), with a comment saying why",
         "Make the same change in worker/schema.sql",
         "Try it locally: npx wrangler d1 execute swarmhold-scores --local --file worker/migrations/<file>",
-        "Apply it to production before merging, as docs/database-migrations.md says, and say so in the pull request's description"
+        "Apply it to production by hand before merging, and acknowledge it in the pull request's description"
       ],
-      "verify": "The Database migration check passes.",
+      "verify": "The pull request's description acknowledges the migration; the zizd deploy step's migration gate refuses to deploy the game while a database change since its last deploy is unacknowledged (docs/database-migrations.md).",
       "evidenceStatus": "documented",
       "sources": [
         {
           "path": "docs/database-migrations.md",
           "symbol": "Writing a migration"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "The deploy step"
         }
       ]
     }

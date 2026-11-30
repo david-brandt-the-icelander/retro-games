@@ -15,22 +15,25 @@
       ],
       "blocks": "the deploy step: a failed build leaves nothing to deploy",
       "notChecked": [
-        "The .dev validators and the Database migration pull request check: pull-request checks stay in .github/workflows until zizd runs them.",
+        "The zspace check and the Database migration pull request check: zizd runs no pull-request checks, and since the GitHub workflows were removed (2026-11-26) nothing else does.",
         "LodeStar has no pipeline here."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".zazzle/zizd/build/run.sh"
+          "path": ".zazzle/zizd/build/run.sh",
+          "symbol": "run.sh"
         },
         {
-          "path": ".zazzle/zizd/build/Dockerfile"
+          "path": ".zazzle/zizd/build/Dockerfile",
+          "symbol": "Dockerfile"
         },
         {
           "path": ".zazzle/zizd/README.md",
           "symbol": "The pipeline files"
         }
-      ]
+      ],
+      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`."
     },
     {
       "id": "deploy",
@@ -54,16 +57,19 @@
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".zazzle/zizd/deploy/run.sh"
+          "path": ".zazzle/zizd/deploy/run.sh",
+          "symbol": "run.sh"
         },
         {
-          "path": ".zazzle/zizd/deploy/Dockerfile"
+          "path": ".zazzle/zizd/deploy/Dockerfile",
+          "symbol": "Dockerfile"
         },
         {
           "path": ".github/scripts/migration-gate.sh",
           "symbol": "deploy"
         }
-      ]
+      ],
+      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`."
     }
   ]
 }

@@ -86,7 +86,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "Service binding ACCOUNTS, through vendor/icelander-auth: who is signed in, on every request for the page."
+      "description": "Service binding ACCOUNTS, through vendor/icelander-auth: who is signed in and whether they hold games:hedgerow, on every request for the page."
     }
   ]
 }

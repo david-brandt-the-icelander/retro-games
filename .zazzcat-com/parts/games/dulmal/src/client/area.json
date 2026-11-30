@@ -1,0 +1,35 @@
+{
+  "kind": "area",
+  "title": "Dulmál page",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Dulmál page",
+      "summary": "The page every device loads: plain TypeScript, all text in Icelandic, made for phones, with a big-screen mode for a TV.",
+      "purpose": "main.ts draws the start, join, lobby, game and big-screen screens from each view the room sends and sends the player's taps as messages; it keeps one WebSocket that reconnects to the same seat. text.ts holds every word the page shows; tour.ts the illustrated walkthrough on the start and join pages. build.mjs bundles it into dist/games/dulmal/app.js with public/.",
+      "boundaries": [
+        "No rules here: the room decides everything and checks every message again.",
+        "Keeps only the seat (id and token) per room and the last name used, in localStorage."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/dulmal/src/client/main.ts",
+          "symbol": "render"
+        },
+        {
+          "path": "games/dulmal/src/client/main.ts",
+          "symbol": "connect"
+        },
+        {
+          "path": "games/dulmal/src/client/main.ts",
+          "symbol": "loadSeat"
+        },
+        {
+          "path": "games/dulmal/build.mjs",
+          "symbol": "SITE"
+        }
+      ]
+    }
+  ]
+}

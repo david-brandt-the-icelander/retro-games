@@ -119,7 +119,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page needs a signed-in player."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page, a run's ticket and its score need a signed-in player (games:play)."
     },
     {
       "from": "worker",

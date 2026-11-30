@@ -158,7 +158,7 @@
       "from": "signin",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "ACCOUNTS.session(cookie, \"games\") on every request."
+      "description": "ACCOUNTS.session(cookie, \"site\") on every request."
     }
   ]
 }

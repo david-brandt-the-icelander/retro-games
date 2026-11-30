@@ -361,7 +361,7 @@
         },
         {
           "atStep": "join",
-          "condition": "The room no longer exists.",
+          "condition": "The room is deleted while the page is connected.",
           "outcome": "The socket is closed with 4404, the stored token is dropped and the page says the game is gone.",
           "sources": [
             {
@@ -371,6 +371,21 @@
             {
               "path": "games/laumufarthegi/worker/room.ts",
               "symbol": "Room.webSocketMessage"
+            }
+          ]
+        },
+        {
+          "atStep": "join",
+          "condition": "The room never existed, or was deleted before the page connected.",
+          "outcome": "The room refuses the WebSocket upgrade with 404; the page keeps showing that it is connecting and retries, waiting longer each time.",
+          "sources": [
+            {
+              "path": "games/laumufarthegi/worker/room.ts",
+              "symbol": "Room.fetch"
+            },
+            {
+              "path": "games/laumufarthegi/web/app.ts",
+              "symbol": "connect"
             }
           ]
         },

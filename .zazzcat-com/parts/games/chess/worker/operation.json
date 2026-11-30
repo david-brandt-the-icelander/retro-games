@@ -619,7 +619,7 @@
       "relationship": "What the invitation operations do to an invitation."
     },
     {
-      "ref": "games/chess/worker#Game",
+      "ref": "games/chess/worker#GameView",
       "relationship": "What the action operation does to an online game."
     }
   ]

@@ -72,7 +72,7 @@
     {
       "id": "hub",
       "name": "Games hub",
-      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): /games/me, the sign-in pages and the play-time script. Samosa has no online play.",
+      "responsibility": "The games hub at icelander.net/games (the recreations repository's Worker): /games/me and the play-time script. Samosa has no online play.",
       "external": true
     }
   ],

@@ -1,7 +1,7 @@
 {
   "kind": "deployment",
   "title": "King Kong deployment diagram",
-  "description": "How King Kong runs: one Cloudflare Worker with static assets and one D1 database, no secrets. The browser runs the whole game; the Worker checks the sign-in, serves the files, and replays submitted games before recording their scores.",
+  "description": "How King Kong runs: one Cloudflare Worker with static assets and one D1 database, no secrets. The browser runs the whole game; the Worker checks the sign-in, serves the files, issues seeds and replays submitted games before recording their scores, and shows the table to anyone. A second, standalone environment serves the same game without the sign-in or the table.",
   "sources": [
     {
       "path": "games/kong-climb/wrangler.jsonc",
@@ -22,6 +22,10 @@
     {
       "path": "games/kong-climb/worker/schema.sql",
       "symbol": "scores"
+    },
+    {
+      "path": "games/kong-climb/worker/handler.ts",
+      "symbol": "handle"
     }
   ],
   "nodes": [
@@ -33,6 +37,13 @@
       "actor": ".#actor/player"
     },
     {
+      "id": "reader",
+      "name": "Visitor's browser",
+      "kind": "client",
+      "description": "Opens the public scores page or reads the table's JSON; no sign-in.",
+      "actor": ".#actor/visitor"
+    },
+    {
       "id": "edge",
       "name": "Cloudflare edge",
       "kind": "host",
@@ -42,7 +53,7 @@
       "id": "worker",
       "name": "kong-climb Worker",
       "kind": "process",
-      "description": "worker/index.ts: the public high-score table, the score API for signed-in players, and the sign-in and role check before the page and its files from ./dist."
+      "description": "worker/index.ts, which hands every request to worker/handler.ts, run first for every request (run_worker_first): the public table and its page; the sign-in and the role for the score API and for the page and its files from ./dist."
     },
     {
       "id": "accounts",
@@ -55,22 +66,36 @@
       "name": "D1 kong-climb-scores",
       "kind": "database",
       "description": "Issued seeds and replayed scores (worker/schema.sql). Migrated by hand only (docs/database-migrations.md)."
+    },
+    {
+      "id": "standalone",
+      "name": "kong-climb Worker, standalone",
+      "kind": "process",
+      "condition": "Only when deployed with wrangler deploy --env standalone (npm run dev runs it locally).",
+      "description": "The same Worker at the root of a workers.dev address, with OPEN \"1\": no sign-in, no login service and no database, so the game plays without the table."
     }
   ],
   "artifacts": [
     {
       "id": "page",
-      "name": "index.html, kong.css and kong.js",
+      "name": "index.html, kong.css, icon.svg and kong.js",
       "source": "games/kong-climb/public/index.html",
       "deployedTo": "edge",
-      "description": "The page and its stylesheet, copied into dist/, and the game script bundled from src/ by esbuild."
+      "description": "The page, its stylesheet and icon, copied from public/ into dist/games/recreations/arcade/kong-climb/, and the game script bundled from src/client/main.ts by esbuild."
     },
     {
       "id": "script",
       "name": "Worker script",
       "source": "games/kong-climb/worker/index.ts",
       "deployedTo": "worker",
-      "description": "The fetch handler, bundled by wrangler."
+      "description": "The fetch handler, the scores page, vendor/icelander-auth, and the engine's replay and the name cleaning from src/, bundled by wrangler."
+    },
+    {
+      "id": "schema",
+      "name": "schema.sql",
+      "source": "games/kong-climb/worker/schema.sql",
+      "deployedTo": "db",
+      "description": "Applied by hand with wrangler d1 execute --remote to a fresh database; not part of wrangler deploy."
     }
   ],
   "relationships": [
@@ -84,19 +109,31 @@
       "from": "browser",
       "to": "worker",
       "kind": "connects-to",
-      "description": "HTTPS: the page and its assets."
+      "description": "HTTPS: the page and its assets (GET), and the API under api/ (POST game, POST score, GET scores)."
+    },
+    {
+      "from": "reader",
+      "to": "worker",
+      "kind": "connects-to",
+      "description": "HTTPS GET /games/recreations/arcade/kong-climb/scores/ and api/scores."
     },
     {
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): every request needs a signed-in player (games:play)."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the page, its files and the two POSTs need a signed-in player holding games:play; the table does not."
     },
     {
       "from": "worker",
       "to": "db",
       "kind": "connects-to",
       "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "standalone",
+      "kind": "hosts",
+      "description": "Its workers.dev address, when the standalone environment is deployed."
     }
   ]
 }

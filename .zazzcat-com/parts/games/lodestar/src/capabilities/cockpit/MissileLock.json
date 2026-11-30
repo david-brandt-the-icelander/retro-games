@@ -103,5 +103,6 @@
       "to": "idle",
       "trigger": "Cockpit::reset: the start from the title, the launch, an arrival, docking, the escape-pod rescue, death and quitting to the title"
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

@@ -9,7 +9,7 @@
       "purpose": "shell.html is the export's custom HTML shell: the canvas, the loading screen (CHESS, BEAUTIFULLY, Gambit and a progress bar) and the script tags for Godot's loader and bridge.js. Godot fills in $GODOT_CONFIG, $GODOT_HEAD_INCLUDE and $GODOT_URL when it exports.",
       "boundaries": [
         "The page's styles are web/shell.css; what the page does is bridge/.",
-        "The element ids bridge/main.ts reads are recorded as a contract in bridge/.dev/contracts.json.",
+        "The element ids bridge/main.ts reads are recorded as [a contract of the page bridge](games/chess/bridge#contracts/page-elements).",
         "The Web export leaves this folder out of the pack (exclude_filter): only the shell it produces is served."
       ],
       "evidenceStatus": "source-verified",

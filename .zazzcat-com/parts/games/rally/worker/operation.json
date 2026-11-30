@@ -17,6 +17,10 @@
         {
           "path": "games/rally/worker/index.ts",
           "symbol": "gamePage"
+        },
+        {
+          "path": "vendor/icelander-auth/index.js",
+          "symbol": "requireRole"
         }
       ],
       "entrypoint": {
@@ -25,10 +29,11 @@
       },
       "action": "query",
       "transport": "GET /games/retro/rally/ or /games/retro/rally/index.html",
-      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole).",
+      "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole), which every signed-in player holds.",
       "result": "The page from the static assets, marked Cache-Control: private, no-cache.",
       "failures": [
-        "Signed out: a redirect to /auth/sign-in that returns to the same address afterwards."
+        "Signed out, or the login service out of reach: 302 to /auth/sign-in?return=<this address>, which comes back to the same address (with ?match=ID kept).",
+        "Signed in without games:play: 403 \"Not allowed.\""
       ]
     },
     {
@@ -50,7 +55,8 @@
       "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole, with api: true).",
       "result": "{ id, seed }: a new random id and 32-bit seed, stored as unused. Unused seeds older than 24 hours are deleted on the way.",
       "failures": [
-        "Not signed in, or without the role: the sign-in library's refusal.",
+        "Signed out, or the login service out of reach: 401 { code: \"unauthorized\" }.",
+        "Signed in without games:play: 403 { code: \"forbidden\" }.",
         "A database error: 500 { error: \"server error\" }."
       ]
     },
@@ -81,11 +87,13 @@
       "authorization": "Signed in to icelander.net with the games:play role (AUTH.requireRole, with api: true).",
       "result": "The seed is marked used and the replay's score stored under the cleaned name; returns { score, rank, name }.",
       "failures": [
-        "Body over 2,000,000 bytes: 413.",
+        "Body over 2,000,000 bytes (by Content-Length or as read): 413.",
         "Not JSON, or a bad game id, name or level: 400.",
-        "A seed that is unknown, used or older than 24 hours: 409.",
-        "Moves that do not replay a whole match: 422.",
-        "Not signed in, or without the role: the sign-in library's refusal."
+        "A seed that is unknown, used or older than 24 hours, or that another submission claimed first: 409.",
+        "Moves that do not replay a whole match: 422; the seed stays unused.",
+        "A database error: 500 { error: \"server error\" }.",
+        "Signed out, or the login service out of reach: 401 { code: \"unauthorized\" }.",
+        "Signed in without games:play: 403 { code: \"forbidden\" }."
       ]
     },
     {
@@ -107,7 +115,7 @@
       "authorization": "None: the table is public.",
       "result": "{ scores: [{ name, score, level, mine, theirs, won }] }, best first, ties oldest first.",
       "failures": [
-        "A database error: 500."
+        "A database error: 500 { error: \"server error\" }."
       ]
     },
     {
@@ -118,6 +126,10 @@
         {
           "path": "games/rally/worker/scores-page.ts",
           "symbol": "scoresPage"
+        },
+        {
+          "path": "games/rally/worker/index.ts",
+          "symbol": "default.fetch"
         }
       ],
       "entrypoint": {
@@ -128,7 +140,9 @@
       "transport": "GET /games/retro/rally/scores/",
       "authorization": "None: the page is public.",
       "result": "An HTML page with names escaped; /games/retro/rally/scores redirects to it with 301.",
-      "failures": []
+      "failures": [
+        "A database error is not caught on this route: the request fails with the platform's own error, not a page."
+      ]
     }
   ],
   "relatedViews": [

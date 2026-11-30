@@ -8,7 +8,7 @@
       "summary": "The node:test suites for the engine, the high-score code, online play and the sign-in.",
       "purpose": "Checks the game without a browser: build.mjs --test bundles each *.test.ts into dist-test/, and npm test runs them after the typecheck.",
       "boundaries": [
-        "What each suite checks is recorded in the verification files of the folders it checks."
+        "What each suite checks is recorded in the verification documents of the folders it checks."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

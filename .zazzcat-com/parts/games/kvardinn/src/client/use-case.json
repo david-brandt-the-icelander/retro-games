@@ -1,0 +1,611 @@
+{
+  "kind": "use-case",
+  "title": "Kvarðinn use cases",
+  "description": "What players do with the page, step by step. The page only shows the room's views and sends actions; the rules are in src/engine and the routes and the room in worker.",
+  "sources": [
+    {
+      "path": "games/kvardinn/src/client/main.ts",
+      "symbol": "render"
+    },
+    {
+      "path": "games/kvardinn/src/client/net.ts",
+      "symbol": "Connection"
+    }
+  ],
+  "entities": [
+    {
+      "id": "start-a-room",
+      "name": "Start a room and get the others in",
+      "description": "A player creates a room, takes the first seat and becomes its host.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Get a game going with friends, some in the room and some remote, from one link.",
+      "preconditions": [
+        "On icelander.net: signed in with the role games:kvardinn."
+      ],
+      "postconditions": [
+        "A room exists under a new four-letter code; this player has its first seat and is its host; the link #CODE can be shared."
+      ],
+      "flow": [
+        {
+          "id": "create",
+          "actor": "Player",
+          "action": "Presses Stofna nýjan leik on the front page.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "homeHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "code",
+          "actor": "Kvarðinn",
+          "action": "POSTs api/rooms and opens #CODE, which connects to the room and shows the join screen.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/worker/handler.ts",
+              "symbol": "handle"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "enterRoute"
+            }
+          ]
+        },
+        {
+          "id": "seat",
+          "actor": "Player",
+          "action": "Types a name, picks Aldan or Sólin, and joins.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "joinHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "lobby",
+          "actor": "Kvarðinn",
+          "action": "Seats them as the room's first player and host, and shows the lobby with the code, the link, a QR code, sharing and the big-screen link.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "addPlayer"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "lobbyHtml"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "shareHtml"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "code",
+          "condition": "Creating fails.",
+          "outcome": "A message says so; the player may try again.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "homeHtml"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "games/kvardinn/src/client/main.ts",
+          "symbol": "homeHtml"
+        },
+        {
+          "path": "games/kvardinn/worker/handler.ts",
+          "symbol": "handle"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "join-a-room",
+      "name": "Join a room",
+      "description": "A player opens the link, or types the code, and takes a seat.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Get into the group's game on their own phone with just a name.",
+      "preconditions": [
+        "On icelander.net: signed in with the role games:kvardinn.",
+        "They have the link or the code."
+      ],
+      "postconditions": [
+        "They have a seat in a team, saved for this room in their browser."
+      ],
+      "flow": [
+        {
+          "id": "open",
+          "actor": "Player",
+          "action": "Opens the link, or types the code on the front page.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "homeHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "hello",
+          "actor": "Kvarðinn",
+          "action": "Connects to the room, says hello with any seat saved for it, and without one shows the join screen.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/net.ts",
+              "symbol": "Connection"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "joinHtml"
+            }
+          ]
+        },
+        {
+          "id": "seat",
+          "actor": "Player",
+          "action": "Types a name, picks a team (the smaller one is suggested) and joins.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "joinHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "seated",
+          "actor": "Kvarðinn",
+          "action": "Seats them and shows the lobby, or the game if it has started.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/worker/room.ts",
+              "symbol": "Room.webSocketMessage"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "addPlayer"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "open",
+          "condition": "Not signed in on icelander.net, or without the role.",
+          "outcome": "They are sent to sign in, or shown that Kvarðinn is for invited players.",
+          "sources": [
+            {
+              "path": "games/kvardinn/worker/handler.ts",
+              "symbol": "handle"
+            },
+            {
+              "path": "games/kvardinn/worker/handler.ts",
+              "symbol": "notInvited"
+            }
+          ]
+        },
+        {
+          "atStep": "hello",
+          "condition": "A seat for this room is saved in the browser.",
+          "outcome": "The room recognises it and the page goes straight back to the game.",
+          "sources": [
+            {
+              "path": "games/kvardinn/worker/room.ts",
+              "symbol": "Room.webSocketMessage"
+            }
+          ]
+        },
+        {
+          "atStep": "hello",
+          "condition": "No room has the code.",
+          "outcome": "The page says the game was not found.",
+          "sources": [
+            {
+              "path": "games/kvardinn/worker/room.ts",
+              "symbol": "Room.fetch"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "goneHtml"
+            }
+          ]
+        },
+        {
+          "atStep": "seat",
+          "condition": "They were in the game on another device.",
+          "outcome": "They tap their name under the seats nobody is using and take it over.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "joinHtml"
+            },
+            {
+              "path": "games/kvardinn/worker/room.ts",
+              "symbol": "Room.webSocketMessage"
+            }
+          ]
+        },
+        {
+          "atStep": "seat",
+          "condition": "The name is taken or the room is full.",
+          "outcome": "The room's reason is shown.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "addPlayer"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "games/kvardinn/src/client/main.ts",
+          "symbol": "joinHtml"
+        },
+        {
+          "path": "games/kvardinn/worker/room.ts",
+          "symbol": "Room.webSocketMessage"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "set-up-and-start",
+      "name": "Set up and start a game",
+      "description": "The host chooses the mode and settings and starts.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Get the group playing with fair teams and the rules they want.",
+      "preconditions": [
+        "They are the host (or, while the host is offline, the earliest-joined player online).",
+        "The room is in the lobby."
+      ],
+      "postconditions": [
+        "The first round is dealt: a card, a hidden target and a clue-giver."
+      ],
+      "flow": [
+        {
+          "id": "settings",
+          "actor": "Player",
+          "action": "Chooses teams or Allir saman, the points to win or the number of rounds, the bonus guess, and optionally adds their own scales and plays only those.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "lobbyHtml"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "customHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "teams",
+          "actor": "Player",
+          "action": "Optionally shuffles the teams or moves players.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "teamsHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "start",
+          "actor": "Player",
+          "action": "Presses Hefja leik.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "lobbyHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "deal",
+          "actor": "Kvarðinn",
+          "action": "Resets the scores, draws the starting team at random, and deals the first round.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "startGame"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "startRound"
+            }
+          ]
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "start",
+          "condition": "A team has fewer than two players (two in all in co-op), or only own scales are chosen and there are none.",
+          "outcome": "The page says what is missing and the room refuses the start.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "startProblem"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "startGame"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "games/kvardinn/src/client/main.ts",
+          "symbol": "lobbyHtml"
+        },
+        {
+          "path": "games/kvardinn/src/engine/game.ts",
+          "symbol": "startGame"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "play-a-round",
+      "name": "Play a round",
+      "description": "The clue-giver gives a clue, the team places the pointer, the other team may guess a side.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Get the pointer as close to the hidden target as their team can, and score.",
+      "preconditions": [
+        "A game is under way."
+      ],
+      "postconditions": [
+        "The round is revealed and scored on every device; the next round, or the result, follows."
+      ],
+      "flow": [
+        {
+          "id": "clue",
+          "actor": "Player",
+          "action": "As the clue-giver, who alone sees the target, says or types a clue and marks it ready, after redrawing the card if they like.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "actionsHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "drag",
+          "actor": "Player",
+          "action": "As a guesser on the team, drags the shared pointer, which moves live on every device.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "updateScale"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "act"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "lock",
+          "actor": "Player",
+          "action": "The team's locker locks the guess in.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "actionsHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "bonus",
+          "actor": "Player",
+          "action": "In team mode with the bonus on, the other team picks left or right of the pointer and its bonus locker confirms.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "actionsHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "reveal",
+          "actor": "Kvarðinn",
+          "action": "Reveals the target and scores 4, 3 or 2 points by band, plus one to the other team for the right side; decides whether the game is over.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "reveal"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "resultHtml"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "actor": "Player",
+          "action": "Anyone presses Næsta umferð, or Sjá úrslit after the last.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "actionsHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        }
+      ],
+      "alternatives": [
+        {
+          "atStep": "lock",
+          "condition": "The locker is offline.",
+          "outcome": "Any guesser on the team may lock.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "canLock"
+            }
+          ]
+        },
+        {
+          "atStep": "bonus",
+          "condition": "The bonus is off, it is co-op, or nobody on the other team is online.",
+          "outcome": "The round is revealed at once.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "act"
+            }
+          ]
+        },
+        {
+          "atStep": "clue",
+          "condition": "The clue-giver has disappeared.",
+          "outcome": "The host skips the round: it does not count and the same team plays again with its next clue-giver.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "undoRound"
+            }
+          ]
+        },
+        {
+          "atStep": "next",
+          "condition": "A team has reached the goal with a lead, or the co-op rounds are done.",
+          "outcome": "The end screen shows the winner, or the group's score against its best; the host may go back to the lobby.",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "overHtml"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "reveal"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "games/kvardinn/src/client/main.ts",
+          "symbol": "actionsHtml"
+        },
+        {
+          "path": "games/kvardinn/src/engine/game.ts",
+          "symbol": "act"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    },
+    {
+      "id": "use-a-big-screen",
+      "name": "Show the game on a big screen",
+      "description": "A TV or projector shows the room for everyone present.",
+      "actor": "Player",
+      "actorRef": ".#actor/player",
+      "goal": "Let everyone in the room follow the scale on one big screen.",
+      "preconditions": [
+        "The room's link with /skjar opened on a TV or projector browser (on icelander.net, signed in with games:kvardinn)."
+      ],
+      "postconditions": [
+        "The screen shows the lobby and then the rounds, never the target before the reveal."
+      ],
+      "flow": [
+        {
+          "id": "open",
+          "actor": "Player",
+          "action": "Opens the big-screen link the lobby offers.",
+          "participantKind": "actor",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "shareHtml"
+            }
+          ],
+          "actorRef": ".#actor/player"
+        },
+        {
+          "id": "screen",
+          "actor": "Kvarðinn",
+          "action": "Connects as a screen with no seat; the room sends it what a guesser sees.",
+          "participantKind": "system",
+          "sources": [
+            {
+              "path": "games/kvardinn/src/client/net.ts",
+              "symbol": "Connection"
+            },
+            {
+              "path": "games/kvardinn/src/engine/game.ts",
+              "symbol": "viewFor"
+            },
+            {
+              "path": "games/kvardinn/src/client/main.ts",
+              "symbol": "bigScreenHtml"
+            }
+          ]
+        }
+      ],
+      "alternatives": [],
+      "sources": [
+        {
+          "path": "games/kvardinn/src/client/main.ts",
+          "symbol": "bigScreenHtml"
+        },
+        {
+          "path": "games/kvardinn/src/engine/game.ts",
+          "symbol": "viewFor"
+        }
+      ],
+      "evidenceStatus": "source-verified"
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/kvardinn/worker#operation",
+      "relationship": "The routes and messages the steps call."
+    },
+    {
+      "ref": "games/kvardinn/src/engine#Game",
+      "relationship": "The phases the screens follow."
+    }
+  ]
+}

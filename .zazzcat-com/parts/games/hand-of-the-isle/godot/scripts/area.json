@@ -1,0 +1,30 @@
+{
+  "kind": "area",
+  "title": "Hand of the Isle scripts",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Hand of the Isle scripts",
+      "summary": "All of the game's GDScript: main.gd on the scene's root node, and the global classes World, Terrain, Settlement, Walker, RivalAI, CameraRig and Hud, with the terrain shader.",
+      "purpose": "main.gd is the entry point: scene dressing, input, the cursor, the game states (title, play, over, autoplay) and the command-line test switches. World runs the match (the heightmap, homes, followers, combat, faith and the eight powers) for both deities, and RivalAI plays the rival through the same World.cast and World.behavior the player uses.",
+      "boundaries": [
+        "No assets: the island, the people and their homes are built in code and in terrain.gdshader."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/hand-of-the-isle/godot/scripts/main.gd",
+          "symbol": "state"
+        },
+        {
+          "path": "games/hand-of-the-isle/godot/scripts/world.gd",
+          "symbol": "cast"
+        },
+        {
+          "path": "games/hand-of-the-isle/godot/scripts/rival_ai.gd",
+          "symbol": "tick"
+        }
+      ]
+    }
+  ]
+}

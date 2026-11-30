@@ -50,14 +50,13 @@
       "id": "hub",
       "name": "Games hub",
       "kind": "external-service",
-      "description": "The games hub at icelander.net/games (the recreations repository's Worker): sign-in on this host (/auth/…), /me, play time (/play.js), the multiplayer lobby and one WebSocket relay per online match.",
-      "condition": "Online games (opened with ?match=ID)"
+      "description": "The games hub at icelander.net/games (the recreations repository's Worker), outside this repository: the multiplayer page where online games start, one WebSocket relay per online match, and the /games/play.js script the page loads."
     },
     {
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
-      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles, asked on every request. The Worker reaches it only through a service binding."
+      "description": "icelander.net's login service, the accounts Worker (service binding ACCOUNTS, entrypoint Internal): who holds the site_session cookie and their games: roles, asked on every request that needs a sign-in. Its public keys are the ACCOUNTS_JWKS variable."
     }
   ],
   "artifacts": [
@@ -106,13 +105,13 @@
       "from": "browser",
       "to": "hub",
       "kind": "connects-to",
-      "description": "WebSocket /games/multiplayer/match/{id} for online games."
+      "description": "HTTPS for /games/play.js on every page load; WebSocket /games/multiplayer/match/{id} for an online game (opened with ?match=ID)."
     },
     {
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page and its API need a signed-in player."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page and the POST routes of its API need a signed-in player."
     }
   ]
 }

@@ -24,10 +24,6 @@
       "symbol": "LodeStar"
     },
     {
-      "path": "AGENTS.md",
-      "symbol": "Agent instructions"
-    },
-    {
       "path": "README.md",
       "symbol": "Deploying"
     },
@@ -86,13 +82,29 @@
     {
       "path": "games/lundey/worker/scores-page.ts",
       "symbol": "scoresPage"
+    },
+    {
+      "path": "games/kong-climb/worker/handler.ts",
+      "symbol": "handle"
+    },
+    {
+      "path": "games/rally/worker/index.ts",
+      "symbol": "SCORES_PAGE"
+    },
+    {
+      "path": "games/advent-calendar/worker/index.ts",
+      "symbol": "developer"
+    },
+    {
+      "path": "games/advent-calendar/README.md",
+      "symbol": "Dates"
     }
   ],
   "entities": [
     {
       "id": "coding-agent",
       "name": "Coding agent",
-      "description": "Agent.",
+      "description": "An AI coding agent working in a checkout of the repository on the owner's behalf, following `AGENTS.md`.",
       "sources": [
         {
           "path": "AGENTS.md",
@@ -117,12 +129,12 @@
       ],
       "actorKind": "agent",
       "goals": [
-        "To get a change checked and onto main through a pull request: [Ship a change to a game](.github#use-case), `ship-a-change`.",
+        "To get a change onto main through a pull request, with the game's tests and the zspace checker passing: [Ship a change to a game](.#use-case), `ship-a-change`.",
         "To apply a game's database migration to production, at the owner's request, without losing a way back: [Migrate a game's database](docs#use-case), `migrate-a-database`."
       ],
       "details": "Evidence: `AGENTS.md` (`Agent instructions`: the single set of instructions for every agent working in the repository; work on a branch and open a pull request), `CLAUDE.md`, `.claude/skills/` (the skills an agent uses to make or audit a game), `docs/database-migrations.md` (written to the agent that applies a migration: \"stop and ask the owner\"), `AGENTS.md` (`LodeStar`: the implementer and spec-and-verify roles)",
       "reach": [
-        "A checkout of the repository: each game's `npm install` and `npm test` (or `cargo test` for LodeStar), the validators in `Meta/`, `git` and `gh` to push a branch and open a pull request, and `wrangler` against the remote databases only when the owner asks."
+        "A checkout of the repository: each game's `npm install` and `npm test` (or `cargo test` for LodeStar), the zspace checker in `Meta/Agents/Zspace/`, `git` and `gh` to push a branch and open a pull request, and `wrangler` against the remote databases only when the owner asks."
       ],
       "notToBeConfusedWith": [
         "The [Owner](.#actor/owner), who decides what goes live and merges. The repository does not tell an agent from a person: both open the same pull requests and run the same checks. The difference is in `AGENTS.md`, which tells agents not to deploy or touch the remote databases unless the owner asks."
@@ -131,7 +143,7 @@
     {
       "id": "owner",
       "name": "Owner",
-      "description": "Person in a role.",
+      "description": "The person who owns the repository and the site: decides what goes live, merges, deploys and answers the open decisions.",
       "sources": [
         {
           "path": "AGENTS.md",
@@ -148,13 +160,13 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To see a change to a game live on icelander.net, after it has been checked: [Ship a change to a game](.github#use-case), `ship-a-change`.",
+        "To see a change to a game live on icelander.net: [Ship a change to a game](.#use-case), `ship-a-change`.",
         "To have a game's live database changed only when they ask, and to decide themselves whether to undo it: [Migrate a game's database](docs#use-case), `migrate-a-database`.",
-        "To answer the questions only they can answer, as open decisions: [the repository's](.#decisions), [every game's](games#decisions), and each game's own `.#decisions`."
+        "To answer the questions only they can answer, as open decisions: [the repository's](.#decisions), [the scripts'](.github#decisions), [every game's](games#decisions), and each game's own `decisions`."
       ],
       "details": "Evidence: `AGENTS.md` (`Agent instructions`: never deploy, or run `wrangler` against the remote databases, unless the owner asks; merging deploys nothing, and the owner deploys each game with `npm run deploy`), `README.md` (`Deploying`: from the owner's own machine), `docs/database-migrations.md` (`Applying it to production`: only when the owner has asked for the change to go live; `When something went wrong`: only the owner decides on a restore), the `decisions` records whose `waitingOn` is the owner (listed by the explorer's Waiting panel)",
       "reach": [
-        "GitHub: pull requests to merge. Their own computer: `npm run deploy` in a game's folder, which deploys it. Cloudflare, with the account's credentials, for what the workflows never do (deploys, database migrations, secrets)."
+        "GitHub: pull requests to merge. Their own computer: `npm run deploy` in a game's folder, which deploys it. Cloudflare, with the account's credentials, for deploys, database migrations and secrets."
       ],
       "notToBeConfusedWith": [
         "The [Coding agent](.#actor/coding-agent), which makes and checks changes and applies migrations at the owner's request, and the [Player](.#actor/player): the code knows players by their icelander.net sign-in and the `games:play` role, and knows nothing of the owner, whose authority comes from GitHub and Cloudflare, outside the games."
@@ -163,7 +175,7 @@
     {
       "id": "pilot",
       "name": "Pilot",
-      "description": "Person in a role.",
+      "description": "A person playing LodeStar, the desktop space trading and combat game, on their own computer.",
       "sources": [
         {
           "path": "games/lodestar/src/use_cases/fly_in_system/mod.rs",
@@ -184,9 +196,7 @@
       ],
       "actorKind": "person",
       "goals": [
-        "To fly their ship in a star system and choose which laser mount fires, fight, trade at stations, jump between systems and keep their progress by saving: [Fly in a system](../games/lodestar/src/use_cases/fly_in_system/fly_in_system.md).",
-        "To see and drive all of it from the keyboard: [the game scene and its keys](../games/lodestar/src/presentation/game/game.md), [the panels](../games/lodestar/src/presentation/ui/ui.md), [the HUD](../games/lodestar/src/presentation/hud/hud.md).",
-        "Goal by goal (start playing, trade, buy equipment, save, launch, fight, jump, dock, abandon ship): [LodeStar's use cases](games/lodestar/src/use_cases/fly_in_system#use-case).",
+        "To fly their ship in a star system, fight, trade at stations, buy equipment, jump between systems and keep their progress by saving, goal by goal from the keyboard: [LodeStar's use cases](games/lodestar/src/use_cases/fly_in_system#use-case).",
         "Over a session: a trading run, and losing the ship ([LodeStar's journeys](games/lodestar#user-journey), `trading-run` and `losing-the-ship`)."
       ],
       "details": "Evidence: `games/lodestar/src/use_cases/fly_in_system/mod.rs` (`InputRecord`, `HeldActions`, `Press`), `games/lodestar/src/presentation/bridge/src/sim_host.rs` (`held_actions`, `SimHost::press` and the other press methods), `games/lodestar/src/presentation/game/game.gd` (`handle_key`), `games/lodestar/project.godot` (`[input]`: the flight, weapon, travel, screen, pause and camera actions)",
@@ -197,7 +207,7 @@
     {
       "id": "player",
       "name": "Player",
-      "description": "Person in a role.",
+      "description": "A person playing one of the games on icelander.net (or one of the desktop downloads), usually signed in to icelander.net with the role the game's Worker asks for.",
       "sources": [
         {
           "path": "games/rally/worker/index.ts",
@@ -225,11 +235,15 @@
         "To play a friend at Hivestorm on another device, taking turns, each with their own score on the table ([Hivestorm's use cases](games/hivestorm/src#use-case), `play-online`; [journeys](games/hivestorm#user-journey), `play-a-friend`).",
         "To fly Shatterbelt alone and get onto its high-score table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-solo-and-enter-table`; [journeys](games/shatterbelt#user-journey), `climb-the-table`).",
         "To fly Shatterbelt with up to eight friends online, each on their own device, together or against each other, and see everyone's scores on the table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-online`; [journeys](games/shatterbelt#user-journey), `fly-with-friends`).",
-        "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's deployment diagram](games/dulmal#deployment)).",
-        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's deployment](games/kvardinn#deployment); [the phases of a game](games/kvardinn/src/engine#Game)).",
+        "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's use cases](games/dulmal/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-turn`, `use-a-big-screen`).",
+        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's use cases](games/kvardinn/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-round`, `use-a-big-screen`; [the phases of a game](games/kvardinn/src/engine#Game)).",
         "To join a Laumufarþegi game from a link someone shared, with just a name, and play its rounds on their own phone ([Laumufarþegi's use cases](games/laumufarthegi/web#use-case), `join-from-link`, `play-a-round`; [journeys](games/laumufarthegi#user-journey), `join-from-a-link`).",
         "To keep a Laumufarþegi game going when its host has gone ([use cases](games/laumufarthegi/web#use-case), `take-over-as-host`).",
-        "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`)."
+        "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`).",
+        "To climb King Kong's stages and put a run on its replay-checked high-score table ([King Kong's use cases](games/kong-climb/src/client#use-case), `play-and-enter-table`).",
+        "To play the single-player Godot games and keep a run on their shared tables of trusted scores: the ticket and score operations of [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation), [Thrustbound](games/thrustbound/worker#operation) and [MEG](games/meg/worker#operation).",
+        "To open the Advent calendar's window for the day, from 1 December, and watch its friend's animation ([the calendar's features](games/advent-calendar#feature)).",
+        "To play partnership auction pinochle against the computer on their phone or computer, even offline once loaded ([Pinochle's use cases](games/pinochle/public#use-case), `play-solo`)."
       ],
       "details": "Evidence: `games/rally/worker/index.ts` (`AUTH`, `gamePage`: the page and the score API need a sign-in to icelander.net with the `games:play` role), `games/rally/src/main.ts` (`start`, `joinMatch`), `games/rally/src/scores.ts` (`defaultName`)",
       "reach": [
@@ -247,7 +261,7 @@
     {
       "id": "room-host",
       "name": "Room host",
-      "description": "Person in a role.",
+      "description": "A person who starts a Laumufarþegi room and runs the game in it for the group.",
       "sources": [
         {
           "path": "games/laumufarthegi/worker/index.ts",
@@ -267,18 +281,19 @@
         "To start a Laumufarþegi room and get a group into it from one shared link, for example in a Teams chat: [the page's use cases](games/laumufarthegi/web#use-case), `start-a-room`; [journeys](games/laumufarthegi#user-journey), `host-a-game`.",
         "To set the game up for the group (rounds, timers, difficulty, child-friendly topics), pace it round by round, remove someone who should not be there, and end it: [use cases](games/laumufarthegi/web#use-case), `run-the-game`; [features](games/laumufarthegi/shared#feature), `host-controls`."
       ],
-      "details": "Evidence: `games/laumufarthegi/worker/index.ts` (`mayHost`, `createRoom`: starting a room needs a sign-in to icelander.net with the `games:play` role unless `HOST_SIGN_IN` is `none`), `games/laumufarthegi/shared/game.ts` (`State.hostId`, `newRoom`: whoever starts a room is its host; `act`: settings, start, next, end, kick and resetTopics are the host's alone; `claimHost`: another player becomes host once the host has been away `HOST_GRACE_MS`), `games/laumufarthegi/web/app.ts` (`homeScreen`, `lobbyScreen`, `settingsCard`, `hostBar`)",
+      "details": "Evidence: `games/laumufarthegi/worker/index.ts` (`mayHost`, `createRoom`: starting a room needs a sign-in to icelander.net with the role `HOST_ROLE` (`games:play` by default; `wrangler.jsonc` sets `games:laumufarthegi`) unless `HOST_SIGN_IN` is `none`), `games/laumufarthegi/shared/game.ts` (`State.hostId`, `newRoom`: whoever starts a room is its host; `act`: settings, start, next, end, kick and resetTopics are the host's alone; `claimHost`: another player becomes host once the host has been away `HOST_GRACE_MS`), `games/laumufarthegi/web/app.ts` (`homeScreen`, `lobbyScreen`, `settingsCard`, `hostBar`)",
       "reach": [
         "Laumufarþegi's page at icelander.net/games/laumufarthegi/, on a phone or a computer; signed in to icelander.net with the invite-only role `games:laumufarthegi` (the Worker's `HOST_ROLE`), unless `HOST_SIGN_IN` is `none`. After that, the room's WebSocket, like every player."
       ],
       "notToBeConfusedWith": [
-        "The [Player](.#actor/player): the host is also a player in their room, scored like everyone else, and any player can become the host by taking over from one who has been disconnected for 30 seconds. The code tells them apart only by `State.hostId`, and only the person who starts a room needs to be signed in. Not the [Owner](.#actor/owner), who runs the repository and the site, not a room."
+        "The [Player](.#actor/player): the host is also a player in their room, scored like everyone else, and any player can become the host by taking over from one who has been disconnected for 30 seconds. The code tells them apart only by `State.hostId`, and only the person who starts a room needs to be signed in. Not the [Owner](.#actor/owner), who runs the repository and the site, not a room.",
+        "Dulmál's and Kvarðinn's room starters, who are [Players](.#actor/player): their code does not set a host apart from the other players."
       ]
     },
     {
       "id": "visitor",
       "name": "Visitor",
-      "description": "Person in a role.",
+      "description": "Someone reading a game's public high-score page, signed in or not.",
       "sources": [
         {
           "path": "games/lundey/worker/index.ts",
@@ -291,129 +306,220 @@
         {
           "path": "games/lundey/worker/scores-page.ts",
           "symbol": "scoresPage"
+        },
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/rally/worker/index.ts",
+          "symbol": "SCORES_PAGE"
         }
       ],
       "actorKind": "person",
       "goals": [
-        "To see Gobble Gobble's best scores, who got them and how far they got, without signing in: [Gobble Gobble's Worker use cases](games/lundey/worker#use-case), `read-the-table`; [journeys](games/lundey#user-journey), `read-the-table`."
+        "To see Gobble Gobble's best scores, who got them and how far they got, without signing in: [Gobble Gobble's Worker use cases](games/lundey/worker#use-case), `read-the-table`; [journeys](games/lundey#user-journey), `read-the-table`.",
+        "To see the best scores of the other games with a high-score table, without signing in: the `scores-page` operation of [Rally](games/rally/worker#operation), [Hivestorm](games/hivestorm/worker#operation), [Shatterbelt](games/shatterbelt/worker#operation), [Samosa](games/dictator/worker#operation), [King Kong](games/kong-climb/worker#operation), [MEG](games/meg/worker#operation), [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation) and [Thrustbound](games/thrustbound/worker#operation)."
       ],
-      "details": "Evidence: `games/lundey/worker/index.ts` (`default.fetch`: `/games/lundey/scores/` and `/games/lundey/api/scores` are answered before the sign-in is asked for; everything else needs a sign-in to icelander.net with the role `games:play`), `games/lundey/worker/config.ts` (`SCORES_PAGE`), `games/lundey/worker/scores-page.ts` (`scoresPage`)",
+      "details": "Evidence: `games/lundey/worker/index.ts` (`default.fetch`: `/games/lundey/scores/` and `/games/lundey/api/scores` are answered before the sign-in is asked for; everything else needs a sign-in to icelander.net with the role `games:play`), `games/lundey/worker/config.ts` (`SCORES_PAGE`), `games/lundey/worker/scores-page.ts` (`scoresPage`) The other games' Workers do the same for their own `scores/` pages (for example `games/kong-climb/worker/handler.ts`, `handle`; `games/rally/worker/index.ts`, `SCORES_PAGE`).",
       "reach": [
-        "A web browser at icelander.net/games/lundey/scores/, from the game's HIGH SCORES link or a link someone shared. The code knows nothing about them: the page is the same for everyone and asks for no cookie."
+        "A web browser at a game's scores/ page (for example icelander.net/games/lundey/scores/ or icelander.net/games/recreations/arcade/kong-climb/scores/), from the game's HIGH SCORES link or a link someone shared. The Workers answer these pages before they look at the sign-in, so the page is the same for everyone."
       ],
       "notToBeConfusedWith": [
         "The [Player](.#actor/player), who is signed in to icelander.net with `games:play`, plays the game and signs the table. A player who opens the scores page is a visitor to it, and the Worker does not tell them apart there; a visitor who follows the page's link to play is sent to sign in first."
+      ]
+    },
+    {
+      "id": "calendar-developer",
+      "name": "Calendar developer",
+      "description": "A person who holds `games:advent-calendar-dev` and works on the Advent calendar: they can open every window before its date and make the calendar forget the opened ones.",
+      "sources": [
+        {
+          "path": "games/advent-calendar/worker/index.ts",
+          "symbol": "developer"
+        },
+        {
+          "path": "games/advent-calendar/README.md",
+          "symbol": "Dates"
+        }
+      ],
+      "actorKind": "person",
+      "details": "Evidence: `games/advent-calendar/worker/index.ts` (holders of `games:advent-calendar-dev` are developers; `me.json` tells the page so, and a window's backdrop is sent to anyone else only from its day in December), `games/advent-calendar/README.md` (`Dates`: the preview switch and \"Close and forget all the windows\" are shown only to developers).",
+      "goals": [
+        "To see and check every window before its date, and start the calendar afresh: [the calendar's features](games/advent-calendar#feature), `developer-tools`."
+      ],
+      "reach": [
+        "The calendar's page at icelander.net/games/fresh/advent-calendar/, signed in to icelander.net with `games:advent-calendar` and `games:advent-calendar-dev`."
+      ],
+      "notToBeConfusedWith": [
+        "The [Player](.#actor/player), who opens the day's window: the Worker tells them apart only by the developer role. Not the [Owner](.#actor/owner), who grants the role at icelander.net/private/admin."
       ]
     }
   ],
   "relatedViews": [
     {
-      "ref": ".github#use-case",
-      "relationship": "Serves this actor."
+      "ref": ".#use-case",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "docs#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": ".#decisions",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": ".github#decisions",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games#decisions",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/lodestar/src/use_cases/fly_in_system#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/lodestar#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/rally/src#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/rally#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/chess/godot/scripts#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/chess#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/dictator/src/engine#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/dictator#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/dictator/src#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/hivestorm/src#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/hivestorm#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/shatterbelt/src#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/shatterbelt#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
-      "ref": "games/dulmal#deployment",
-      "relationship": "Serves this actor."
+      "ref": "games/dulmal/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
-      "ref": "games/kvardinn#deployment",
-      "relationship": "Serves this actor."
+      "ref": "games/kvardinn/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/kvardinn/src/engine#Game",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/laumufarthegi/web#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/laumufarthegi#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/lundey/src#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/lundey#user-journey",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
-      "ref": "games/lundey#blockers",
-      "relationship": "Serves this actor."
+      "ref": "games/kong-climb/src/client#use-case",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/deep-claim/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/snake/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rampart/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/swarmhold/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/thrustbound/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/meg/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/advent-calendar#feature",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/pinochle/public#use-case",
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/laumufarthegi/shared#feature",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
     },
     {
       "ref": "games/lundey/worker#use-case",
-      "relationship": "Serves this actor."
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/rally/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/hivestorm/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/shatterbelt/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/dictator/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
+    },
+    {
+      "ref": "games/kong-climb/worker#operation",
+      "relationship": "Serves the actors whose goals link it."
     }
   ]
 }

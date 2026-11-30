@@ -31,7 +31,8 @@
       "transport": "Rust function (constructor)",
       "authorization": "None: an in-process call. SimHost (src/presentation/bridge) and the tests call it.",
       "result": "A FlyInSystem in the title mode; the main generator has discarded the 54 power-on stardust draws.",
-      "failures": []
+      "failures": [],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "tick",
@@ -54,7 +55,8 @@
       "failures": [
         "A press the present mode does not accept is dropped, with no event.",
         "While paused only the pause handler's presses act."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "load",
@@ -77,7 +79,8 @@
       "failures": [
         "None when not on the title.",
         "Some(Err(LoadError::NotFound)) when there is no record; Some(Err(…)) when the record is rejected; nothing changes."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "save",
@@ -100,7 +103,8 @@
       "failures": [
         "SaveOutcome::NotDocked when not docked.",
         "SaveOutcome::NoName when the name is empty once the name prompt's rules are applied (A–Z and 0–9 kept, letters in capitals, at most 7)."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "advance-clock",
@@ -122,7 +126,8 @@
       "result": "The whole ticks due; TickClock::alpha then says how far the frame is towards the next tick.",
       "failures": [
         "A frame longer than MAX_FRAME_SECONDS (0.25 s) counts as 0.25 s; a non-finite one as 0."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -134,5 +139,6 @@
       "ref": "games/lodestar/src/use_cases/fly_in_system#Mode",
       "relationship": "The modes a tick moves through."
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

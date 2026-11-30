@@ -34,7 +34,7 @@
       "action": "query",
       "transport": "GET {BASE}/api/me",
       "authorization": "None; the answer depends on mayHost: everyone when HOST_SIGN_IN is none, otherwise a signed-in icelander.net user with the HOST_ROLE role (games:laumufarthegi as deployed).",
-      "result": "200 JSON {canHost, name, signIn}, not cached.",
+      "result": "200 JSON {canHost, signedIn, name, signIn}, not cached.",
       "failures": [
         "Any other method: 405."
       ]
@@ -64,7 +64,8 @@
       "failures": [
         "Not POST: 405.",
         "From another site: 403.",
-        "Not allowed to host: 401 with the message and the sign-in path.",
+        "Signed in but without HOST_ROLE: 403, saying hosting is by invitation and the link still lets them join.",
+        "Not signed in: 401 with the message and the sign-in path.",
         "Six random codes in a row already taken: 503.",
         "The Room fails to create: 500."
       ]
@@ -95,7 +96,7 @@
         "Not a valid code: 404.",
         "No WebSocket upgrade: 426.",
         "Another site's Origin: 403.",
-        "No room with this code: 404 from the Room."
+        "No room with this code (never made, or deleted after a day idle): 404 from the Room, so the upgrade fails."
       ]
     },
     {

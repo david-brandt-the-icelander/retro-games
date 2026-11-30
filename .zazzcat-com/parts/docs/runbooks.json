@@ -16,7 +16,7 @@
         "Add the acknowledgement line to the pull request's description",
         "Merge: merging deploys nothing; the game goes live when it is deployed from the owner's machine with npm run deploy in its folder"
       ],
-      "verify": "The Database migration check passes on the pull request.",
+      "verify": "A table the migration changed looks as the migration says, and the pull request's description carries the acknowledgement line.",
       "evidenceStatus": "documented",
       "sources": [
         {

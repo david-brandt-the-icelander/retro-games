@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Seed",
   "title": "Issued seed state diagram",
-  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The machine is A row of the D1 table games (worker/schema.sql), written by worker/index.ts.",
+  "description": "One row of the D1 table games (worker/schema.sql), written by worker/index.ts: the seed the server issues for a game, so it can replay the game before listing its score. A seed is claimed at most once. The code has no type for it beyond the table, so the machine takes the table's name. Named Seed, as in the other games' Workers: the row has no type of its own in the code.",
   "sources": [
     {
       "path": "games/shatterbelt/worker/index.ts",

@@ -8,7 +8,7 @@
       "summary": "The number of legal move sequences from known positions matches the published perft counts.",
       "subject": [
         {
-          "ref": "games/chess/godot/chess#capability/chess-rules"
+          "ref": "games/chess/godot/chess#component/moves"
         }
       ],
       "criteria": [
@@ -40,7 +40,7 @@
       "summary": "Fool's mate, promotion, castling, disambiguation, threefold repetition, an illegal move and insufficient material.",
       "subject": [
         {
-          "ref": "games/chess/godot/chess#operation/from-moves"
+          "ref": "games/chess/godot/chess#component/game"
         }
       ],
       "criteria": [

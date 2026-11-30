@@ -11,7 +11,7 @@
         "The rules are docs/RULES.md's; the code follows them and changes no rule.",
         "The faithful baseline the remake was checked against lives in a private repository and is never copied here; test/guard.test.ts keeps only hashes of the original's strings.",
         "The sign-in is icelander.net's; the Worker checks it with the shared library in vendor/icelander-auth/, never edited here.",
-        "/games/me, /games/play.js and the sign-in pages under /auth/ are the games hub's, in another repository; this folder only calls them."
+        "/games/me and /games/play.js are the games hub's, and the sign-in pages under /auth/ are icelander.net's site Worker's, both in other repositories; this folder only calls them."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

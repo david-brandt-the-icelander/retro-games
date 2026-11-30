@@ -3,42 +3,6 @@
   "title": "MEG decisions",
   "entities": [
     {
-      "id": "publish-meg",
-      "title": "Whether and how to publish MEG",
-      "summary": "MEG is published on icelander.net behind the sign-in, with a shared high-score table.",
-      "status": "accepted",
-      "context": "Every other game is deployed by the workflow behind icelander.net's sign-in, and most have a replay-checked high-score table. MEG's simulation uses Math.random and Math.sin, so a replay-checked table would first need a deterministic engine with a seeded generator, as AGENTS.md requires.",
-      "options": [
-        {
-          "title": "Keep it as a static page in the repository",
-          "consequences": "Nothing more to do; it is played by opening index.html."
-        },
-        {
-          "title": "Publish it on icelander.net behind the sign-in, without scores",
-          "consequences": "Needs an npm project and a Worker that serves the page; the game itself is unchanged."
-        },
-        {
-          "title": "Publish it with a replay-checked high-score table",
-          "consequences": "Also needs the engine split out and made deterministic, a score definition, and a D1 database with a migration."
-        }
-      ],
-      "evidenceStatus": "source-verified",
-      "sources": [
-        {
-          "path": "games/meg/wrangler.jsonc",
-          "symbol": "meg"
-        },
-        {
-          "path": "games/meg/worker/index.ts",
-          "symbol": "default.fetch"
-        }
-      ],
-      "decision": "Publish it on icelander.net behind the sign-in, with a shared high-score table of trusted scores (trusted-scores).",
-      "rationale": "The owner asked for the game to be published, and then for a high-score list.",
-      "decidedBy": "Owner",
-      "decidedOn": "2026-11-16"
-    },
-    {
       "id": "trusted-scores",
       "title": "Trust MEG's scores from the browser, within checked limits",
       "summary": "MEG's shared table takes the score the game sends; the server checks it is plausible but cannot replay the run.",
@@ -47,7 +11,7 @@
       "options": [
         {
           "title": "Trusted scores",
-          "consequences": "Hours of work. A ticket per run, used once, and a score the run's time could have earned; a determined cheater can still fake a plausible score."
+          "consequences": "A ticket per run, used once within a day, a run of at least five seconds, and a score the run's time and the file it reached could have earned; a determined cheater can still fake a plausible score."
         },
         {
           "title": "Replay-checked",
@@ -58,7 +22,7 @@
           "consequences": "Scores stay on each device."
         }
       ],
-      "decision": "Trusted scores, as an exception to the replay rule for this game only.",
+      "decision": "Trusted scores, as an exception to the replay rule. The same choice was later taken for the Godot games with a shared table (Deep Claim, Neon Snake, Rampart, Swarmhold, Thrustbound).",
       "rationale": "The owner chose it when asking for a high-score list.",
       "decidedBy": "Owner",
       "decidedOn": "2026-11-16",
@@ -67,6 +31,10 @@
         {
           "path": "games/meg/worker/scores.ts",
           "symbol": "ScoreBook.submit"
+        },
+        {
+          "path": "games/meg/worker/scores.ts",
+          "symbol": "maxScore"
         }
       ]
     },

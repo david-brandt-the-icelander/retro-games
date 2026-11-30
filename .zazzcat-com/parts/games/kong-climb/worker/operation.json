@@ -1,0 +1,189 @@
+{
+  "kind": "operation",
+  "title": "Worker operations",
+  "description": "The Worker's ways in, all through its one fetch handler, worker/handler.ts handle (worker/index.ts only calls it).",
+  "sources": [
+    {
+      "path": "games/kong-climb/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/kong-climb/worker/handler.ts",
+      "symbol": "handle"
+    }
+  ],
+  "entities": [
+    {
+      "id": "get-file",
+      "name": "Fetch a file of the game",
+      "description": "The page, its script, its stylesheet or its icon, for a signed-in player.",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "notInvited"
+        },
+        {
+          "path": "vendor/icelander-auth/index.js",
+          "symbol": "requireRole"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/kong-climb/worker/handler.ts",
+        "symbol": "handle"
+      },
+      "action": "query",
+      "transport": "GET or HEAD icelander.net/games/recreations/arcade/kong-climb/…",
+      "authorization": "AUTH.requireRole(req, env, \"games:play\"): icelander.net's site_session cookie, checked with the login service through the ACCOUNTS binding. Where OPEN is \"1\" (the standalone environment) nothing is checked.",
+      "result": "The file from the static assets, with Cache-Control private, no-cache for an HTML page and private, max-age=300 for anything else (public in the standalone environment), and the Worker's Content-Security-Policy, nosniff, Referrer-Policy and Permissions-Policy headers. A redirect the assets answer is kept under the game's address.",
+      "failures": [
+        "301 to /games/recreations/arcade/kong-climb/ for the bare address, keeping the query; answered before the sign-in is looked at.",
+        "404 Not found for a path outside the game's address; answered before the sign-in is looked at.",
+        "302 to the site's sign-in, and back, when the visitor is not signed in (401 for a method other than GET or HEAD).",
+        "403 with a page saying the account lacks the player role, never cached (private, no-store), when signed in without games:play.",
+        "405 Method not allowed, with Allow: GET, HEAD, for any other method, once signed in.",
+        "The static assets' own 404 for a file the build did not make."
+      ]
+    },
+    {
+      "id": "issue-game",
+      "name": "Issue a game's seed",
+      "description": "Starts a game that may later be entered on the table.",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/scores.ts",
+          "symbol": "issueGame"
+        },
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/kong-climb/worker/scores.ts",
+        "symbol": "issueGame"
+      },
+      "action": "command",
+      "transport": "POST /games/recreations/arcade/kong-climb/api/game",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true), checked before the method; not checked at all where OPEN is \"1\" (the standalone environment).",
+      "result": "{ id, seed }: a random UUID and a random 32-bit seed, stored as unused. Unused seeds older than 24 hours are deleted on the way.",
+      "failures": [
+        "Not signed in: 401 from the sign-in library; signed in without games:play: 403.",
+        "Any method but POST: 405 { error }.",
+        "No database bound (the standalone environment): 503 { error: \"no table here\" }.",
+        "A database error: 500 { error: \"server error\" }."
+      ]
+    },
+    {
+      "id": "submit-score",
+      "name": "Submit a finished game",
+      "description": "Puts a finished game on the table, under a name, once the server has replayed it.",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/scores.ts",
+          "symbol": "submitScore"
+        },
+        {
+          "path": "games/kong-climb/src/engine/replay.ts",
+          "symbol": "replay"
+        },
+        {
+          "path": "games/kong-climb/src/client/name.ts",
+          "symbol": "cleanName"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/kong-climb/worker/scores.ts",
+        "symbol": "submitScore"
+      },
+      "action": "command",
+      "transport": "POST /games/recreations/arcade/kong-climb/api/score, body { id, runs, name }",
+      "authorization": "Signed in to icelander.net with games:play (AUTH.requireRole, with api: true), checked before the method; not checked at all where OPEN is \"1\" (the standalone environment). The seed's id stands for the game; it is not tied to the account that asked for it.",
+      "result": "The seed is marked used and the cleaned name is stored with the replay's score, level and height; answers { entry: { name, score, level, height, rank } }, rank counted from 1 by scores strictly higher.",
+      "failures": [
+        "Body over 3,000,000 characters: 413.",
+        "Not JSON, an id that is not a string of up to 64 characters, or a name with nothing usable left once cleaned: 400.",
+        "An unknown id, one already used or more than 24 hours old, or a seed claimed by another submission meanwhile: 409 { error: \"unknown or used game\" }.",
+        "Controls that do not replay exactly one whole game, ending on their last frame: 422; the seed stays usable.",
+        "A replay that scores 0: 422 { error: \"no score to record\" }, after the seed has been marked used.",
+        "Not signed in, or without games:play: 401 or 403; any method but POST: 405; no database: 503; a database error: 500."
+      ]
+    },
+    {
+      "id": "list-scores",
+      "name": "List the table",
+      "description": "The top ten, for the game's own table screen.",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/kong-climb/worker/scores.ts",
+          "symbol": "loadTop"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/kong-climb/worker/handler.ts",
+        "symbol": "handle"
+      },
+      "action": "query",
+      "transport": "GET /games/recreations/arcade/kong-climb/api/scores",
+      "authorization": "None: the table is public; answered before the sign-in is looked at.",
+      "result": "{ scores: [{ name, score, level, height }] }, at most ten, best first, ties oldest first, no-store.",
+      "failures": [
+        "Any other method: 405 { error }.",
+        "No database bound (the standalone environment): 503.",
+        "A database error: 500."
+      ]
+    },
+    {
+      "id": "scores-page",
+      "name": "Show the table as a web page",
+      "description": "The top 25 as a page in icelander.net's look, for anyone.",
+      "sources": [
+        {
+          "path": "games/kong-climb/worker/handler.ts",
+          "symbol": "handle"
+        },
+        {
+          "path": "games/kong-climb/worker/scores-page.ts",
+          "symbol": "scoresPage"
+        },
+        {
+          "path": "games/kong-climb/worker/look.ts",
+          "symbol": "sitePage"
+        }
+      ],
+      "entrypoint": {
+        "path": "games/kong-climb/worker/handler.ts",
+        "symbol": "handle"
+      },
+      "action": "query",
+      "transport": "GET /games/recreations/arcade/kong-climb/scores/",
+      "authorization": "None: the page is public; answered before the sign-in is looked at.",
+      "result": "An HTML page, never cached, with place, name (escaped), score, level and the height reached for each row, a link to play and a note on what is kept. /scores without its slash redirects to it with 301.",
+      "failures": [
+        "No database, or the table cannot be read: the same page, status 200, saying the table can't be read just now.",
+        "No row yet: the page says no score has been recorded yet."
+      ]
+    }
+  ],
+  "relatedViews": [
+    {
+      "ref": "games/kong-climb/worker#Seed",
+      "relationship": "What issue-game and submit-score do to a seed."
+    },
+    {
+      "ref": "games/kong-climb/worker#contracts",
+      "relationship": "The promises the API and the database make."
+    },
+    {
+      "ref": "games/kong-climb/src/client#use-case",
+      "relationship": "The player's game and table entry that call these."
+    }
+  ]
+}

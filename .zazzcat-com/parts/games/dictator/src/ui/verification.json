@@ -94,7 +94,7 @@
         },
         {
           "type": "manual",
-          "description": "Render the contact sheet (scripts/.dev/runbooks.json) and check that no screen could be mistaken for the original's (docs/TEST-PLAN.md row 12)."
+          "description": "Render the contact sheet (npm run sheet, the scripts area's contact-sheet runbook) and check that no screen could be mistaken for the original's (docs/TEST-PLAN.md row 12)."
         }
       ]
     },

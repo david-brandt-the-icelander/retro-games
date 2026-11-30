@@ -35,10 +35,6 @@
       "operations": [
         {
           "path": "games/hivestorm/src/engine/game.ts",
-          "symbol": "Game"
-        },
-        {
-          "path": "games/hivestorm/src/engine/game.ts",
           "symbol": "Game.step"
         },
         {

@@ -102,7 +102,7 @@
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page needs a signed-in player."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page needs a signed-in player holding the invite-only role games:hedgerow."
     }
   ]
 }

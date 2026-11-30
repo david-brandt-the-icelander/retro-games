@@ -181,6 +181,17 @@
           ]
         },
         {
+          "atStep": "name",
+          "condition": "ENTER with no usable name (nothing left after cleaning).",
+          "outcome": "The entry stays open and says to type a name first.",
+          "sources": [
+            {
+              "path": "games/rally/src/main.ts",
+              "symbol": "entryKey"
+            }
+          ]
+        },
+        {
           "atStep": "submit",
           "condition": "The table can't be reached.",
           "outcome": "The entry stays open and ENTER tries again.",
@@ -293,7 +304,7 @@
         {
           "atStep": "connect",
           "condition": "The match has ended, never existed, belongs to other players, or can't be reached.",
-          "outcome": "The page says why and links back to the multiplayer page.",
+          "outcome": "The online panel says why; it offers BACK TO MULTIPLAYER (a link to the multiplayer page) and PLAY HERE INSTEAD (the title screen).",
           "sources": [
             {
               "path": "games/rally/src/online.ts",
@@ -302,24 +313,32 @@
             {
               "path": "games/rally/src/main.ts",
               "symbol": "joinMatch"
+            },
+            {
+              "path": "games/rally/public/index.html",
+              "symbol": "online"
             }
           ]
         },
         {
           "atStep": "start",
-          "condition": "The other player never arrives.",
-          "outcome": "The page asks the player to start a new game from the multiplayer page.",
+          "condition": "The other player has not arrived within 15 seconds.",
+          "outcome": "The page says the rival didn't arrive and asks the player to start a new game from the multiplayer page.",
           "sources": [
             {
               "path": "games/rally/src/main.ts",
               "symbol": "startOnline"
+            },
+            {
+              "path": "games/rally/src/online.ts",
+              "symbol": "everyoneIn"
             }
           ]
         },
         {
           "atStep": "play",
           "condition": "The other player leaves, the connection is lost, or the fingerprints differ.",
-          "outcome": "The match ends as RIVAL LEFT, CONNECTION LOST or OUT OF STEP.",
+          "outcome": "The match ends early, titled with the rival's name and LEFT, CONNECTION LOST or OUT OF STEP.",
           "sources": [
             {
               "path": "games/rally/src/main.ts",

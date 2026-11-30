@@ -83,7 +83,7 @@
         }
       ],
       "criteria": [
-        "The use cases in godot/scripts/.dev/use-case.json work end to end in a browser"
+        "The use cases in [the client's use cases](games/chess/godot/scripts#use-case) work end to end in a browser"
       ],
       "checks": [
         {

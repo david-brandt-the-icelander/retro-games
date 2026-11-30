@@ -128,10 +128,10 @@
     },
     {
       "id": "purge-old-history",
-      "title": "Purge the old repository's history?",
-      "summary": "Whether the private repository that first held the faithful version should have its history rewritten.",
+      "title": "Purge the old repository's history",
+      "summary": "The private repository that first held the faithful version has had its history rewritten without it.",
       "status": "accepted",
-      "context": "Milestone 1 of PLAN.md moved the faithful version out of an older repository. Purging that repository's history rewrites main and every branch and force-pushes them, which is destructive and breaks existing clones. The repository turned out to be private, so the faithful version was never publicly visible there. PLAN.md records the purge as \"to re-confirm\", and nothing in this repository records an answer. Whether it is still open could not be checked from here: it concerns another repository.",
+      "context": "Milestone 1 of PLAN.md moved the faithful version out of an older, private repository (padresmurfa/y). Purging that repository's history rewrites main and every branch and force-pushes them, which is destructive and breaks existing clones. PLAN.md still records the purge as \"to re-confirm\"; the owner answered on 2026-11-11.",
       "options": [
         {
           "title": "Purge",
@@ -157,7 +157,8 @@
       "decision": "Purge the old repository's history.",
       "rationale": "The faithful version should not survive in that repository's history, even privately.",
       "decidedBy": "Owner",
-      "decidedOn": "2026-11-11"
+      "decidedOn": "2026-11-11",
+      "details": "Carried out 2026-11-11 (it concerns another repository, so it was not checked from here): every branch of padresmurfa/y was rewritten without dictator/ (git filter-repo) and force-pushed. GitHub keeps pull request refs read-only, so pull requests 44 (its merge ref) and 58 to 64 there still reach the old commits until GitHub Support removes them."
     }
   ]
 }

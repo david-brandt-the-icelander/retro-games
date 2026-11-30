@@ -237,7 +237,7 @@
     {
       "id": "games-hub",
       "title": "Games hub",
-      "summary": "The site's games Worker in another repository: the multiplayer lobby, the match relay, sign-in on this host and /games/play.js.",
+      "summary": "The site's games Worker, in another repository: the multiplayer page, the match relay and /games/play.js.",
       "aliases": [
         "recreations"
       ],

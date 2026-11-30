@@ -10,7 +10,7 @@
       "boundaries": [
         "The sign-in is icelander.net's; the Worker checks it with the shared library in vendor/icelander-auth/ and the login service, neither edited here.",
         "Unlike the other games it has no TypeScript engine and no high-score table.",
-        "docs/ is the design to build from; the .dev files link to it rather than copy it."
+        "docs/ is the design to build from; the zspace links to it rather than copying it."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

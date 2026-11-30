@@ -5,9 +5,9 @@
     {
       "id": "name-copies",
       "title": "Check that the name rules stay identical to the other games'",
-      "summary": "src/name.ts has the same rules as Samosa's, Hivestorm's and Rally's copies, and nothing checks that they stay the same.",
+      "summary": "cleanName in src/name.ts has the same rules as the copies in Samosa (games/dictator), Hivestorm and Rally, and nothing checks that they stay the same.",
       "type": "debt",
-      "compromise": "The rules are copied into each game rather than shared; Shatterbelt's copy carries no comment asking to keep it identical, only the README's statement that the rules are Samosa's and Hivestorm's.",
+      "compromise": "The rules are copied into each game rather than shared. Samosa's and Rally's copies also add name-entry helpers; only Rally's copy carries a comment asking to keep it identical to Samosa's, and Shatterbelt's README only says the rules are Samosa's and Hivestorm's.",
       "cost": "A name valid on one game's table could be refused or shown differently by another's.",
       "acceptanceCriteria": [
         "A check fails when cleanName's rules differ between the games, or the rules are shared from one place."
@@ -30,6 +30,10 @@
         },
         {
           "path": "games/hivestorm/src/name.ts",
+          "symbol": "cleanName"
+        },
+        {
+          "path": "games/rally/src/name.ts",
           "symbol": "cleanName"
         }
       ],
@@ -70,9 +74,6 @@
         {
           "path": "games/shatterbelt/src/main.ts",
           "symbol": "Scene"
-        },
-        {
-          "path": "games/shatterbelt/src#Scene"
         }
       ],
       "relationships": [
@@ -80,6 +81,11 @@
           "ref": "games#decisions/split-long-files",
           "relation": "depends-on",
           "description": "Waits on this decision."
+        },
+        {
+          "ref": "games/shatterbelt/src#Scene",
+          "relation": "relates-to",
+          "description": "The machine that would move."
         }
       ]
     }

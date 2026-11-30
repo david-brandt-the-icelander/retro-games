@@ -4,36 +4,33 @@
   "entities": [
     {
       "id": "pull-request",
-      "title": "On a pull request",
-      "summary": "Shatterbelt is typechecked, tested and built, and every .dev diagram and knowledge file is validated.",
-      "trigger": "A pull request that changes games/shatterbelt outside its .dev folders, or anything under .github/ outside .github/.dev (ci.yml).",
+      "title": "The zizd build step",
+      "summary": "The pipeline named after games/shatterbelt runs the shared build step: install, test, build, and a dry-run deploy.",
+      "trigger": "A commit that changes games/shatterbelt, vendor/, the zizd step folders or the migration gate (the pipeline's paths in .zazzle/zizd/README.md).",
       "checks": [
         "npm ci",
         "npm test: tsc --noEmit, then the node:test suites in test/",
         "npm run build",
-        "No .dev folders in dist/: the build must not ship the folders' documentation",
-        "python3 Meta/Agents/Skills/validate_diagrams.py, for the whole repository",
-        "python3 Meta/Agents/Knowledge/validate_knowledge.py, for the whole repository",
-        "The Database migration check, when worker/schema.sql or worker/migrations/ change"
+        "No .dev folder in dist/",
+        "wrangler deploy --dry-run with the game's own wrangler, leaving the bundle and dist/ as artifacts"
       ],
-      "blocks": "merge",
       "notChecked": [
         "Behavior in a real browser: the page, input, drawing and sound.",
         "The games hub's relay and lobby, and the sign-in routes on icelander.net."
       ],
+      "details": "The build and deploy steps are shared by every game and documented once, in .zazzle/zizd/ (README.md, build/run.sh, deploy/run.sh); this record only names what they do for Shatterbelt, which has no test:godot.",
       "evidenceStatus": "documented",
       "sources": [
         {
-          "path": ".github/workflows/ci.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "paths"
         },
         {
-          "path": ".github/workflows/game.yml",
-          "symbol": "jobs"
+          "path": ".zazzle/zizd/build/run.sh"
         },
         {
-          "path": ".github/scripts/changed-games.sh",
-          "symbol": "games"
+          "path": "games/shatterbelt/package.json",
+          "symbol": "scripts"
         }
       ]
     },
@@ -41,7 +38,7 @@
       "id": "deploy",
       "title": "Deploying, by hand",
       "summary": "The owner runs npm run deploy: npm test, then npm run build, then wrangler deploy.",
-      "trigger": "The owner, on their own machine; nothing deploys from GitHub's runners, on a push to main or otherwise.",
+      "trigger": "The owner, on their own machine; nothing deploys on a push to main.",
       "checks": [
         "npm test",
         "npm run build",
@@ -63,7 +60,7 @@
         }
       ],
       "notChecked": [
-        "The migration gate: .github/scripts/migration-gate.sh ran before every deploy only in the removed Deploy workflow, and npm run deploy does not run it, so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md)."
+        "The migration gate: npm run deploy does not run .github/scripts/migration-gate.sh (only the zizd deploy step does), so the owner makes sure production's database has been migrated before deploying (docs/database-migrations.md)."
       ]
     }
   ]

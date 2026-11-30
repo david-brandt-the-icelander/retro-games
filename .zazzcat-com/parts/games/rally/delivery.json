@@ -11,10 +11,10 @@
       "deployedBy": "The owner, from their own machine: `npm run deploy` in games/rally, with a Cloudflare token for the icelander.net account (or wrangler logged in to it). Nothing deploys from GitHub's runners: the Deploy workflow was removed (the owner's decision, 2026-11-21).",
       "approvals": [
         "The owner's decision: nothing deploys on its own, and only the owner runs the deploy.",
-        "A pull request, tested by CI, for anything that reaches main: main accepts nothing else."
+        "A pull request for anything that reaches main: main accepts nothing else."
       ],
       "rollback": "No rollback is recorded: check out an earlier commit and run npm run deploy again, or roll back the Worker's version in Cloudflare. A database migration is not undone by this; migrations are written so the previous code keeps working (docs/database-migrations.md).",
-      "details": "The Worker's route runs ahead of the games hub's less specific icelander.net/games/*. Its migrations delete the Durable Object class Room, which held online rooms before they moved to the games hub; both migration entries stay, because Cloudflare applies them in order.",
+      "details": "The Worker's route runs ahead of the games hub's less specific icelander.net/games/*. Its migrations delete the Durable Object class Room, which held online rooms before they moved to the games hub; both migration entries stay, because Cloudflare applies them in order. A zizd pipeline for Rally (.zazzle/zizd/README.md, `rally`) has a build and a deploy step, but the pipelines are not registered yet, so deploys are still by hand.",
       "evidenceStatus": "documented",
       "sources": [
         {
@@ -28,6 +28,10 @@
         {
           "path": "games/rally/package.json",
           "symbol": "scripts.deploy"
+        },
+        {
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "rally"
         }
       ],
       "relationships": [

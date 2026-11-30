@@ -1,7 +1,7 @@
 {
   "kind": "component",
   "title": "Hand of the Isle component diagram",
-  "description": "The game and what serves it. godot/ is the Godot 4 project: main.tscn runs Main (scripts/main.gd), which owns the camera, the interface and one World at a time; the World owns the terrain and the units, and RivalAI drives a deity through the same World.cast rules the player uses. The Worker serves the landing page and the web export only to holders of games:hand-of-the-isle. The scripts' class diagram and Main state diagram are in games/hand-of-the-isle/godot/scripts/.dev/.",
+  "description": "The game and what serves it. godot/ is the Godot 4 project: main.tscn runs Main (scripts/main.gd), which owns the camera, the interface and one World at a time; the World owns the terrain and the units, and RivalAI drives a deity through the same World.cast rules the player uses. The Worker serves the landing page and the web export only to holders of games:hand-of-the-isle. The scripts' class diagram and the Main state diagram are in the area games/hand-of-the-isle/godot/scripts.",
   "sources": [
     {
       "path": "games/hand-of-the-isle/godot/main.tscn",

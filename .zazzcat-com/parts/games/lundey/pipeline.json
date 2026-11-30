@@ -19,7 +19,6 @@
       "notChecked": [
         "Behaviour in a real browser: the screens, input, sound, the page's loop and its calls to the API (games/lundey/src#verification).",
         "The real D1 database: the tests stand in for it; that it exists and has its tables is the owner's to make sure of first (runbooks.json, create-score-table).",
-        "That dist/ holds no .dev folder: build.mjs leaves them out, and only the zizd build step checks it.",
         "That a signed-in player on the live site holds games:play and reaches the game: the tests stand in a fake login service."
       ],
       "evidenceStatus": "source-verified",
@@ -51,7 +50,7 @@
       "notChecked": [
         "Behaviour in a real browser.",
         "Whether the database exists or a migration was applied: the gate reads the acknowledgement, not the database.",
-        "The .dev validators: they are pull-request checks, which zizd does not run."
+        "The zspace check (Meta/Agents/Zspace/check.py) and the database migration pull-request check: they are pull-request checks, which zizd defers."
       ],
       "status": "not registered",
       "evidenceStatus": "documented",

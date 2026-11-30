@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Main",
   "title": "Neon Cycles round state diagram",
-  "description": "Where a match stands. main.gd's _physics_process acts on the state: it simulates the riders in every state but PAUSED, and starts a new round from several of them. The machine is the _state variable in scripts/main.gd.",
+  "description": "Where a match stands: the State enum in _state, in scripts/main.gd on the scene's root node Main. _physics_process acts on it: the riders are simulated from GO in the countdown and in every later state but PAUSED, and R restarts the round from any state but PAUSED.",
   "sources": [
     {
       "path": "games/neon-cycles/godot/scripts/main.gd",
@@ -19,6 +19,10 @@
     {
       "path": "games/neon-cycles/godot/scripts/main.gd",
       "symbol": "_toggle_pause"
+    },
+    {
+      "path": "games/neon-cycles/godot/scripts/main.gd",
+      "symbol": "_unhandled_input"
     }
   ],
   "machine": "Main",
@@ -48,6 +52,12 @@
   "transitions": [
     {
       "from": "COUNTDOWN",
+      "to": "COUNTDOWN",
+      "trigger": "R",
+      "action": "_start_round()"
+    },
+    {
+      "from": "COUNTDOWN",
       "to": "PLAYING",
       "trigger": "the countdown runs out"
     },
@@ -72,13 +82,19 @@
     {
       "from": "ROUND_OVER",
       "to": "COUNTDOWN",
-      "trigger": "three seconds, or Enter",
+      "trigger": "three seconds, Enter (or a tap), or R",
       "action": "_start_round()"
     },
     {
       "from": "MATCH_OVER",
       "to": "COUNTDOWN",
-      "trigger": "Enter",
+      "trigger": "R",
+      "action": "_start_round() without resetting the scores"
+    },
+    {
+      "from": "MATCH_OVER",
+      "to": "COUNTDOWN",
+      "trigger": "Enter (or a tap)",
       "action": "resets every score and starts round 1"
     },
     {

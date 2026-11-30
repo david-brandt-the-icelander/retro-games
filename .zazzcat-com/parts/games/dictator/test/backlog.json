@@ -33,6 +33,34 @@
           "symbol": "checkVendored"
         }
       ]
+    },
+    {
+      "id": "guard-skips-zspace",
+      "title": "The clean-room guard does not read the game's zspace documents",
+      "summary": "The documents describing Samosa moved from games/dictator's .dev folders to .zazzcat-com/parts/games/dictator/, which test/guard.test.ts does not read.",
+      "type": "debt",
+      "compromise": "guard.test.ts walks games/dictator only. Its .dev files were checked while they lived there; their replacements, the zspace documents, are not.",
+      "cost": "Text from the original written into a zspace document of Samosa (a quoted message in a decision or a verification record, say) would be published with the repository and no test would notice. A one-off run of the guard's hashes over .zazzcat-com/parts/games/dictator found nothing on 2026-11-30.",
+      "acceptanceCriteria": [
+        "npm test in games/dictator fails when a file under .zazzcat-com/parts/games/dictator/ holds a run of words that hashes to one of the original's strings."
+      ],
+      "origin": {
+        "kind": "review",
+        "by": "Documenting agent",
+        "date": "2026-11-30",
+        "description": "Found while checking the zspace against test/guard.test.ts after the .dev folders were replaced."
+      },
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/dictator/test/guard.test.ts",
+          "symbol": "files"
+        },
+        {
+          "path": "games/dictator/test/guard.test.ts",
+          "symbol": "no string or name from the original appears in the game"
+        }
+      ]
     }
   ]
 }

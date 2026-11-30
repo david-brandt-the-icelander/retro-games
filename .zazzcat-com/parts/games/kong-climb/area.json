@@ -25,6 +25,10 @@
         {
           "path": "games/kong-climb/docs/PROVENANCE.md",
           "symbol": "Provenance"
+        },
+        {
+          "path": "games/kong-climb/README.md",
+          "symbol": "Deploy"
         }
       ]
     }

@@ -1,0 +1,148 @@
+{
+  "kind": "state",
+  "id": "Game",
+  "title": "Pinochle game state diagram",
+  "machine": "Game",
+  "description": "The phase of one game of pinochle (Game.s.phase in public/engine.js, the class's own comment: bid → trump → give1 → give2 → meld → play → hand → bid …, or over). Game.act(seat, action) moves it for the seat whose turn it is; resolveTrick() ends a trick when the Table's timer has shown it; a refused action returns an error and changes nothing. The Table plays the bots' turns and their ready presses on timers. In solo play the Game lives in the page and ends when the player quits.",
+  "sources": [
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game.act"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game.bidAdvance"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game.resolveTrick"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game.scoreHand"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Game.deal"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Table.schedule"
+    }
+  ],
+  "initialState": "bid",
+  "states": [
+    {
+      "id": "bid",
+      "description": "A hand of 12 cards each is dealt; from the dealer's left, each seat still in bids (from 20, or one more than the high bid, up to 250) or passes for good."
+    },
+    {
+      "id": "trump",
+      "description": "The auction is won; the declarer names the trump suit."
+    },
+    {
+      "id": "give1",
+      "description": "The declarer's partner passes three cards to the declarer."
+    },
+    {
+      "id": "give2",
+      "description": "The declarer passes three cards back to the partner."
+    },
+    {
+      "id": "meld",
+      "description": "Every hand's meld is shown; each seat presses ready."
+    },
+    {
+      "id": "play",
+      "description": "Twelve tricks: the declarer leads, each must follow suit and beat the trick if possible, or trump (and over-trump) if void. A full trick waits (pending) until the Table resolves it, and its winner leads next."
+    },
+    {
+      "id": "hand",
+      "description": "The hand is scored and no team has reached 150; each seat presses ready for the next hand."
+    },
+    {
+      "id": "over",
+      "description": "A team has reached 150 (the declarer's team if both did); each seat presses ready to play again."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "bid",
+      "to": "bid",
+      "trigger": "bid or pass by the seat on turn",
+      "guard": "more than one seat has not passed afterwards; a bid is above the high bid and at most 250",
+      "action": "The turn moves to the next seat that has not passed."
+    },
+    {
+      "from": "bid",
+      "to": "trump",
+      "trigger": "bid or pass by the seat on turn",
+      "guard": "only one seat has not passed",
+      "action": "That seat is the declarer at the high bid; if nobody bid, it is stuck at 20."
+    },
+    {
+      "from": "trump",
+      "to": "give1",
+      "trigger": "trump, from the declarer",
+      "action": "The suit is trump; the partner's turn."
+    },
+    {
+      "from": "give1",
+      "to": "give2",
+      "trigger": "give of exactly three of the partner's cards",
+      "action": "The cards go to the declarer; the declarer's turn."
+    },
+    {
+      "from": "give2",
+      "to": "meld",
+      "trigger": "give of exactly three of the declarer's cards",
+      "action": "The cards go to the partner; every hand's meld is counted."
+    },
+    {
+      "from": "meld",
+      "to": "play",
+      "trigger": "ready, from the last seat",
+      "guard": "all four seats are ready",
+      "action": "The declarer leads the first trick."
+    },
+    {
+      "from": "play",
+      "to": "play",
+      "trigger": "play of a legal card by the seat on turn, or the Table resolving a full trick",
+      "guard": "cards remain after the trick",
+      "action": "The card joins the trick; a full trick is scored to its winner's team (A, 10 and K count one each) and its winner leads."
+    },
+    {
+      "from": "play",
+      "to": "hand",
+      "trigger": "the Table resolves the last trick",
+      "guard": "neither team has reached 150",
+      "action": "The last trick's team gets one more point; each team scores its meld and counters if it took a trick; the declarer's team loses the bid if it fell short."
+    },
+    {
+      "from": "play",
+      "to": "over",
+      "trigger": "the Table resolves the last trick",
+      "guard": "a team has reached 150",
+      "action": "Scored as above; the winner is the team over 150, or the declarer's if both are."
+    },
+    {
+      "from": "hand",
+      "to": "bid",
+      "trigger": "ready, from the last seat",
+      "guard": "all four seats are ready",
+      "action": "The deal moves to the next dealer and a new hand is dealt."
+    },
+    {
+      "from": "over",
+      "to": "bid",
+      "trigger": "ready, from the last seat",
+      "guard": "all four seats are ready",
+      "action": "A new game: scores back to 0, a random dealer, a new hand dealt."
+    }
+  ]
+}

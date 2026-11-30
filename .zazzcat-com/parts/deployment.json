@@ -1,22 +1,30 @@
 {
   "kind": "deployment",
   "title": "retro-games deployment diagram",
-  "description": "Where every game runs: eight Workers on icelander.net, five with their own D1 database and MEG with a Durable Object, Gambit's Durable Objects, the services they call, the owner's computer that deploys them, and LodeStar on the pilot's own computer.",
+  "description": "Where every game runs: twenty-five Workers on icelander.net with their D1 databases and Durable Objects, the services they call, the owner's computer that deploys them, and the desktop builds on players' own computers.",
   "sources": [
     {
-      "path": "games/rally/wrangler.jsonc",
-      "symbol": "routes"
+      "path": "README.md",
+      "symbol": "Games"
     },
     {
-      "path": "games/hivestorm/wrangler.jsonc",
-      "symbol": "routes"
+      "path": "README.md",
+      "symbol": "Deploying"
     },
     {
-      "path": "games/shatterbelt/wrangler.jsonc",
-      "symbol": "routes"
+      "path": "games/chess/worker/mail.ts",
+      "symbol": "canMail"
     },
     {
-      "path": "games/dictator/wrangler.jsonc",
+      "path": "games/rally/src/online.ts",
+      "symbol": "Room"
+    },
+    {
+      "path": "games/lodestar/export_presets.cfg",
+      "symbol": "export presets"
+    },
+    {
+      "path": "games/advent-calendar/wrangler.jsonc",
       "symbol": "routes"
     },
     {
@@ -24,23 +32,59 @@
       "symbol": "routes"
     },
     {
-      "path": "games/meg/wrangler.jsonc",
+      "path": "games/deep-claim/wrangler.jsonc",
       "symbol": "routes"
     },
     {
-      "path": "games/rally/package.json",
-      "symbol": "scripts.deploy"
+      "path": "games/dictator/wrangler.jsonc",
+      "symbol": "routes"
     },
     {
-      "path": "games/lodestar/export_presets.cfg",
-      "symbol": "preset.0"
+      "path": "games/double-cross/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/dulmal/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/hand-of-the-isle/wrangler.jsonc",
+      "symbol": "routes"
     },
     {
       "path": "games/hedgerow/wrangler.jsonc",
       "symbol": "routes"
     },
     {
-      "path": "games/swarmhold/wrangler.jsonc",
+      "path": "games/hivestorm/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/inkwell-academy/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/iron-haze/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/kong-climb/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/kvardinn/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/laumufarthegi/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/lundey/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/meg/wrangler.jsonc",
       "symbol": "routes"
     },
     {
@@ -48,509 +92,742 @@
       "symbol": "routes"
     },
     {
-      "path": "games/iron-haze/wrangler.jsonc",
-      "symbol": "iron-haze"
-    },
-    {
-      "path": "games/hand-of-the-isle/wrangler.jsonc",
-      "symbol": "hand-of-the-isle"
-    },
-    {
-      "path": "games/lundey/wrangler.jsonc",
+      "path": "games/pinochle/wrangler.jsonc",
       "symbol": "routes"
+    },
+    {
+      "path": "games/rally/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/rampart/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/shatterbelt/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/snake/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/swarmhold/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/thrustbound/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/twelve-banners/wrangler.jsonc",
+      "symbol": "routes"
+    },
+    {
+      "path": "games/iron-haze/worker/index.ts",
+      "symbol": "download"
+    },
+    {
+      "path": "games/twelve-banners/godot/scripts/Net.gd",
+      "symbol": "ENetMultiplayerPeer"
     }
   ],
+  "evidenceStatus": "source-verified",
   "nodes": [
     {
       "id": "browser",
       "name": "Player's browser",
       "kind": "client",
-      "description": "Runs each web game; signed in to icelander.net.",
+      "description": "Runs each web game, signed in to icelander.net; for Laumufarþegi, a player with a room's link needs no sign-in.",
+      "actor": ".#actor/player"
+    },
+    {
+      "id": "player-computer",
+      "name": "Player's computer",
+      "kind": "client",
+      "description": "Runs Iron Haze's and Twelve Banners' Windows, macOS and Linux exports, downloaded from their pages; Twelve Banners' desktop builds play each other online over ENet, one of them hosting.",
       "actor": ".#actor/player"
     },
     {
       "id": "desktop",
       "name": "Pilot's computer",
       "kind": "client",
-      "description": "Runs LodeStar's desktop export.",
+      "description": "Runs LodeStar's desktop export; nothing deploys it, and it talks to no server.",
       "actor": ".#actor/pilot"
-    },
-    {
-      "id": "edge",
-      "name": "Cloudflare edge (icelander.net)",
-      "kind": "host",
-      "description": "Runs each game's Worker on its route under icelander.net/games/retro/, and serves its static assets."
-    },
-    {
-      "id": "w-rally",
-      "name": "rally Worker",
-      "kind": "process",
-      "description": "Rally's Worker on icelander.net/games/retro/rally*; its own deployment diagram is in games/rally/.dev."
-    },
-    {
-      "id": "db-rally",
-      "name": "D1 rally-scores",
-      "kind": "database",
-      "description": "Rally's database (games/rally/worker/schema.sql)."
-    },
-    {
-      "id": "w-hivestorm",
-      "name": "hivestorm Worker",
-      "kind": "process",
-      "description": "Hivestorm's Worker on icelander.net/games/retro/hivestorm*; its own deployment diagram is in games/hivestorm/.dev."
-    },
-    {
-      "id": "db-hivestorm",
-      "name": "D1 hivestorm-scores",
-      "kind": "database",
-      "description": "Hivestorm's database (games/hivestorm/worker/schema.sql)."
-    },
-    {
-      "id": "w-shatterbelt",
-      "name": "shatterbelt Worker",
-      "kind": "process",
-      "description": "Shatterbelt's Worker on icelander.net/games/retro/shatterbelt*; its own deployment diagram is in games/shatterbelt/.dev."
-    },
-    {
-      "id": "db-shatterbelt",
-      "name": "D1 shatterbelt-scores",
-      "kind": "database",
-      "description": "Shatterbelt's database (games/shatterbelt/worker/schema.sql)."
-    },
-    {
-      "id": "w-dictator",
-      "name": "samosa Worker",
-      "kind": "process",
-      "description": "Samosa's Worker on icelander.net/games/retro/samosa*; its own deployment diagram is in games/dictator/.dev."
-    },
-    {
-      "id": "db-dictator",
-      "name": "D1 samosa-scores",
-      "kind": "database",
-      "description": "Samosa's database (games/dictator/worker/schema.sql)."
-    },
-    {
-      "id": "w-chess",
-      "name": "chess Worker",
-      "kind": "process",
-      "description": "Gambit's Worker on icelander.net/games/retro/chess*; its own deployment diagram is in games/chess/.dev."
-    },
-    {
-      "id": "db-chess",
-      "name": "D1 chess",
-      "kind": "database",
-      "description": "Gambit's database (games/chess/worker/schema.sql)."
-    },
-    {
-      "id": "db-lundey",
-      "name": "D1 gobble-gobble-scores",
-      "kind": "database",
-      "description": "Gobble Gobble's high-score table (games/lundey/worker/schema.sql). Created and seeded on 2026-11-30."
-    },
-    {
-      "id": "w-snake",
-      "name": "snake Worker",
-      "kind": "process",
-      "description": "Neon Snake's Worker on icelander.net/games/retro/snake*; its own deployment diagram is in games/snake/.dev."
-    },
-    {
-      "id": "w-meg",
-      "name": "meg Worker",
-      "kind": "process",
-      "description": "MEG's Worker on icelander.net/games/retro/meg*; its high-score table is a Durable Object; its own deployment diagram is in games/meg/.dev."
-    },
-    {
-      "id": "w-kong-climb",
-      "name": "kong-climb Worker",
-      "kind": "process",
-      "description": "King Kong's Worker (folder kong-climb) on icelander.net/games/recreations/arcade/kong-climb*, for every signed-in player (games:play), with its high-score table in the D1 database kong-climb-scores; its own deployment diagram is in games/kong-climb/.dev."
-    },
-    {
-      "id": "db-kong-climb",
-      "name": "D1 kong-climb-scores",
-      "kind": "database",
-      "description": "King Kong's database (games/kong-climb/worker/schema.sql)."
-    },
-    {
-      "id": "w-hedgerow",
-      "name": "hedgerow Worker",
-      "kind": "process",
-      "description": "Hedgerow's Worker on icelander.net/games/retro/hedgerow*, with no database; its own deployment diagram is in games/hedgerow/.dev."
-    },
-    {
-      "id": "w-swarmhold",
-      "name": "swarmhold Worker",
-      "kind": "process",
-      "description": "Swarmhold's Worker on icelander.net/games/retro/swarmhold*, with no database; its own deployment diagram is in games/swarmhold/.dev."
-    },
-    {
-      "id": "w-iron-haze",
-      "name": "iron-haze Worker",
-      "kind": "process",
-      "description": "Iron Haze's Worker on icelander.net/games/fresh/iron-haze*, for holders of games:iron-haze only; no database. Its own deployment diagram is in games/iron-haze/.dev."
-    },
-    {
-      "id": "w-hand-of-the-isle",
-      "name": "hand-of-the-isle Worker",
-      "kind": "process",
-      "description": "Hand of the Isle's Worker on icelander.net/games/fresh/hand-of-the-isle*, for holders of games:hand-of-the-isle only; no database. Its own deployment diagram is in games/hand-of-the-isle/.dev."
-    },
-    {
-      "id": "rooms",
-      "name": "GameRoom Durable Objects",
-      "kind": "process",
-      "description": "One per live Gambit game: the referee and its watchers."
-    },
-    {
-      "id": "hub",
-      "name": "Games hub",
-      "kind": "external-service",
-      "description": "icelander.net/games, another repository's Worker: sign-in pages, /me, play time, the lobby and the match relay.",
-      "condition": "Online matches, and the default name for a signed-in player"
-    },
-    {
-      "id": "accounts",
-      "name": "icelander.net login service",
-      "kind": "external-service",
-      "description": "Who is signed in, and their games: roles."
-    },
-    {
-      "id": "resend",
-      "name": "Resend",
-      "kind": "external-service",
-      "description": "Sends Gambit's invitation emails.",
-      "condition": "RESEND_API_KEY and MAIL_FROM are set"
     },
     {
       "id": "owner-computer",
       "name": "Owner's computer",
       "kind": "client",
-      "description": "Deploys each game by hand: npm run deploy in the game's folder tests it, builds it and runs wrangler deploy. Nothing deploys from GitHub.",
+      "description": "Deploys each game by hand: npm run deploy in the game's folder tests it, builds it and runs wrangler deploy. Nothing deploys from GitHub; the zizd pipelines in .zazzle/zizd are not registered yet.",
       "actor": ".#actor/owner"
+    },
+    {
+      "id": "edge",
+      "name": "Cloudflare edge (icelander.net)",
+      "kind": "host",
+      "description": "Runs each game's Worker on its route under icelander.net/games/, with its static assets, D1 databases and Durable Objects."
+    },
+    {
+      "id": "w-advent-calendar",
+      "name": "advent-calendar Worker",
+      "kind": "process",
+      "description": "Advent Calendar's Worker (advent-calendar) on icelander.net/games/fresh/advent-calendar*, checking the sign-in and the role games:advent-calendar; no storage. Its own deployment diagram is in games/advent-calendar."
+    },
+    {
+      "id": "w-chess",
+      "name": "chess Worker",
+      "kind": "process",
+      "description": "Gambit's Worker (chess) on icelander.net/games/retro/chess*, checking the sign-in and the role games:play; D1 chess; Durable Object GameRoom. Its own deployment diagram is in games/chess."
+    },
+    {
+      "id": "db-chess",
+      "name": "D1 chess",
+      "kind": "database",
+      "description": "Gambit's database (games/chess/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "do-chess",
+      "name": "GameRoom Durable Objects",
+      "kind": "process",
+      "description": "Gambit's Durable Object class GameRoom (binding ROOMS)."
+    },
+    {
+      "id": "w-deep-claim",
+      "name": "deep-claim Worker",
+      "kind": "process",
+      "description": "Deep Claim's Worker (deep-claim) on icelander.net/games/retro/deep-claim*, checking the sign-in and the role games:play; D1 deep-claim-scores. Its own deployment diagram is in games/deep-claim."
+    },
+    {
+      "id": "db-deep-claim",
+      "name": "D1 deep-claim-scores",
+      "kind": "database",
+      "description": "Deep Claim's database (games/deep-claim/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-dictator",
+      "name": "samosa Worker",
+      "kind": "process",
+      "description": "Samosa's Worker (samosa) on icelander.net/games/retro/samosa*, icelander.net/retro-games/samosa*, checking the sign-in and the role games:play; D1 samosa-scores. Its own deployment diagram is in games/dictator."
+    },
+    {
+      "id": "db-dictator",
+      "name": "D1 samosa-scores",
+      "kind": "database",
+      "description": "Samosa's database (games/dictator/worker/schema.sql, a fresh one; the live one changes only through games/dictator/worker/migrations/)."
     },
     {
       "id": "w-double-cross",
       "name": "double-cross Worker",
       "kind": "process",
-      "description": "Double Cross's Worker on icelander.net/games/retro/double-cross*; its own deployment diagram is in games/double-cross/.dev."
+      "description": "Double Cross's Worker (double-cross) on icelander.net/games/retro/double-cross*, checking the sign-in and the role games:double-cross; no storage. Its own deployment diagram is in games/double-cross."
     },
     {
-      "id": "w-neon-cycles",
-      "name": "neon-cycles Worker",
+      "id": "w-dulmal",
+      "name": "dulmal Worker",
       "kind": "process",
-      "description": "Neon Cycles' Worker on icelander.net/games/retro/neon-cycles*, with no database; it joins the Godot engine from its parts. Its own deployment diagram is in games/neon-cycles/.dev."
+      "description": "Dulmál's Worker (dulmal) on icelander.net/games/dulmal*, checking the sign-in and the role games:dulmal; Durable Object RoomObject. Its own deployment diagram is in games/dulmal."
+    },
+    {
+      "id": "do-dulmal",
+      "name": "RoomObject Durable Objects",
+      "kind": "process",
+      "description": "Dulmál's Durable Object class RoomObject (binding ROOMS)."
+    },
+    {
+      "id": "w-hand-of-the-isle",
+      "name": "hand-of-the-isle Worker",
+      "kind": "process",
+      "description": "Hand of the Isle's Worker (hand-of-the-isle) on icelander.net/games/fresh/hand-of-the-isle*, checking the sign-in and the role games:hand-of-the-isle; no storage. Its own deployment diagram is in games/hand-of-the-isle."
+    },
+    {
+      "id": "w-hedgerow",
+      "name": "hedgerow Worker",
+      "kind": "process",
+      "description": "Hedgerow's Worker (hedgerow) on icelander.net/games/retro/hedgerow*, checking the sign-in and the role games:hedgerow; no storage. Its own deployment diagram is in games/hedgerow."
+    },
+    {
+      "id": "w-hivestorm",
+      "name": "hivestorm Worker",
+      "kind": "process",
+      "description": "Hivestorm's Worker (hivestorm) on icelander.net/games/retro/hivestorm*, checking the sign-in and the role games:play; D1 hivestorm-scores. Its own deployment diagram is in games/hivestorm."
+    },
+    {
+      "id": "db-hivestorm",
+      "name": "D1 hivestorm-scores",
+      "kind": "database",
+      "description": "Hivestorm's database (games/hivestorm/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-inkwell-academy",
+      "name": "inkwell-academy Worker",
+      "kind": "process",
+      "description": "Inkwell Academy's Worker (inkwell-academy) on icelander.net/games/retro/inkwell-academy*, checking the sign-in and the role games:inkwell-academy; no storage. Its own deployment diagram is in games/inkwell-academy."
+    },
+    {
+      "id": "w-iron-haze",
+      "name": "iron-haze Worker",
+      "kind": "process",
+      "description": "Iron Haze's Worker (iron-haze) on icelander.net/games/fresh/iron-haze*, checking the sign-in and the role games:iron-haze; no storage. Its own deployment diagram is in games/iron-haze."
+    },
+    {
+      "id": "w-kong-climb",
+      "name": "kong-climb Worker",
+      "kind": "process",
+      "description": "King Kong's Worker (kong-climb) on icelander.net/games/recreations/arcade/kong-climb*, checking the sign-in and the role games:play; D1 kong-climb-scores. Its own deployment diagram is in games/kong-climb."
+    },
+    {
+      "id": "db-kong-climb",
+      "name": "D1 kong-climb-scores",
+      "kind": "database",
+      "description": "King Kong's database (games/kong-climb/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-kvardinn",
+      "name": "kvardinn Worker",
+      "kind": "process",
+      "description": "Kvarðinn's Worker (kvardinn) on icelander.net/games/kvardinn*, checking the sign-in and the role games:kvardinn; Durable Object Room. Its own deployment diagram is in games/kvardinn."
+    },
+    {
+      "id": "do-kvardinn",
+      "name": "Room Durable Objects",
+      "kind": "process",
+      "description": "Kvarðinn's Durable Object class Room (binding ROOMS)."
+    },
+    {
+      "id": "w-laumufarthegi",
+      "name": "laumufarthegi Worker",
+      "kind": "process",
+      "description": "Laumufarþegi's Worker (laumufarthegi) on icelander.net/games/laumufarthegi*: starting a room needs the sign-in and games:laumufarthegi, joining one needs only its link; Durable Object Room. Its own deployment diagram is in games/laumufarthegi."
+    },
+    {
+      "id": "do-laumufarthegi",
+      "name": "Room Durable Objects",
+      "kind": "process",
+      "description": "Laumufarþegi's Durable Object class Room (binding ROOMS)."
     },
     {
       "id": "w-lundey",
       "name": "lundey Worker",
       "kind": "process",
-      "description": "Gobble Gobble's Worker (the game was called Lundey and keeps its address) on icelander.net/games/lundey*, for every signed-in player, with its public high-score table. Its own deployment diagram is in games/lundey/.dev."
+      "description": "Gobble Gobble's Worker (lundey) on icelander.net/games/lundey*, checking the sign-in and the role games:play; D1 gobble-gobble-scores. Its own deployment diagram is in games/lundey."
+    },
+    {
+      "id": "db-lundey",
+      "name": "D1 gobble-gobble-scores",
+      "kind": "database",
+      "description": "Gobble Gobble's database (games/lundey/worker/schema.sql, a fresh one; the live one changes only through games/lundey/worker/migrations/)."
+    },
+    {
+      "id": "w-meg",
+      "name": "meg Worker",
+      "kind": "process",
+      "description": "MEG's Worker (meg) on icelander.net/games/retro/meg*, checking the sign-in and the role games:play; Durable Object ScoreTable. Its own deployment diagram is in games/meg."
+    },
+    {
+      "id": "do-meg",
+      "name": "ScoreTable Durable Objects",
+      "kind": "process",
+      "description": "MEG's Durable Object class ScoreTable (binding SCORES)."
+    },
+    {
+      "id": "w-neon-cycles",
+      "name": "neon-cycles Worker",
+      "kind": "process",
+      "description": "Neon Cycles's Worker (neon-cycles) on icelander.net/games/retro/neon-cycles*, checking the sign-in and the role games:play; no storage. Its own deployment diagram is in games/neon-cycles."
+    },
+    {
+      "id": "w-pinochle",
+      "name": "pinochle Worker",
+      "kind": "process",
+      "description": "Pinochle's Worker (pinochle) on icelander.net/games/pinochle*, icelander.net/games/fresh/pinochle*, checking the sign-in and the role games:pinochle; no storage. Its own deployment diagram is in games/pinochle."
+    },
+    {
+      "id": "w-rally",
+      "name": "rally Worker",
+      "kind": "process",
+      "description": "Rally's Worker (rally) on icelander.net/games/retro/rally*, checking the sign-in and the role games:play; D1 rally-scores. Its own deployment diagram is in games/rally."
+    },
+    {
+      "id": "db-rally",
+      "name": "D1 rally-scores",
+      "kind": "database",
+      "description": "Rally's database (games/rally/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-rampart",
+      "name": "rampart Worker",
+      "kind": "process",
+      "description": "Rampart's Worker (rampart) on icelander.net/games/retro/rampart*, checking the sign-in and the role games:play; D1 rampart-scores. Its own deployment diagram is in games/rampart."
+    },
+    {
+      "id": "db-rampart",
+      "name": "D1 rampart-scores",
+      "kind": "database",
+      "description": "Rampart's database (games/rampart/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-shatterbelt",
+      "name": "shatterbelt Worker",
+      "kind": "process",
+      "description": "Shatterbelt's Worker (shatterbelt) on icelander.net/games/retro/shatterbelt*, icelander.net/retro-games/shatterbelt*, checking the sign-in and the role games:play; D1 shatterbelt-scores. Its own deployment diagram is in games/shatterbelt."
+    },
+    {
+      "id": "db-shatterbelt",
+      "name": "D1 shatterbelt-scores",
+      "kind": "database",
+      "description": "Shatterbelt's database (games/shatterbelt/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-snake",
+      "name": "snake Worker",
+      "kind": "process",
+      "description": "Neon Snake's Worker (snake) on icelander.net/games/retro/snake*, checking the sign-in and the role games:play; D1 snake-scores. Its own deployment diagram is in games/snake."
+    },
+    {
+      "id": "db-snake",
+      "name": "D1 snake-scores",
+      "kind": "database",
+      "description": "Neon Snake's database (games/snake/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-swarmhold",
+      "name": "swarmhold Worker",
+      "kind": "process",
+      "description": "Swarmhold's Worker (swarmhold) on icelander.net/games/retro/swarmhold*, checking the sign-in and the role games:play; D1 swarmhold-scores. Its own deployment diagram is in games/swarmhold."
+    },
+    {
+      "id": "db-swarmhold",
+      "name": "D1 swarmhold-scores",
+      "kind": "database",
+      "description": "Swarmhold's database (games/swarmhold/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-thrustbound",
+      "name": "thrustbound Worker",
+      "kind": "process",
+      "description": "Thrustbound's Worker (thrustbound) on icelander.net/games/retro/thrustbound*, checking the sign-in and the role games:play; D1 thrustbound-scores. Its own deployment diagram is in games/thrustbound."
+    },
+    {
+      "id": "db-thrustbound",
+      "name": "D1 thrustbound-scores",
+      "kind": "database",
+      "description": "Thrustbound's database (games/thrustbound/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
+    },
+    {
+      "id": "w-twelve-banners",
+      "name": "twelve-banners Worker",
+      "kind": "process",
+      "description": "Twelve Banners's Worker (twelve-banners) on icelander.net/games/fresh/twelve-banners*, checking the sign-in and the role games:twelve-banners; no storage. Its own deployment diagram is in games/twelve-banners."
+    },
+    {
+      "id": "hub",
+      "name": "Games hub",
+      "kind": "external-service",
+      "description": "icelander.net/games, another repository's Worker: /games/me, play time, the lobby and the online match relay (the sign-in pages under /auth/ are the site Worker's)."
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "kind": "external-service",
+      "description": "Says who is signed in and which games: roles they hold; reached through each Worker's ACCOUNTS service binding."
+    },
+    {
+      "id": "resend",
+      "name": "Resend",
+      "kind": "external-service",
+      "description": "Sends Gambit's invitation emails, when the Worker is configured for it."
     }
   ],
   "artifacts": [
     {
-      "id": "site-rally",
-      "name": "Rally's page and game",
-      "source": "games/rally/src/main.ts",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "script-advent-calendar",
+      "name": "advent-calendar Worker script",
+      "source": "games/advent-calendar/worker/index.ts",
+      "deployedTo": "w-advent-calendar",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "script-rally",
-      "name": "Rally's Worker script",
-      "source": "games/rally/worker/index.ts",
-      "deployedTo": "w-rally",
-      "description": "Bundled by wrangler deploy."
-    },
-    {
-      "id": "site-hivestorm",
-      "name": "Hivestorm's page and game",
-      "source": "games/hivestorm/src/main.ts",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
-    },
-    {
-      "id": "script-hivestorm",
-      "name": "Hivestorm's Worker script",
-      "source": "games/hivestorm/worker/index.ts",
-      "deployedTo": "w-hivestorm",
-      "description": "Bundled by wrangler deploy."
-    },
-    {
-      "id": "site-shatterbelt",
-      "name": "Shatterbelt's page and game",
-      "source": "games/shatterbelt/src/main.ts",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
-    },
-    {
-      "id": "script-shatterbelt",
-      "name": "Shatterbelt's Worker script",
-      "source": "games/shatterbelt/worker/index.ts",
-      "deployedTo": "w-shatterbelt",
-      "description": "Bundled by wrangler deploy."
-    },
-    {
-      "id": "site-dictator",
-      "name": "Samosa's page and game",
-      "source": "games/dictator/src/main.ts",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
-    },
-    {
-      "id": "script-dictator",
-      "name": "Samosa's Worker script",
-      "source": "games/dictator/worker/index.ts",
-      "deployedTo": "w-dictator",
-      "description": "Bundled by wrangler deploy."
-    },
-    {
-      "id": "site-chess",
-      "name": "Gambit's page and game",
-      "source": "games/chess/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "site-advent-calendar",
+      "name": "Advent Calendar's static assets",
+      "source": "games/advent-calendar/build.mjs",
+      "deployedTo": "w-advent-calendar",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
       "id": "script-chess",
-      "name": "Gambit's Worker script",
+      "name": "chess Worker script",
       "source": "games/chess/worker/index.ts",
       "deployedTo": "w-chess",
-      "description": "Bundled by wrangler deploy."
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-hedgerow",
-      "name": "Hedgerow's page and game",
-      "source": "games/hedgerow/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "site-chess",
+      "name": "Gambit's static assets",
+      "source": "games/chess/build.mjs",
+      "deployedTo": "w-chess",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-hedgerow",
-      "name": "Hedgerow's Worker script",
-      "source": "games/hedgerow/worker/index.ts",
-      "deployedTo": "w-hedgerow",
-      "description": "Bundled by wrangler deploy."
+      "id": "script-deep-claim",
+      "name": "deep-claim Worker script",
+      "source": "games/deep-claim/worker/index.ts",
+      "deployedTo": "w-deep-claim",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-iron-haze",
-      "name": "Iron Haze landing page, web export and desktop downloads",
-      "source": "games/iron-haze/build.mjs",
-      "deployedTo": "edge",
-      "description": "dist/games/fresh/iron-haze/: the landing page, the Godot web export under play/ and the Windows, macOS and Linux zips under download/, the large files in 20 MiB parts."
+      "id": "site-deep-claim",
+      "name": "Deep Claim's static assets",
+      "source": "games/deep-claim/build.mjs",
+      "deployedTo": "w-deep-claim",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-iron-haze",
-      "name": "iron-haze Worker script",
-      "source": "games/iron-haze/worker/index.ts",
-      "deployedTo": "w-iron-haze",
-      "description": "Gates every file on games:iron-haze and joins the parted files."
+      "id": "script-dictator",
+      "name": "samosa Worker script",
+      "source": "games/dictator/worker/index.ts",
+      "deployedTo": "w-dictator",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-hand-of-the-isle",
-      "name": "Hand of the Isle landing page and web export",
-      "source": "games/hand-of-the-isle/build.mjs",
-      "deployedTo": "edge",
-      "description": "dist/games/fresh/hand-of-the-isle/: the landing page and the Godot web export under play/, its engine in 20 MiB parts."
+      "id": "site-dictator",
+      "name": "Samosa's static assets",
+      "source": "games/dictator/build.mjs",
+      "deployedTo": "w-dictator",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-double-cross",
+      "name": "double-cross Worker script",
+      "source": "games/double-cross/worker/index.ts",
+      "deployedTo": "w-double-cross",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-double-cross",
+      "name": "Double Cross's static assets",
+      "source": "games/double-cross/build.mjs",
+      "deployedTo": "w-double-cross",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-dulmal",
+      "name": "dulmal Worker script",
+      "source": "games/dulmal/worker/index.ts",
+      "deployedTo": "w-dulmal",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-dulmal",
+      "name": "Dulmál's static assets",
+      "source": "games/dulmal/build.mjs",
+      "deployedTo": "w-dulmal",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
       "id": "script-hand-of-the-isle",
       "name": "hand-of-the-isle Worker script",
       "source": "games/hand-of-the-isle/worker/index.ts",
       "deployedTo": "w-hand-of-the-isle",
-      "description": "Gates every file on games:hand-of-the-isle and joins the parted engine."
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "room",
-      "name": "GameRoom",
-      "source": "games/chess/worker/room.ts",
-      "deployedTo": "rooms",
-      "description": "The Durable Object class exported by Gambit's Worker."
+      "id": "site-hand-of-the-isle",
+      "name": "Hand of the Isle's static assets",
+      "source": "games/hand-of-the-isle/build.mjs",
+      "deployedTo": "w-hand-of-the-isle",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "site-snake",
-      "name": "Neon Snake's page and game",
-      "source": "games/snake/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "script-hedgerow",
+      "name": "hedgerow Worker script",
+      "source": "games/hedgerow/worker/index.ts",
+      "deployedTo": "w-hedgerow",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "script-snake",
-      "name": "Neon Snake's Worker script",
-      "source": "games/snake/worker/index.ts",
-      "deployedTo": "w-snake",
-      "description": "Bundled by wrangler deploy."
+      "id": "site-hedgerow",
+      "name": "Hedgerow's static assets",
+      "source": "games/hedgerow/build.mjs",
+      "deployedTo": "w-hedgerow",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "lodestar",
-      "name": "LodeStar desktop export",
-      "source": "games/lodestar/export_presets.cfg",
-      "deployedTo": "desktop",
-      "description": "The Godot export with the Rust sim as a GDExtension; it has no npm run deploy and is not deployed to Cloudflare."
+      "id": "script-hivestorm",
+      "name": "hivestorm Worker script",
+      "source": "games/hivestorm/worker/index.ts",
+      "deployedTo": "w-hivestorm",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-meg",
-      "name": "MEG's page and game",
-      "source": "games/meg/public/meg.js",
-      "deployedTo": "edge",
-      "description": "Copied into dist/ and served as static assets."
+      "id": "site-hivestorm",
+      "name": "Hivestorm's static assets",
+      "source": "games/hivestorm/build.mjs",
+      "deployedTo": "w-hivestorm",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-meg",
-      "name": "MEG's Worker script",
-      "source": "games/meg/worker/index.ts",
-      "deployedTo": "w-meg",
-      "description": "Bundled by wrangler deploy."
+      "id": "script-inkwell-academy",
+      "name": "inkwell-academy Worker script",
+      "source": "games/inkwell-academy/worker/index.ts",
+      "deployedTo": "w-inkwell-academy",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-kong-climb",
-      "name": "King Kong's page and game",
-      "source": "games/kong-climb/public/index.html",
-      "deployedTo": "edge",
-      "description": "Copied into dist/ with the bundled game script and served as static assets."
+      "id": "site-inkwell-academy",
+      "name": "Inkwell Academy's static assets",
+      "source": "games/inkwell-academy/build.mjs",
+      "deployedTo": "w-inkwell-academy",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-iron-haze",
+      "name": "iron-haze Worker script",
+      "source": "games/iron-haze/worker/index.ts",
+      "deployedTo": "w-iron-haze",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-iron-haze",
+      "name": "Iron Haze's static assets",
+      "source": "games/iron-haze/build.mjs",
+      "deployedTo": "w-iron-haze",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
       "id": "script-kong-climb",
-      "name": "King Kong's Worker script",
+      "name": "kong-climb Worker script",
       "source": "games/kong-climb/worker/index.ts",
       "deployedTo": "w-kong-climb",
-      "description": "Bundled by wrangler deploy."
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-swarmhold",
-      "name": "Swarmhold's page and game",
-      "source": "games/swarmhold/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "site-kong-climb",
+      "name": "King Kong's static assets",
+      "source": "games/kong-climb/build.mjs",
+      "deployedTo": "w-kong-climb",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-swarmhold",
-      "name": "Swarmhold's Worker script",
-      "source": "games/swarmhold/worker/index.ts",
-      "deployedTo": "w-swarmhold",
-      "description": "Bundled by wrangler deploy."
+      "id": "script-kvardinn",
+      "name": "kvardinn Worker script",
+      "source": "games/kvardinn/worker/index.ts",
+      "deployedTo": "w-kvardinn",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-double-cross",
-      "name": "Double Cross's page and game",
-      "source": "games/double-cross/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Built into dist/ and served as static assets."
+      "id": "site-kvardinn",
+      "name": "Kvarðinn's static assets",
+      "source": "games/kvardinn/build.mjs",
+      "deployedTo": "w-kvardinn",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-double-cross",
-      "name": "Double Cross's Worker script",
-      "source": "games/double-cross/worker/index.ts",
-      "deployedTo": "w-double-cross",
-      "description": "Bundled by wrangler deploy."
+      "id": "script-laumufarthegi",
+      "name": "laumufarthegi Worker script",
+      "source": "games/laumufarthegi/worker/index.ts",
+      "deployedTo": "w-laumufarthegi",
+      "description": "Bundled by wrangler from the Worker's source."
     },
     {
-      "id": "site-neon-cycles",
-      "name": "Neon Cycles' Godot web export",
-      "source": "games/neon-cycles/godot/project.godot",
-      "deployedTo": "edge",
-      "description": "Exported by build.mjs into dist/, the engine split into parts under 25 MiB, and served as static assets."
-    },
-    {
-      "id": "script-neon-cycles",
-      "name": "Neon Cycles' Worker script",
-      "source": "games/neon-cycles/worker/index.ts",
-      "deployedTo": "w-neon-cycles",
-      "description": "Bundled by wrangler deploy."
-    },
-    {
-      "id": "site-lundey",
-      "name": "Gobble Gobble's page and game",
-      "source": "games/lundey/src/main.ts",
-      "deployedTo": "edge",
-      "description": "dist/games/lundey/: the page, its styles and its icon from public/, and game.js bundled from src/main.ts; served as static assets."
+      "id": "site-laumufarthegi",
+      "name": "Laumufarþegi's static assets",
+      "source": "games/laumufarthegi/build.mjs",
+      "deployedTo": "w-laumufarthegi",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
       "id": "script-lundey",
       "name": "lundey Worker script",
       "source": "games/lundey/worker/index.ts",
       "deployedTo": "w-lundey",
-      "description": "Gates every file on games:play."
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-lundey",
+      "name": "Gobble Gobble's static assets",
+      "source": "games/lundey/build.mjs",
+      "deployedTo": "w-lundey",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-meg",
+      "name": "meg Worker script",
+      "source": "games/meg/worker/index.ts",
+      "deployedTo": "w-meg",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-meg",
+      "name": "MEG's static assets",
+      "source": "games/meg/build.mjs",
+      "deployedTo": "w-meg",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-neon-cycles",
+      "name": "neon-cycles Worker script",
+      "source": "games/neon-cycles/worker/index.ts",
+      "deployedTo": "w-neon-cycles",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-neon-cycles",
+      "name": "Neon Cycles's static assets",
+      "source": "games/neon-cycles/build.mjs",
+      "deployedTo": "w-neon-cycles",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-pinochle",
+      "name": "pinochle Worker script",
+      "source": "games/pinochle/worker/index.ts",
+      "deployedTo": "w-pinochle",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-pinochle",
+      "name": "Pinochle's static assets",
+      "source": "games/pinochle/build.mjs",
+      "deployedTo": "w-pinochle",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-rally",
+      "name": "rally Worker script",
+      "source": "games/rally/worker/index.ts",
+      "deployedTo": "w-rally",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-rally",
+      "name": "Rally's static assets",
+      "source": "games/rally/build.mjs",
+      "deployedTo": "w-rally",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-rampart",
+      "name": "rampart Worker script",
+      "source": "games/rampart/worker/index.ts",
+      "deployedTo": "w-rampart",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-rampart",
+      "name": "Rampart's static assets",
+      "source": "games/rampart/build.mjs",
+      "deployedTo": "w-rampart",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-shatterbelt",
+      "name": "shatterbelt Worker script",
+      "source": "games/shatterbelt/worker/index.ts",
+      "deployedTo": "w-shatterbelt",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-shatterbelt",
+      "name": "Shatterbelt's static assets",
+      "source": "games/shatterbelt/build.mjs",
+      "deployedTo": "w-shatterbelt",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-snake",
+      "name": "snake Worker script",
+      "source": "games/snake/worker/index.ts",
+      "deployedTo": "w-snake",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-snake",
+      "name": "Neon Snake's static assets",
+      "source": "games/snake/build.mjs",
+      "deployedTo": "w-snake",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-swarmhold",
+      "name": "swarmhold Worker script",
+      "source": "games/swarmhold/worker/index.ts",
+      "deployedTo": "w-swarmhold",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-swarmhold",
+      "name": "Swarmhold's static assets",
+      "source": "games/swarmhold/build.mjs",
+      "deployedTo": "w-swarmhold",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-thrustbound",
+      "name": "thrustbound Worker script",
+      "source": "games/thrustbound/worker/index.ts",
+      "deployedTo": "w-thrustbound",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-thrustbound",
+      "name": "Thrustbound's static assets",
+      "source": "games/thrustbound/build.mjs",
+      "deployedTo": "w-thrustbound",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "script-twelve-banners",
+      "name": "twelve-banners Worker script",
+      "source": "games/twelve-banners/worker/index.ts",
+      "deployedTo": "w-twelve-banners",
+      "description": "Bundled by wrangler from the Worker's source."
+    },
+    {
+      "id": "site-twelve-banners",
+      "name": "Twelve Banners's static assets",
+      "source": "games/twelve-banners/build.mjs",
+      "deployedTo": "w-twelve-banners",
+      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
+    },
+    {
+      "id": "lodestar",
+      "name": "LodeStar desktop export",
+      "source": "games/lodestar/export_presets.cfg",
+      "deployedTo": "desktop",
+      "description": "The Godot export with the lodestar-core library, run on the pilot's own computer."
     }
   ],
   "relationships": [
     {
-      "from": "edge",
-      "to": "w-rally",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/rally*."
-    },
-    {
-      "from": "w-rally",
-      "to": "db-rally",
+      "from": "browser",
+      "to": "edge",
       "kind": "connects-to",
-      "description": "D1 binding DB."
+      "description": "HTTPS to a game's page under icelander.net/games/."
     },
     {
-      "from": "w-rally",
-      "to": "accounts",
+      "from": "owner-computer",
+      "to": "edge",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page and its API need a signed-in player."
+      "description": "wrangler deploy, with the owner's Cloudflare credentials."
     },
     {
-      "from": "edge",
-      "to": "w-hivestorm",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/hivestorm*."
-    },
-    {
-      "from": "w-hivestorm",
-      "to": "db-hivestorm",
+      "from": "player-computer",
+      "to": "edge",
       "kind": "connects-to",
-      "description": "D1 binding DB."
-    },
-    {
-      "from": "w-kong-climb",
-      "to": "db-kong-climb",
-      "kind": "connects-to",
-      "description": "D1 binding DB."
-    },
-    {
-      "from": "w-hivestorm",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page and its API need a signed-in player."
+      "description": "Downloads a desktop build from the game's page, behind its role."
     },
     {
       "from": "edge",
-      "to": "w-shatterbelt",
+      "to": "w-advent-calendar",
       "kind": "hosts",
-      "description": "Route icelander.net/games/retro/shatterbelt*."
+      "description": "Route icelander.net/games/fresh/advent-calendar*."
     },
     {
-      "from": "w-shatterbelt",
-      "to": "db-shatterbelt",
-      "kind": "connects-to",
-      "description": "D1 binding DB."
-    },
-    {
-      "from": "w-shatterbelt",
+      "from": "w-advent-calendar",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page and its API need a signed-in player."
-    },
-    {
-      "from": "edge",
-      "to": "w-dictator",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/samosa*."
-    },
-    {
-      "from": "w-dictator",
-      "to": "db-dictator",
-      "kind": "connects-to",
-      "description": "D1 binding DB."
-    },
-    {
-      "from": "w-dictator",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page and its API need a signed-in player."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
     },
     {
       "from": "edge",
@@ -560,105 +837,63 @@
     },
     {
       "from": "w-chess",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-chess",
       "to": "db-chess",
       "kind": "connects-to",
       "description": "D1 binding DB."
     },
     {
       "from": "w-chess",
-      "to": "accounts",
+      "to": "do-chess",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page and its API need a signed-in player."
+      "description": "Durable Object binding ROOMS."
     },
     {
-      "from": "browser",
-      "to": "edge",
+      "from": "edge",
+      "to": "w-deep-claim",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/deep-claim*."
+    },
+    {
+      "from": "w-deep-claim",
+      "to": "accounts",
       "kind": "connects-to",
-      "description": "HTTPS to icelander.net/games/retro/<game>/."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-deep-claim",
+      "to": "db-deep-claim",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-dictator",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/samosa*, icelander.net/retro-games/samosa*."
+    },
+    {
+      "from": "w-dictator",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-dictator",
+      "to": "db-dictator",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
     },
     {
       "from": "browser",
       "to": "hub",
       "kind": "connects-to",
-      "description": "WebSocket relay for online matches; /me and play time."
-    },
-    {
-      "from": "w-chess",
-      "to": "rooms",
-      "kind": "connects-to",
-      "description": "Durable Object binding ROOMS."
-    },
-    {
-      "from": "w-chess",
-      "to": "resend",
-      "kind": "connects-to",
-      "description": "HTTPS to Resend's API, for an invitation."
-    },
-    {
-      "from": "edge",
-      "to": "w-snake",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/snake*."
-    },
-    {
-      "from": "w-snake",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
-    },
-    {
-      "from": "edge",
-      "to": "w-hedgerow",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/hedgerow*."
-    },
-    {
-      "from": "w-hedgerow",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
-    },
-    {
-      "from": "owner-computer",
-      "to": "edge",
-      "kind": "connects-to",
-      "description": "wrangler deploy, with the owner's Cloudflare credentials."
-    },
-    {
-      "from": "edge",
-      "to": "w-meg",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/meg*."
-    },
-    {
-      "from": "w-meg",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
-    },
-    {
-      "from": "edge",
-      "to": "w-kong-climb",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/recreations/arcade/kong-climb*."
-    },
-    {
-      "from": "w-kong-climb",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every request needs a signed-in player (games:play)."
-    },
-    {
-      "from": "edge",
-      "to": "w-swarmhold",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/retro/swarmhold*."
-    },
-    {
-      "from": "w-swarmhold",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
+      "description": "Samosa: the table name, from /games/me."
     },
     {
       "from": "edge",
@@ -670,25 +905,31 @@
       "from": "w-double-cross",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "browser",
+      "to": "hub",
+      "kind": "connects-to",
+      "description": "Double Cross: online matches through its relay."
     },
     {
       "from": "edge",
-      "to": "w-neon-cycles",
+      "to": "w-dulmal",
       "kind": "hosts",
-      "description": "Route icelander.net/games/retro/neon-cycles*."
+      "description": "Route icelander.net/games/dulmal*."
     },
     {
-      "from": "w-neon-cycles",
+      "from": "w-dulmal",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: the page needs a signed-in player."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
     },
     {
-      "from": "edge",
-      "to": "w-iron-haze",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/fresh/iron-haze*."
+      "from": "w-dulmal",
+      "to": "do-dulmal",
+      "kind": "connects-to",
+      "description": "Durable Object binding ROOMS."
     },
     {
       "from": "edge",
@@ -697,16 +938,124 @@
       "description": "Route icelander.net/games/fresh/hand-of-the-isle*."
     },
     {
-      "from": "w-iron-haze",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:iron-haze."
-    },
-    {
       "from": "w-hand-of-the-isle",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:hand-of-the-isle."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-hedgerow",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/hedgerow*."
+    },
+    {
+      "from": "w-hedgerow",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-hivestorm",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/hivestorm*."
+    },
+    {
+      "from": "w-hivestorm",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-hivestorm",
+      "to": "db-hivestorm",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "browser",
+      "to": "hub",
+      "kind": "connects-to",
+      "description": "Hivestorm: online games through its relay."
+    },
+    {
+      "from": "edge",
+      "to": "w-inkwell-academy",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/inkwell-academy*."
+    },
+    {
+      "from": "w-inkwell-academy",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-iron-haze",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/fresh/iron-haze*."
+    },
+    {
+      "from": "w-iron-haze",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-kong-climb",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/recreations/arcade/kong-climb*."
+    },
+    {
+      "from": "w-kong-climb",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-kong-climb",
+      "to": "db-kong-climb",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-kvardinn",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/kvardinn*."
+    },
+    {
+      "from": "w-kvardinn",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-kvardinn",
+      "to": "do-kvardinn",
+      "kind": "connects-to",
+      "description": "Durable Object binding ROOMS."
+    },
+    {
+      "from": "edge",
+      "to": "w-laumufarthegi",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/laumufarthegi*."
+    },
+    {
+      "from": "w-laumufarthegi",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-laumufarthegi",
+      "to": "do-laumufarthegi",
+      "kind": "connects-to",
+      "description": "Durable Object binding ROOMS."
     },
     {
       "from": "edge",
@@ -718,13 +1067,199 @@
       "from": "w-lundey",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: every file needs a signed-in player holding games:play."
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
     },
     {
       "from": "w-lundey",
       "to": "db-lundey",
       "kind": "connects-to",
       "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-meg",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/meg*."
+    },
+    {
+      "from": "w-meg",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-meg",
+      "to": "do-meg",
+      "kind": "connects-to",
+      "description": "Durable Object binding SCORES."
+    },
+    {
+      "from": "edge",
+      "to": "w-neon-cycles",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/neon-cycles*."
+    },
+    {
+      "from": "w-neon-cycles",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-pinochle",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/pinochle*, icelander.net/games/fresh/pinochle*."
+    },
+    {
+      "from": "w-pinochle",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "edge",
+      "to": "w-rally",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/rally*."
+    },
+    {
+      "from": "w-rally",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-rally",
+      "to": "db-rally",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "browser",
+      "to": "hub",
+      "kind": "connects-to",
+      "description": "Rally: online matches through its relay, and the table name from /games/me."
+    },
+    {
+      "from": "edge",
+      "to": "w-rampart",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/rampart*."
+    },
+    {
+      "from": "w-rampart",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-rampart",
+      "to": "db-rampart",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-shatterbelt",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/shatterbelt*, icelander.net/retro-games/shatterbelt*."
+    },
+    {
+      "from": "w-shatterbelt",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-shatterbelt",
+      "to": "db-shatterbelt",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "browser",
+      "to": "hub",
+      "kind": "connects-to",
+      "description": "Shatterbelt: online games through its relay."
+    },
+    {
+      "from": "edge",
+      "to": "w-snake",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/snake*."
+    },
+    {
+      "from": "w-snake",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-snake",
+      "to": "db-snake",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-swarmhold",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/swarmhold*."
+    },
+    {
+      "from": "w-swarmhold",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-swarmhold",
+      "to": "db-swarmhold",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-thrustbound",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/retro/thrustbound*."
+    },
+    {
+      "from": "w-thrustbound",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-thrustbound",
+      "to": "db-thrustbound",
+      "kind": "connects-to",
+      "description": "D1 binding DB."
+    },
+    {
+      "from": "edge",
+      "to": "w-twelve-banners",
+      "kind": "hosts",
+      "description": "Route icelander.net/games/fresh/twelve-banners*."
+    },
+    {
+      "from": "w-twelve-banners",
+      "to": "accounts",
+      "kind": "connects-to",
+      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
+    },
+    {
+      "from": "w-chess",
+      "to": "resend",
+      "kind": "connects-to",
+      "description": "HTTPS to Resend's API, for an invitation."
+    },
+    {
+      "from": "player-computer",
+      "to": "player-computer",
+      "kind": "connects-to",
+      "description": "Twelve Banners: the host's desktop build and each client's, over ENet."
     }
   ]
 }

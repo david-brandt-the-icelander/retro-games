@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "State",
   "title": "Rally match state diagram",
-  "description": "The phase of one Rally match. newMatch(seed) starts in serve, and only step() changes the phase. The paddles move in every phase. The machine is State.phase (src/engine/rules.ts).",
+  "description": "The phase of one Rally match. newMatch(seed) starts in serve, and only step() changes the phase. The paddles move in every phase. The machine is a match's State, through its phase (State.phase, of type Phase, in src/engine/rules.ts).",
   "sources": [
     {
       "path": "games/rally/src/engine/rules.ts",

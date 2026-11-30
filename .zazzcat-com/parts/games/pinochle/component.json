@@ -1,0 +1,123 @@
+{
+  "kind": "component",
+  "title": "Pinochle component diagram",
+  "description": "Pinochle: a browser page that plays the whole game against bots with the shared engine, served by a Worker behind icelander.net's sign-in; a Node server for online rooms sits beside it, not deployed.",
+  "sources": [
+    {
+      "path": "games/pinochle/build.mjs",
+      "symbol": "SITE"
+    },
+    {
+      "path": "games/pinochle/wrangler.jsonc",
+      "symbol": "main"
+    },
+    {
+      "path": "games/pinochle/worker/index.ts",
+      "symbol": "default.fetch"
+    },
+    {
+      "path": "games/pinochle/public/engine.js",
+      "symbol": "Table"
+    }
+  ],
+  "components": [
+    {
+      "id": "game",
+      "name": "Pinochle",
+      "responsibility": "One game: the page, the Worker, the tests and the undeployed online server, in one npm project.",
+      "area": "games/pinochle"
+    },
+    {
+      "id": "public",
+      "name": "Page and engine",
+      "responsibility": "engine.js (rules, Game, bots, Table), app.js (screens and solo play), the styles and the PWA files.",
+      "area": "games/pinochle/public"
+    },
+    {
+      "id": "worker",
+      "name": "Worker",
+      "responsibility": "Serves public/ from dist/ to holders of games:pinochle; redirects the old address.",
+      "area": "games/pinochle/worker"
+    },
+    {
+      "id": "server",
+      "name": "Online server (not deployed)",
+      "responsibility": "server.js: static files and WebSocket rooms in which a Table runs the game and each client gets only its own hand; sim.mjs plays 2000 bot games through the engine (its npm test).",
+      "area": "games/pinochle/server"
+    },
+    {
+      "id": "test",
+      "name": "Tests",
+      "responsibility": "worker.test.ts: who the Worker serves, the redirect and the vendored library's stamp.",
+      "area": "games/pinochle/test"
+    },
+    {
+      "id": "signin",
+      "name": "Sign-in (vendor/icelander-auth)",
+      "responsibility": "icelander.net's shared sign-in library, copied in and never edited here.",
+      "area": "vendor/icelander-auth"
+    },
+    {
+      "id": "accounts",
+      "name": "icelander.net login service",
+      "responsibility": "Who is signed in, and their games: roles.",
+      "external": true
+    }
+  ],
+  "relationships": [
+    {
+      "from": "game",
+      "to": "public",
+      "kind": "contains",
+      "description": "Copied by build.mjs into dist/games/pinochle/."
+    },
+    {
+      "from": "game",
+      "to": "worker",
+      "kind": "contains",
+      "description": "wrangler's main."
+    },
+    {
+      "from": "game",
+      "to": "server",
+      "kind": "contains",
+      "description": "Its own package.json; left out of the build."
+    },
+    {
+      "from": "game",
+      "to": "test",
+      "kind": "contains",
+      "description": "Run by npm test."
+    },
+    {
+      "from": "worker",
+      "to": "public",
+      "kind": "depends-on",
+      "description": "Serves the copied files through the ASSETS binding."
+    },
+    {
+      "from": "worker",
+      "to": "signin",
+      "kind": "depends-on",
+      "description": "createAuth: requireRole with games:pinochle."
+    },
+    {
+      "from": "signin",
+      "to": "accounts",
+      "kind": "depends-on",
+      "description": "Service binding ACCOUNTS."
+    },
+    {
+      "from": "server",
+      "to": "public",
+      "kind": "depends-on",
+      "description": "Imports Table from engine.js and serves the folder's files."
+    },
+    {
+      "from": "test",
+      "to": "worker",
+      "kind": "depends-on",
+      "description": "Calls the fetch handler with stand-in bindings."
+    }
+  ]
+}

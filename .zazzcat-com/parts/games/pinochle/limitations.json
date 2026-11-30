@@ -1,0 +1,30 @@
+{
+  "kind": "limitations",
+  "title": "Pinochle limitations",
+  "entities": [
+    {
+      "id": "solo-only",
+      "title": "Solo play only on icelander.net",
+      "summary": "The page plays only against bots: online rooms need the Node server in server/, which is not deployed, so the page hides online play.",
+      "impact": "Players cannot play each other at icelander.net/games/pinochle; each game is one person and three bots.",
+      "details": "The README says online rooms would need the server's rooms ported to a Durable Object. app.js still has the online code behind `ONLINE = false`, and the home screen offers only solo play.",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/pinochle/public/app.js",
+          "symbol": "ONLINE"
+        },
+        {
+          "path": "games/pinochle/public/app.js",
+          "symbol": "renderHome"
+        },
+        {
+          "path": "games/pinochle/build.mjs"
+        },
+        {
+          "path": "games/pinochle/README.md"
+        }
+      ]
+    }
+  ]
+}

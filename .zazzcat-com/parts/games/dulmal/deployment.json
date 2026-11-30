@@ -32,7 +32,7 @@
       "id": "tv",
       "name": "Shared big screen",
       "kind": "client",
-      "description": "A browser on a TV or projector opened with &skjar=1: the board, the clue and the score, never the key."
+      "description": "A browser on a TV or projector opened with &skjar=1, signed in like any device: the board, the clue and the score, never the key during a game."
     },
     {
       "id": "edge",
@@ -56,7 +56,7 @@
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
-      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles. The Worker reaches it only through a service binding."
+      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds a device's site_session cookie and their games: roles. The Worker reaches it only through a service binding."
     }
   ],
   "artifacts": [

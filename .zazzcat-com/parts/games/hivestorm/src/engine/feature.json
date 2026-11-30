@@ -204,7 +204,7 @@
         }
       ],
       "behavior": "When the last alien falls the wave number goes up, and after a pause a full hive returns. Dive speed rises by 0.08 px a frame per wave, the gap between dives shrinks by 10 frames per wave, one more alien may be out every second wave, and from wave 3 divers may carry more bullets.",
-      "outcome": "A game ends sooner or later however well it is played.",
+      "outcome": "The game gets harder wave by wave, up to the caps below.",
       "constraints": [
         "Dive speed at most 2.3 px a frame; at least 35 frames between dives; at most 7 out at once."
       ],

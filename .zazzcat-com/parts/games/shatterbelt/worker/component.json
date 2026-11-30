@@ -158,7 +158,7 @@
       "from": "signin",
       "to": "accounts",
       "kind": "depends-on",
-      "description": "ACCOUNTS.session(cookie, \"site\") on every request (createAuth with app site)."
+      "description": "ACCOUNTS.session(cookie, \"site\") whenever requireRole checks a request (createAuth with app site)."
     }
   ]
 }

@@ -1,0 +1,55 @@
+{
+  "kind": "area",
+  "title": "Engine",
+  "entities": [
+    {
+      "id": "folder",
+      "title": "Engine",
+      "summary": "The rules of King Kong with no drawing and no clock: the four stages as data, every number, the Game stepped one frame (a sixtieth of a second) at a time, the seeded generator, recording and replay, and the demo's climber.",
+      "purpose": "Plays a game from a seed and one Input a frame, so the page, the Worker's replay and the tests all reach the same game from the same seed and the same controls.",
+      "boundaries": [
+        "Random numbers come only from rng.ts (Rng); nothing here reads a clock, the page or the network.",
+        "Decides everything about the game and draws nothing: src/client steps it, draws it and sounds its events.",
+        "Bundled twice: into the page's kong.js and into the Worker, which replays submitted games with replay.ts (worker/scores.ts). A change to how the game plays changes what a recording replays to.",
+        "autopilot.ts is a player for the attract-mode demo, not a rule."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/kong-climb/src/engine/game.ts",
+          "symbol": "Game.step"
+        },
+        {
+          "path": "games/kong-climb/src/engine/levels.ts",
+          "symbol": "stagesFor"
+        },
+        {
+          "path": "games/kong-climb/src/engine/rules.ts",
+          "symbol": "START_LIVES"
+        },
+        {
+          "path": "games/kong-climb/src/engine/rng.ts",
+          "symbol": "Rng"
+        },
+        {
+          "path": "games/kong-climb/src/engine/replay.ts",
+          "symbol": "replay"
+        },
+        {
+          "path": "games/kong-climb/src/engine/autopilot.ts",
+          "symbol": "autopilot"
+        },
+        {
+          "path": "games/kong-climb/worker/scores.ts",
+          "symbol": "submitScore"
+        }
+      ],
+      "links": [
+        {
+          "path": "games/kong-climb/docs/RULES.md",
+          "label": "The rules in full"
+        }
+      ]
+    }
+  ]
+}

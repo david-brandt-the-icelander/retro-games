@@ -9,7 +9,8 @@
       "purpose": "hud.gd draws the location, the ticker, the speed tape, the roll and pitch indicators, the scanner and heading pip, the weapons row, shields, energy, heat, altitude, fuel, the condition frame and the reticle on the active mount's axis, from the sim's snapshots and the space scene's interpolated objects.",
       "boundaries": [
         "It reads and writes nothing in the sim.",
-        "Its words are text/words.gd's and its look ui/look.gd's."
+        "Its words are text/words.gd's and its look ui/look.gd's.",
+        "It needs no views beyond this record: hud.gd is one script with no entrypoint of its own (game.gd builds it and calls show_notice), so it has no class, capability or operation to describe; what it draws is in hud.md beside it."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

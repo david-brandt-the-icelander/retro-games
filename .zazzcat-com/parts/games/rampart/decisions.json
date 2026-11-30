@@ -31,10 +31,13 @@
         {
           "path": "games/rampart/worker/scores.ts",
           "symbol": "submitScore"
-        },
+        }
+      ],
+      "relationships": [
         {
-          "path": "games/meg#decisions",
-          "symbol": "trusted-scores"
+          "relation": "relates-to",
+          "ref": "games/meg#decisions/trusted-scores",
+          "description": "The same choice, taken first for MEG."
         }
       ]
     }

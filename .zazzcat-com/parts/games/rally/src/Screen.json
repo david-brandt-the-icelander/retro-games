@@ -2,7 +2,7 @@
   "kind": "state",
   "id": "Screen",
   "title": "Rally page screen state diagram",
-  "description": "Which panel the Rally page shows. It is a module variable in src/main.ts that only show() changes. BACK TO MULTIPLAYER after an online match leaves the page for the multiplayer page. The machine is screen (src/main.ts).",
+  "description": "Which panel the Rally page shows: the module variable screen, of type Screen, in src/main.ts, which only show() changes. BACK TO MULTIPLAYER, after an online match or on the online panel, leaves the page for the multiplayer page.",
   "sources": [
     {
       "path": "games/rally/src/main.ts",
@@ -23,6 +23,10 @@
     {
       "path": "games/rally/src/main.ts",
       "symbol": "joinMatch"
+    },
+    {
+      "path": "games/rally/public/index.html",
+      "symbol": "panel"
     }
   ],
   "machine": "Screen",
@@ -66,7 +70,7 @@
       "from": "title",
       "to": "play",
       "trigger": "1 key or the one-player button",
-      "action": "start(): ask for a seed, new match and Cpu."
+      "action": "start(): ask for a seed (up to 2.5 s), then a new match and Cpu."
     },
     {
       "from": "title",
@@ -76,7 +80,7 @@
     {
       "from": "help",
       "to": "title",
-      "trigger": "Escape or H"
+      "trigger": "Escape, H or BACK"
     },
     {
       "from": "title",
@@ -111,7 +115,7 @@
     {
       "from": "online",
       "to": "title",
-      "trigger": "Escape",
+      "trigger": "Escape or PLAY HERE INSTEAD",
       "action": "leaveOnline()"
     },
     {

@@ -1,0 +1,161 @@
+{
+  "kind": "state",
+  "id": "Room",
+  "title": "Dulmál room state diagram",
+  "description": "Where a room is: in the lobby with no game (Room.game is null), or in a game whose Game.phase is the clue, the guessing or the end. The machine belongs to the Room in src/shared/game.ts: Room.game and Game.phase are written only by deal, giveClue, guess, stop, expire and toLobby. The room's Durable Object (RoomCore in worker/room.ts) keeps the Room, applies each message through these and runs expire on its alarm. A room is made with its first player by RoomCore.create and deleted by the alarm after IDLE_MS (three days) without activity while no socket is open; that ends the machine from any state and is not drawn. Seats, teams, the timer and the word list change the Room without changing its state, except where drawn. A refused message changes nothing and is answered with an error to that device alone.",
+  "sources": [
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "Room"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "Game"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "newRoom"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "deal"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "giveClue"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "guess"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "stop"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "expire"
+    },
+    {
+      "path": "games/dulmal/src/shared/game.ts",
+      "symbol": "toLobby"
+    },
+    {
+      "path": "games/dulmal/worker/room.ts",
+      "symbol": "RoomCore.message"
+    },
+    {
+      "path": "games/dulmal/worker/room.ts",
+      "symbol": "RoomCore.alarm"
+    }
+  ],
+  "machine": "Room",
+  "initialState": "lobby",
+  "states": [
+    {
+      "id": "lobby",
+      "description": "No game (Room.game null): players join and are seated in the smaller team, trade teams and choose clue-givers; the host shuffles the teams, sets the turn timer and the word list."
+    },
+    {
+      "id": "clue",
+      "description": "Game.phase clue: the team on turn waits for its clue-giver's word and number. With the timer on, the deadline is the timer's seconds from the start of the phase."
+    },
+    {
+      "id": "guess",
+      "description": "Game.phase guess: the team on turn's guessers reveal words, up to the clue's number plus one (Game.left), and may stop after one."
+    },
+    {
+      "id": "over",
+      "description": "Game.phase over: a team has revealed all its words, or a team revealed the game-over word (draugurinn) and lost; everyone is sent the key. No deadline."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "lobby",
+      "to": "clue",
+      "trigger": "start (deal), from the host",
+      "guard": "each team has a clue-giver and at least one guesser, and 25 unalike words can be dealt from the room's list or the built-in one",
+      "action": "Room.games counts the game; 25 words dealt: 9 to the team drawn to start, 8 to the other, 7 neutral and the game-over word; the starting team is on turn; the turn timer's deadline is set if the timer is on."
+    },
+    {
+      "from": "lobby",
+      "to": "lobby",
+      "trigger": "start refused",
+      "guard": "not the host (notHost), the teams are not ready (needTeams) or no board can be dealt (fewWords)",
+      "action": "An error to the sender alone."
+    },
+    {
+      "from": "clue",
+      "to": "guess",
+      "trigger": "clue, from the clue-giver of the team on turn",
+      "guard": "one word of letters, digits or hyphens, at most 30 characters, not an unrevealed word on the board, and a number from 1 to 9",
+      "action": "The clue is recorded; Game.left is the number plus one; the deadline restarts."
+    },
+    {
+      "from": "clue",
+      "to": "clue",
+      "trigger": "the turn timer runs out (expire, on the alarm)",
+      "action": "The other team's turn; a timeout event for everyone."
+    },
+    {
+      "from": "guess",
+      "to": "guess",
+      "trigger": "guess of the team's own word",
+      "guard": "the guesser is on the team on turn; the team still has words left, and guesses remain after this one",
+      "action": "The card is revealed; Game.left goes down by one."
+    },
+    {
+      "from": "guess",
+      "to": "clue",
+      "trigger": "guess of a neutral word or the other team's word (not its last), stop, the last guess used on the team's own word, or the turn timer runs out",
+      "guard": "stop only after at least one guess this turn",
+      "action": "The other team's turn: the clue cleared and the deadline restarted."
+    },
+    {
+      "from": "guess",
+      "to": "over",
+      "trigger": "guess",
+      "guard": "the game-over word (the other team wins), the team's own last word (it wins), or the other team's last word (the other team wins)",
+      "action": "The winner is recorded and the deadline cleared; every view now carries the key."
+    },
+    {
+      "from": "over",
+      "to": "clue",
+      "trigger": "newGame (deal), from the host",
+      "guard": "the same as from the lobby",
+      "action": "A new board with the same teams; the game number goes up."
+    },
+    {
+      "from": "clue",
+      "to": "clue",
+      "trigger": "newGame (deal), from the host, after the page asks them to confirm",
+      "guard": "the same as from the lobby",
+      "action": "The game under way is dropped unfinished and a new board dealt."
+    },
+    {
+      "from": "guess",
+      "to": "clue",
+      "trigger": "newGame (deal), from the host, after the page asks them to confirm",
+      "guard": "the same as from the lobby",
+      "action": "The game under way is dropped unfinished and a new board dealt."
+    },
+    {
+      "from": "clue",
+      "to": "lobby",
+      "trigger": "lobby (toLobby), from the host",
+      "action": "The game is dropped; every team without a clue-giver gets its longest-serving member as one."
+    },
+    {
+      "from": "guess",
+      "to": "lobby",
+      "trigger": "lobby (toLobby), from the host",
+      "action": "The game is dropped; roles settled as above."
+    },
+    {
+      "from": "over",
+      "to": "lobby",
+      "trigger": "lobby (toLobby), from the host",
+      "action": "Back to the teams; roles settled as above."
+    }
+  ]
+}

@@ -32,7 +32,7 @@
       "id": "edge",
       "name": "Cloudflare edge",
       "kind": "host",
-      "description": "Runs the Worker on icelander.net/games/retro/samosa* and icelander.net/retro-games/samosa*, ahead of the games hub's custom domain."
+      "description": "Runs the Worker on icelander.net/games/retro/samosa* and icelander.net/retro-games/samosa*, routes more specific than the games hub's icelander.net/games/*."
     },
     {
       "id": "worker",
@@ -50,14 +50,21 @@
       "id": "hub",
       "name": "Games hub",
       "kind": "external-service",
-      "description": "The games hub at icelander.net/games (the recreations repository's Worker): the sign-in pages on this host (/auth/…), /games/me and the play-time script /games/play.js. Samosa has no online play, so it never uses the hub's lobby or relay.",
-      "condition": "The sign-in pages when a player is signed out; /games/play.js on every page load; /games/me for the default name in the name entry"
+      "description": "The games hub at icelander.net/games (the recreations repository's Worker): /games/me and the play-time script /games/play.js. Samosa has no online play, so it never uses the hub's lobby or relay.",
+      "condition": "/games/play.js on every page load; /games/me for the default name in the name entry"
+    },
+    {
+      "id": "site",
+      "name": "icelander.net site Worker",
+      "kind": "external-service",
+      "description": "Answers the sign-in pages under /auth/ on icelander.net, where the game's page sends a signed-out player (worker/index.ts says so; it is not in this repository).",
+      "condition": "When a player is signed out"
     },
     {
       "id": "accounts",
       "name": "icelander.net login service",
       "kind": "external-service",
-      "description": "accounts.icelander.net, in the icelander.net repository (accounts/): who holds the host's site_session cookie and their games: roles, asked on every request. The Worker reaches it only through a service binding."
+      "description": "icelander.net's login service (icelander.net/accounts, in the icelander.net repository): who holds the site_session cookie and their games: roles, asked for the game's page and for every POST to the API. The Worker reaches it only through a service binding."
     }
   ],
   "artifacts": [
@@ -106,13 +113,19 @@
       "from": "browser",
       "to": "hub",
       "kind": "connects-to",
-      "description": "HTTPS: GET /games/play.js; GET /games/me for the default name; /auth/… to sign in."
+      "description": "HTTPS: GET /games/play.js; GET /games/me for the default name."
     },
     {
       "from": "worker",
       "to": "accounts",
       "kind": "connects-to",
-      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page and its API need a signed-in player."
+      "description": "Service binding ACCOUNTS (entrypoint Internal): the game's page and every POST to the API need a signed-in player."
+    },
+    {
+      "from": "browser",
+      "to": "site",
+      "kind": "connects-to",
+      "description": "HTTPS: /auth/sign-in and back, when the page finds no sign-in."
     }
   ]
 }

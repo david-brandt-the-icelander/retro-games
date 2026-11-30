@@ -29,7 +29,8 @@
       "result": "Some(text) from <NAME>.pilot.",
       "failures": [
         "None for a name no record may hold, a missing file or folder, or an unreadable file."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "write",
@@ -51,7 +52,8 @@
       "result": "The file is written through a .partial file renamed into place; the folder is made first.",
       "failures": [
         "A failed write is dropped: the trait cannot report it, and the file is left as it was."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     },
     {
       "id": "names",
@@ -73,7 +75,8 @@
       "result": "The names, sorted; other files are ignored.",
       "failures": [
         "A missing folder has no names."
-      ]
+      ],
+      "evidenceStatus": "source-verified"
     }
   ],
   "relatedViews": [
@@ -85,5 +88,6 @@
       "ref": "games/lodestar/src/features/saving#feature",
       "relationship": "The saving feature whose store this is."
     }
-  ]
+  ],
+  "evidenceStatus": "source-verified"
 }

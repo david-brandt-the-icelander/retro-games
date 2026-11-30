@@ -6,7 +6,7 @@
       "id": "windows-and-macos-builds",
       "title": "Windows and macOS builds",
       "summary": "The Windows and macOS libraries and exports have never been built.",
-      "status": "active",
+      "status": "open",
       "blocked": [
         {
           "ref": "games/lodestar#requirements/desktop-only"
@@ -39,20 +39,25 @@
     {
       "id": "ci-for-lodestar",
       "title": "cargo test and export starts on every pull request",
-      "summary": "No workflow tests or exports LodeStar.",
-      "status": "active",
+      "summary": "Nothing tests or exports LodeStar automatically.",
+      "status": "open",
       "blocked": [
         {
-          "ref": "games/lodestar#pipeline/pull-request"
+          "path": "games/lodestar/src/hosting/godot/desktop-build.md",
+          "description": "The ⚠️⛔ on every pull request running cargo test and a headless start of each platform's export."
         }
       ],
-      "cause": "Every pull request should run cargo test and a headless start of each platform's export, but the repository's game workflow runs only games with a package.json (changed-games.sh) and has no Windows or macOS runners.",
-      "unblockWhen": "A workflow job for LodeStar, with Linux, Windows and macOS runners, is added to .github/workflows.",
-      "canUnblock": "The owner, who approves workflow changes",
+      "cause": "The GitHub Actions workflows were removed on 26 November 2026 and building moved to zizd's step pipelines, which build only npm games (the build step needs a package.json) and run no pull-request checks yet; LodeStar has no pipeline, and no builder has a Windows or macOS Rust target.",
+      "unblockWhen": "A pipeline for LodeStar runs cargo test and a headless start of each platform's export, with Linux, Windows and macOS builders.",
+      "canUnblock": "The owner, who sets up the pipelines",
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".github/scripts/changed-games.sh",
+          "path": ".zazzle/zizd/README.md",
+          "symbol": "Not here"
+        },
+        {
+          "path": ".zazzle/zizd/build/run.sh",
           "symbol": "package.json"
         },
         {
