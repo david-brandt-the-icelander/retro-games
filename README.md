@@ -34,7 +34,7 @@ Each game needs a sign-in with Google or GitHub, icelander.net's one sign-in (th
 
 ## Deploying
 
-Nothing deploys from GitHub: merging to `main` deploys nothing. The owner deploys each game from their own machine with `npm run deploy` in the game's folder, which runs the game's tests, builds it and runs `wrangler deploy` (the game's `README.md`). Pull requests test and build the games they change, and check the zspace, without deploying (`.github/workflows/ci.yml`); Gambit, Hedgerow, Thrustbound, Neon Snake, Swarmhold, Rampart, Deep Claim, Neon Cycles, Inkwell Academy, Iron Haze and Twelve Banners also get Godot 4.7.2 and its export templates there. Database migrations are applied by hand. A check holds back any pull request that changes a database until that is acknowledged, but no gate runs before a deploy: see [docs/database-migrations.md](docs/database-migrations.md).
+Nothing deploys from GitHub: merging to `main` deploys nothing. The owner deploys each game from their own machine with `npm run deploy` in the game's folder, which runs the game's tests, builds it and runs `wrangler deploy` (the game's `README.md`). No GitHub workflow runs: pull requests are tested by whoever opens them (`npm test` in each game they change, and `Meta/Agents/Zspace/check.py` for the zspace). Database migrations are applied by hand and acknowledged in the pull request, checked with `.github/scripts/migration-gate.sh`; nothing enforces it, and no gate runs before a deploy: see [docs/database-migrations.md](docs/database-migrations.md).
 
 ## Architecture
 

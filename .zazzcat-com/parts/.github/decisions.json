@@ -4,25 +4,29 @@
   "entities": [
     {
       "id": "pull-request-checks",
-      "title": "Check pull requests again with the Database migration check",
-      "summary": "The \"Database migration\" workflow is restored and main requires its check, as AGENTS.md and docs/database-migrations.md describe.",
+      "title": "No pull-request workflow: whoever opens a pull request checks it",
+      "summary": "No GitHub workflow checks pull requests, and main is not protected. Whoever opens a pull request runs the game's tests, the zspace checker and, for a database change, the migration gate's pr mode, as AGENTS.md and docs/database-migrations.md say.",
       "status": "accepted",
-      "context": "Commit ecac8db (2026-11-26) removed ci.yml, game.yml and migrations.yml, moving building and deploying to the zizd pipelines in .zazzle/zizd/, which defer pull-request checks. On 2026-11-30 GitHub reported main as unprotected, with no required checks. AGENTS.md still says GitHub refuses a direct push to main and requires the check; docs/database-migrations.md and README.md (Deploying) still describe the pull-request check and ci.yml. Earlier sessions did push to main directly. The migration gate's pr mode still works if something runs it.",
+      "context": "Commit ecac8db (2026-11-26) removed ci.yml, game.yml and migrations.yml, moving building and deploying to the zizd pipelines in .zazzle/zizd/, which run no pull-request checks. main is not protected. PR #107 restored migrations.yml on 2026-11-30; the owner then chose not to have a workflow, and it was removed again.",
       "options": [
         {
           "title": "Restore a pull-request check",
           "consequences": "A workflow (or zizd, once it runs pull-request checks) runs migration-gate.sh pr, the zspace checker and the changed games' tests; main is protected again and the documents stay true."
         },
         {
-          "title": "Rely on the zizd deploy gate only",
-          "consequences": "An unacknowledged database change can be merged, but zizd will not deploy it; AGENTS.md, README.md and docs/database-migrations.md are corrected to say so, and nothing stops a direct push to main."
+          "title": "Rely on the instructions and the zizd deploy gate",
+          "consequences": "No workflow runs. AGENTS.md, README.md and docs/database-migrations.md tell whoever opens a pull request to run the checks, including migration-gate.sh pr; nothing enforces them, and the zizd deploy step, once registered, refuses an unacknowledged database change."
         }
       ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": ".github/workflows/migrations.yml",
-          "symbol": "Database migration"
+          "path": "AGENTS.md",
+          "symbol": "Database migrations"
+        },
+        {
+          "path": "docs/database-migrations.md",
+          "symbol": "Database migrations"
         },
         {
           "path": ".github/scripts/migration-gate.sh",
@@ -35,8 +39,8 @@
         "date": "2026-11-30",
         "description": "Found while reviewing the zspace against the code: the documents describe checks that no longer run."
       },
-      "decision": "Restore a pull-request check: .github/workflows/migrations.yml runs migration-gate.sh pr on every pull request, and main's branch protection requires the \"Database migration\" check.",
-      "rationale": "The owner's answer on 2026-11-30: add the database migration check.",
+      "decision": "No GitHub workflow. Whoever opens a pull request runs the checks themselves (AGENTS.md, docs/database-migrations.md); main stays unprotected.",
+      "rationale": "The owner's answer on 2026-11-30: \"don't add a github workflow. update the instructions.\"",
       "decidedBy": "The owner",
       "decidedOn": "2026-11-30"
     }

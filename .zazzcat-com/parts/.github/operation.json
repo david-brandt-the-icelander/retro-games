@@ -16,7 +16,7 @@
     {
       "id": "run-migration-gate",
       "name": "Run the migration gate",
-      "description": "Lists the database files changed since a commit and fails unless their migration is acknowledged. The zizd deploy step runs its deploy mode; its pr mode runs on every pull request from .github/workflows/migrations.yml, the \"Database migration\" check that main requires.",
+      "description": "Lists the database files changed since a commit and fails unless their migration is acknowledged. The zizd deploy step runs its deploy mode; whoever opens a pull request that changes a database runs its pr mode by hand (no workflow runs it).",
       "sources": [
         {
           "path": ".github/scripts/migration-gate.sh",

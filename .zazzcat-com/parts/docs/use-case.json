@@ -113,6 +113,23 @@
               "symbol": "ack_re"
             }
           ]
+        },
+        {
+          "id": "check",
+          "actor": "Coding agent",
+          "participantKind": "actor",
+          "actorRef": ".#actor/coding-agent",
+          "action": "Runs .github/scripts/migration-gate.sh pr with the pull request's base and number, and sees it pass before asking for the merge.",
+          "sources": [
+            {
+              "path": "docs/database-migrations.md",
+              "symbol": "Applying it to production"
+            },
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "pr"
+            }
+          ]
         }
       ],
       "alternatives": [
@@ -178,10 +195,21 @@
               "symbol": "When something went wrong"
             }
           ]
+        },
+        {
+          "atStep": "check",
+          "condition": "A changed database file is not acknowledged in the description.",
+          "outcome": "The gate fails, prints how to apply each file, and the pull request is not merged until the acknowledgement is added.",
+          "sources": [
+            {
+              "path": ".github/scripts/migration-gate.sh",
+              "symbol": "pr"
+            }
+          ]
         }
       ],
       "evidenceStatus": "documented",
-      "details": "Read from `docs/database-migrations.md`. That document still names a \"Database migration\" pull request check (`migrations.yml`) that no longer exists; see [the open decision](.github#decisions/pull-request-checks)."
+      "details": "Read from `docs/database-migrations.md`. No workflow checks the pull request, by the owner's choice ([decision](.github#decisions/pull-request-checks)): the agent runs the migration gate itself."
     }
   ],
   "relatedViews": [

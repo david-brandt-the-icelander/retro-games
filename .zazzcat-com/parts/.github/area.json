@@ -5,11 +5,11 @@
     {
       "id": "folder",
       "title": "Repository scripts",
-      "summary": "Two shell scripts in .github/scripts/: the database migration gate, which the zizd deploy step runs, and the changed-games list, which nothing calls any more. There are no GitHub workflows.",
+      "summary": "Two shell scripts in .github/scripts/: the database migration gate, run by hand on pull requests and by the zizd deploy step, and the changed-games list, which nothing calls. There are no GitHub workflows, by the owner's choice.",
       "purpose": "Holds the database migration gate (migration-gate.sh), which fails when a change to a game's database is not acknowledged in the pull request that brought it, and changed-games.sh, which lists the games changed since a commit. The GitHub Actions workflows that used to run them (ci.yml, game.yml, migrations.yml) were removed on 2026-11-26, when building and deploying moved to the zizd pipelines in .zazzle/zizd/.",
       "boundaries": [
         "Nothing here deploys, and nothing here migrates a database: production's database is migrated by hand (docs/database-migrations.md).",
-        "The gate's deploy mode is run by .zazzle/zizd/deploy/run.sh; its pr mode is run by nothing since migrations.yml was removed."
+        "The gate's deploy mode is run by .zazzle/zizd/deploy/run.sh; its pr mode is run by hand by whoever opens a pull request that changes a database. No workflow runs either (.github#decisions/pull-request-checks)."
       ],
       "evidenceStatus": "source-verified",
       "sources": [

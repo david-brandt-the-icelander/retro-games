@@ -83,17 +83,15 @@ credentials (it refuses) or with `-e DEPLOY_DRY_RUN=1`. On the owner's Mac, wrap
 - `games/lodestar/` has none: it is a desktop game that nothing deploys, and `game.yml` never built it (`cargo test`
   in its folder).
 - `games/word-lists/` is data, not a game.
-- The zspace check (`Meta/Agents/Zspace/check.py`, formerly the `.dev` validators in `ci.yml`'s `diagrams` job), the per-pull-request game builds (`ci.yml`'s `game` job) and the
-  "Database migration" pull request check (`migrations.yml`) are pull-request checks, which zizd defers.
+- Pull-request checks: the zspace check (`Meta/Agents/Zspace/check.py`), each changed game's tests, and the migration
+  gate's `pr` mode. zizd runs none of them, and no GitHub workflow does; whoever opens a pull request runs them.
 
 ## What goes at cutover
 
-Not removed yet. When the pipelines are registered and have deployed each game once:
+The GitHub workflows (`ci.yml`, `game.yml`, `migrations.yml`) were removed on 2026-11-26, and the owner chose on
+2026-11-30 not to bring any back: pull requests are checked by whoever opens them (`docs/database-migrations.md`).
+When the pipelines are registered and have deployed each game once:
 
-- `.github/workflows/game.yml`: replaced by the `build` step (and the `deploy` step for its never-used `deploy` input);
-- `.github/workflows/ci.yml`: its `game` job is the `build` step; its `diagrams` job and `.github/scripts/changed-games.sh`
-  stay until zizd runs pull-request checks;
-- `.github/workflows/migrations.yml` stays (`main` requires its check) until zizd runs pull-request checks;
 - the games' READMEs and the top-level `README.md` ("Deploying") then say that zizd deploys, not `npm run deploy`.
 
 ## The pipeline files

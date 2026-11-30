@@ -1,20 +1,20 @@
 # Database migrations
 
-Production's database is migrated **by hand, never by a deploy**. One check makes sure nobody
-forgets:
+Production's database is migrated **by hand, never by a deploy**. No GitHub workflow checks
+pull requests (there are none, by the owner's choice), so whoever opens a pull request that
+changes a game's `worker/schema.sql` or `worker/migrations/` acknowledges the migration in its
+description, and checks it before asking for the merge:
 
-- **The pull request check** "Database migration" (`.github/workflows/migrations.yml`) fails
-  when a pull request changes a game's `worker/schema.sql` or `worker/migrations/` and its description does not acknowledge the
-  migration. It runs again whenever the description is edited. `main` requires it, so the pull
-  request cannot be merged until then.
+```bash
+.github/scripts/migration-gate.sh pr <base sha> <pull request number>
+```
 
-It runs `.github/scripts/migration-gate.sh`, which also prints the exact command for each
-changed file.
+It fails until the description acknowledges every changed database file, and prints the exact
+command that applies each one. It needs `gh`, signed in. Nothing enforces it: `main` is not
+protected, so a pull request can be merged, or a commit pushed, without it.
 
-**No gate runs before a deploy by hand.** The Deploy workflow, which checked every database
-change since the last deploy before uploading anything, was removed (2026-11-21). The owner
-deploys each game by hand, from their own machine, with `npm run deploy` in the game's folder,
-which does not look at the database: the pull request check is the only one.
+**No gate runs before a deploy by hand.** The owner deploys each game by hand, from their own
+machine, with `npm run deploy` in the game's folder, which does not look at the database.
 
 The zizd pipelines (`.zazzle/zizd/README.md`) bring that gate back: their deploy step runs
 `migration-gate.sh deploy` for its own game and deploys nothing while a change to that game's
@@ -96,7 +96,7 @@ Only do this when the owner has asked for the change to go live. Follow every st
    gh pr edit <number> --body-file /tmp/pr-body.md
    ```
 
-   The "Database migration" check runs again and passes.
+   Then run `.github/scripts/migration-gate.sh pr <base sha> <number>` from the repository root: it passes.
 6. **Merge.** Merging to `main` deploys nothing. The game goes live when it is deployed from
    the owner's machine with `npm run deploy` in its folder.
 

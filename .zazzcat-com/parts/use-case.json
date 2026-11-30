@@ -123,7 +123,7 @@
         {
           "atStep": "merge",
           "condition": "The change touches a game's worker/schema.sql or worker/migrations/.",
-          "outcome": "The migration is applied to production by hand and acknowledged in the pull request's description before the merge (Migrate a game's database). No check enforces it any more: the GitHub workflow that ran the migration gate on pull requests was removed.",
+          "outcome": "The migration is applied to production by hand and acknowledged in the pull request's description, and the agent runs migration-gate.sh pr, before the merge (Migrate a game's database). Nothing enforces it: no workflow runs and main is not protected, by the owner's choice.",
           "sources": [
             {
               "path": "docs/database-migrations.md",
@@ -158,7 +158,7 @@
           ]
         }
       ],
-      "details": "The zizd pipelines in `.zazzle/zizd/` are meant to take over the deploy step, gated by the migration gate, but they are not registered yet. Whether pull requests should be checked again, now that `main` is unprotected and the workflows are gone, is [an open decision](.github#decisions/pull-request-checks)."
+      "details": "The zizd pipelines in `.zazzle/zizd/` are meant to take over the deploy step, gated by the migration gate, but they are not registered yet. No GitHub workflow checks pull requests, by the owner's choice ([decision](.github#decisions/pull-request-checks))."
     }
   ],
   "relatedViews": [
