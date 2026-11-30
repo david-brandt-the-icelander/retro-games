@@ -1,302 +1,196 @@
 {
   "$schema": "../../../../../Meta/Agents/Skills/describe-class-diagram/schema.json",
   "kind": "class",
-  "title": "Lundey engine classes",
+  "title": "Gobble Gobble engine classes",
   "folder": "games/lundey/src/engine",
-  "description": "The Game and its generator, with the data the Game holds and the types the page reads from it. Private members are left out.",
+  "description": "The Game, its generator and the Recorder, with the data the Game holds and the types the page, the Worker and the tests read from it. Private members are left out.",
   "sources": [
-    {
-      "path": "games/lundey/src/engine/game.ts",
-      "symbol": "Game"
-    },
-    {
-      "path": "games/lundey/src/engine/rng.ts",
-      "symbol": "Rng"
-    },
-    {
-      "path": "games/lundey/src/engine/maze.ts",
-      "symbol": "Maze"
-    },
-    {
-      "path": "games/lundey/src/engine/rules.ts",
-      "symbol": "HunterKind"
-    }
+    { "path": "games/lundey/src/engine/game.ts", "symbol": "Game" },
+    { "path": "games/lundey/src/engine/rng.ts", "symbol": "Rng" },
+    { "path": "games/lundey/src/engine/replay.ts", "symbol": "Recorder" },
+    { "path": "games/lundey/src/engine/rules.ts", "symbol": "LevelTable" }
   ],
   "types": [
     {
       "id": "engine.Game",
       "name": "Game",
       "kind": "class",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
+      "sources": ["games/lundey/src/engine/game.ts"],
       "members": [
         "phase: Phase",
         "paused: boolean",
         "demo: boolean",
+        "nextSeed: number",
+        "rng: Rng",
         "frame: number",
+        "timer: number",
         "score: number",
         "best: number",
         "lives: number",
         "level: number",
-        "maze: Maze",
-        "eels: Uint8Array",
-        "feathers: Uint8Array",
-        "eelsLeft: number",
+        "extraGiven: boolean",
+        "food: Uint8Array",
+        "foodLeft: number",
         "eaten: number",
         "puffin: Puffin",
         "hunters: Hunter[]",
-        "mob: number",
+        "moodIndex: number",
+        "moodClock: number",
+        "fright: number",
         "chain: number",
-        "treat: { tile: number; steps: number } | null",
+        "sharedCount: number",
+        "rushOn: boolean",
+        "hungry: number",
+        "treat: { kind: Treat; steps: number } | null",
+        "treatsShown: number",
         "popups: Popup[]",
-        "timer: number",
-        "clean: boolean",
+        "interlude: number",
         "constructor(seed: number)",
         "takeEvents(): GameEvent[]",
-        "newGame(demo = false): void",
-        "step(input: Input): void"
+        "newGame(demo = false, seed = nextSeed): void",
+        "get table(): LevelTable",
+        "get scattering(): boolean",
+        "get rush(): number",
+        "get flashing(): boolean",
+        "step(input: Input): void",
+        "target(h: Hunter): { col: number; row: number }"
       ]
     },
     {
       "id": "engine.Rng",
       "name": "Rng",
       "kind": "class",
-      "sources": [
-        "games/lundey/src/engine/rng.ts"
-      ],
-      "members": [
-        "constructor(seed: number)",
-        "next(): number",
-        "int(n: number): number",
-        "chance(p: number): boolean",
-        "pick<T>(xs: T[]): T"
-      ]
+      "sources": ["games/lundey/src/engine/rng.ts"],
+      "members": ["constructor(seed: number)", "next(): number", "int(n: number): number"]
     },
     {
-      "id": "engine.Maze",
-      "name": "Maze",
+      "id": "engine.Recorder",
+      "name": "Recorder",
+      "kind": "class",
+      "sources": ["games/lundey/src/engine/replay.ts"],
+      "members": ["runs: number[]", "steps: number", "push(input: Input): void"]
+    },
+    {
+      "id": "engine.ReplayResult",
+      "name": "ReplayResult",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/maze.ts"
-      ],
-      "members": [
-        "seed: number",
-        "tiles: Uint8Array",
-        "eels: number[]",
-        "feathers: number[]",
-        "tunnelRow: number"
-      ]
+      "sources": ["games/lundey/src/engine/replay.ts"],
+      "members": ["score: number", "level: number", "steps: number"]
     },
     {
       "id": "engine.Input",
       "name": "Input",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "dir: Dir | -1",
-        "start: boolean",
-        "pause: boolean"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["dir: Dir | -1", "start: boolean", "pause: boolean"]
     },
     {
       "id": "engine.Mover",
       "name": "Mover",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "tile: number",
-        "dir: Dir",
-        "off: number"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["x: number", "y: number", "dir: Dir", "bank: number"]
     },
     {
       "id": "engine.Puffin",
       "name": "Puffin",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "want: Dir | -1",
-        "moving: boolean"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["want: Dir | -1", "stall: number", "moving: boolean"]
     },
     {
       "id": "engine.Hunter",
       "name": "Hunter",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "kind: HunterKind",
-        "state: HunterState",
-        "wait: number",
-        "hunting: boolean",
-        "mood: number",
-        "dive: number",
-        "diveRest: number"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["kind: HunterKind", "state: HunterState", "scared: boolean", "eels: number"]
     },
     {
       "id": "engine.Popup",
       "name": "Popup",
       "kind": "interface",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["kind: rout | treat", "x: number", "y: number", "points: number", "steps: number"]
+    },
+    {
+      "id": "engine.LevelTable",
+      "name": "LevelTable",
+      "kind": "interface",
+      "sources": ["games/lundey/src/engine/rules.ts"],
       "members": [
-        "x: number",
-        "y: number",
-        "points: number",
-        "steps: number"
+        "puffin: number",
+        "puffinFright: number",
+        "hunter: number",
+        "hunterTunnel: number",
+        "hunterFright: number",
+        "rush1Eels: number",
+        "rush1: number",
+        "rush2Eels: number",
+        "rush2: number",
+        "frightSeconds: number",
+        "flashes: number"
       ]
     },
     {
       "id": "engine.Phase",
       "name": "Phase",
       "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "attract | ready | play | caught | cleared | over"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["attract | ready | play | rout | caught | dying | cleared | interlude | over"]
     },
     {
       "id": "engine.HunterState",
       "name": "HunterState",
       "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "den | leaving | out | mobbed | routed"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["den | leaving | out | routed | entering"]
     },
     {
       "id": "engine.GameEvent",
       "name": "GameEvent",
       "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/game.ts"
-      ],
-      "members": [
-        "start | ready | eel | feather | rout | mobEnd | dive | treatShown | treat | extra | caught | clear | over | pause"
-      ]
+      "sources": ["games/lundey/src/engine/game.ts"],
+      "members": ["start | ready | eel | feather | rout | frightEnd | treatShown | treat | extra | caught | fall | clear | interlude | over | pause | resume"]
     },
     {
       "id": "engine.HunterKind",
       "name": "HunterKind",
       "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/rules.ts"
-      ],
-      "members": [
-        "fox | mink | skua | raven"
-      ]
+      "sources": ["games/lundey/src/engine/rules.ts"],
+      "members": ["0 | 1 | 2 | 3: FOX, MINK, SKUA, RAVEN"]
+    },
+    {
+      "id": "engine.Treat",
+      "name": "Treat",
+      "kind": "type",
+      "sources": ["games/lundey/src/engine/rules.ts"],
+      "members": ["herring | crab | mussel | starfish | urchin | lobster | pearl | egg"]
     },
     {
       "id": "engine.Dir",
       "name": "Dir",
       "kind": "type",
-      "sources": [
-        "games/lundey/src/engine/rules.ts"
-      ],
-      "members": [
-        "0 | 1 | 2 | 3: up, right, down, left"
-      ]
+      "sources": ["games/lundey/src/engine/rules.ts"],
+      "members": ["0 | 1 | 2 | 3: UP, LEFT, DOWN, RIGHT, also the order of preference on a tie"]
     }
   ],
   "relationships": [
-    {
-      "from": "engine.Game",
-      "to": "engine.Rng",
-      "kind": "depends-on",
-      "description": "Each game's burrows and every random choice in play."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Maze",
-      "kind": "depends-on",
-      "description": "The current level's burrow."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Input",
-      "kind": "depends-on",
-      "description": "step() takes one step's Input."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Puffin",
-      "kind": "depends-on",
-      "description": "The player's puffin."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Hunter",
-      "kind": "depends-on",
-      "description": "The four hunters, made afresh for each burrow and each life."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Popup",
-      "kind": "depends-on",
-      "description": "Points rising from where they were scored."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.Phase",
-      "kind": "depends-on",
-      "description": "Its phase."
-    },
-    {
-      "from": "engine.Game",
-      "to": "engine.GameEvent",
-      "kind": "depends-on",
-      "description": "What happened in a step, for the page's sounds."
-    },
-    {
-      "from": "engine.Puffin",
-      "to": "engine.Mover",
-      "kind": "inherits",
-      "description": "A mover that remembers where it was last pointed."
-    },
-    {
-      "from": "engine.Hunter",
-      "to": "engine.Mover",
-      "kind": "inherits",
-      "description": "A mover with a kind, a state and its timers."
-    },
-    {
-      "from": "engine.Hunter",
-      "to": "engine.HunterState",
-      "kind": "depends-on",
-      "description": "Where it is in its round: den, leaving, out, mobbed or routed."
-    },
-    {
-      "from": "engine.Hunter",
-      "to": "engine.HunterKind",
-      "kind": "depends-on",
-      "description": "Which of the four it is."
-    },
-    {
-      "from": "engine.Mover",
-      "to": "engine.Dir",
-      "kind": "depends-on",
-      "description": "The way it faces."
-    },
-    {
-      "from": "engine.Input",
-      "to": "engine.Dir",
-      "kind": "depends-on",
-      "description": "The way the player last pointed."
-    }
+    { "from": "engine.Game", "to": "engine.Rng", "kind": "depends-on", "description": "A new Rng for each game, from its seed: a mobbed hunter's ways and how long a treat stays." },
+    { "from": "engine.Game", "to": "engine.Input", "kind": "depends-on", "description": "step() takes one step's Input." },
+    { "from": "engine.Game", "to": "engine.Puffin", "kind": "depends-on", "description": "The player's puffin." },
+    { "from": "engine.Game", "to": "engine.Hunter", "kind": "depends-on", "description": "The four hunters, made afresh for each level and each puffin." },
+    { "from": "engine.Game", "to": "engine.Popup", "kind": "depends-on", "description": "Points shown where they were won." },
+    { "from": "engine.Game", "to": "engine.LevelTable", "kind": "depends-on", "description": "The level's speeds, rush and mobbing time (Game.table)." },
+    { "from": "engine.Game", "to": "engine.Phase", "kind": "depends-on", "description": "Its phase." },
+    { "from": "engine.Game", "to": "engine.GameEvent", "kind": "depends-on", "description": "What happened in a step, for the page's sounds." },
+    { "from": "engine.Game", "to": "engine.Treat", "kind": "depends-on", "description": "The treat on show, if any." },
+    { "from": "engine.Recorder", "to": "engine.Input", "kind": "depends-on", "description": "push() packs one step's Input into five bits and adds it to the runs." },
+    { "from": "engine.ReplayResult", "to": "engine.Game", "kind": "depends-on", "description": "replay() plays a Game from the seed and the runs and returns its score, level and steps." },
+    { "from": "engine.Puffin", "to": "engine.Mover", "kind": "inherits", "description": "A mover that remembers a way it could not take yet." },
+    { "from": "engine.Hunter", "to": "engine.Mover", "kind": "inherits", "description": "A mover with a kind, a state, whether it is mobbed and its den count." },
+    { "from": "engine.Hunter", "to": "engine.HunterState", "kind": "depends-on", "description": "Where it is in its round." },
+    { "from": "engine.Hunter", "to": "engine.HunterKind", "kind": "depends-on", "description": "Which of the four it is." },
+    { "from": "engine.Mover", "to": "engine.Dir", "kind": "depends-on", "description": "The way it faces." },
+    { "from": "engine.Input", "to": "engine.Dir", "kind": "depends-on", "description": "The way the player pointed this step." }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "../../../Meta/Agents/Knowledge/schemas/blockers.schema.json",
   "kind": "blockers",
-  "title": "Lundey blockers",
+  "title": "Gobble Gobble blockers",
   "folder": "games/lundey",
   "entities": [
     {
@@ -9,60 +9,54 @@
       "title": "Nobody can play yet",
       "summary": "The game has not been deployed, so no player can reach it.",
       "blocked": [
-        {
-          "path": "games/lundey/.dev/user-journey.json",
-          "entityId": "a-run-at-the-best",
-          "description": "No player can reach the game."
-        },
-        {
-          "path": "games/lundey/.dev/delivery.json",
-          "entityId": "production",
-          "description": "The first deploy."
-        }
+        { "path": "games/lundey/.dev/user-journey.json", "entityId": "climb-the-table", "description": "No player can reach the game." },
+        { "path": "games/lundey/.dev/user-journey.json", "entityId": "read-the-table", "description": "No one can read the table." },
+        { "path": "games/lundey/.dev/delivery.json", "entityId": "production", "description": "The first deploy." }
       ],
-      "cause": "The Worker has not been deployed: deploying is the owner's. The game's card is added to icelander.net/games in a pull request to the icelander.net repository that is not merged. The role it asks for, games:play, is one the login service already knows and every player holds.",
-      "unblockWhen": "The owner runs npm run deploy in games/lundey, and the icelander.net pull request with the card is merged and the site deployed.",
+      "cause": "The Worker has not been deployed: deploying is the owner's. It is not to be deployed before its database exists (score-database). The game's card on icelander.net's games page is the icelander.net repository's business; the role it asks for, games:play, is one the login service already knows and every player holds.",
+      "unblockWhen": "The database is created and seeded, the owner runs npm run deploy in games/lundey, and the game's card on icelander.net is live.",
       "canUnblock": "Owner",
       "since": "2026-11-27",
-      "details": "The icelander.net repository was not read from here: the state of its pull request is recorded as the coding agent reported it on 2026-11-27. The open decision stands-in-for-request may change whether it is published and where the card goes.",
+      "details": "The icelander.net repository was not read from here. Whether to publish was the open decision stands-in-for-request until 2026-11-30, when the owner's request answered it.",
       "evidenceStatus": "documented",
       "sources": [
-        {
-          "path": "games/lundey/README.md",
-          "symbol": "Lundey"
-        },
-        {
-          "path": "games/lundey/worker/config.ts",
-          "symbol": "ROLE"
-        },
-        {
-          "path": "games/lundey/package.json",
-          "symbol": "scripts.deploy"
-        }
+        { "path": "games/lundey/README.md", "symbol": "Gobble Gobble" },
+        { "path": "games/lundey/worker/config.ts", "symbol": "ROLE" },
+        { "path": "games/lundey/package.json", "symbol": "scripts.deploy" }
       ],
       "relationships": [
-        {
-          "relation": "relates-to",
-          "path": "games/lundey/.dev/decisions.json",
-          "entityId": "stands-in-for-request"
-        },
-        {
-          "relation": "relates-to",
-          "path": "games/lundey/.dev/runbooks.json",
-          "entityId": "first-publish"
-        }
+        { "relation": "depends-on", "path": "games/lundey/.dev/blockers.json", "entityId": "score-database" },
+        { "relation": "relates-to", "path": "games/lundey/.dev/runbooks.json", "entityId": "first-publish" }
+      ]
+    },
+    {
+      "id": "score-database",
+      "title": "The score database has not been created",
+      "summary": "wrangler.jsonc names the D1 database gobble-gobble-scores but has no database_id: the database does not exist yet. The README asks for it to be created, its id put in and its tables made before the first deploy; until then there is nowhere to keep seeds and scores.",
+      "blocked": [
+        { "path": "games/lundey/.dev/delivery.json", "entityId": "production", "description": "The first deploy waits for the database, as the README says." },
+        { "path": "games/lundey/worker/.dev/capability.json", "entityId": "high-score-table", "description": "Nowhere to keep seeds and scores." }
+      ],
+      "cause": "Creating a D1 database needs the icelander.net Cloudflare account, which only the owner uses. The code, the schema and the first rows are ready.",
+      "unblockWhen": "The owner runs the create-score-table runbook: wrangler d1 create, the database_id into wrangler.jsonc (committed through a pull request), then worker/schema.sql and worker/migrations/0002-first-rows.sql applied to the remote database.",
+      "canUnblock": "Owner",
+      "since": "2026-11-30",
+      "evidenceStatus": "source-verified",
+      "sources": [
+        { "path": "games/lundey/wrangler.jsonc", "symbol": "d1_databases" },
+        { "path": "games/lundey/README.md", "symbol": "High scores" },
+        { "path": "docs/database-migrations.md", "symbol": "Gobble Gobble" }
+      ],
+      "relationships": [
+        { "relation": "relates-to", "path": "games/lundey/.dev/runbooks.json", "entityId": "create-score-table" }
       ]
     },
     {
       "id": "zizd-not-registered",
       "title": "The lundey pipeline is not in the orchestrator",
-      "summary": "Lundey's zizd pipeline is written down in .zazzle/zizd/README.md, but nothing runs it until its file is added to the orchestrator.",
+      "summary": "The game's zizd pipeline is written down in .zazzle/zizd/README.md, but nothing runs it until its file is added to the orchestrator.",
       "blocked": [
-        {
-          "path": "games/lundey/.dev/pipeline.json",
-          "entityId": "zizd",
-          "description": "Building and deploying Lundey through zizd."
-        }
+        { "path": "games/lundey/.dev/pipeline.json", "entityId": "zizd", "description": "Building and deploying Gobble Gobble through zizd." }
       ],
       "cause": "Pipeline files live in the orchestrator (continuous_integration_and_delivery), which is another repository; .zazzle/zizd/README.md holds only the copy that goes there.",
       "unblockWhen": "The owner adds david-brandt-the-icelander/retro-games:lundey to the orchestrator, with the pipeline file the README gives.",
@@ -70,14 +64,8 @@
       "since": "2026-11-27",
       "evidenceStatus": "documented",
       "sources": [
-        {
-          "path": ".zazzle/zizd/README.md",
-          "symbol": "lundey"
-        },
-        {
-          "path": ".zazzle/zizd/README.md",
-          "symbol": "The pipeline files"
-        }
+        { "path": ".zazzle/zizd/README.md", "symbol": "lundey" },
+        { "path": ".zazzle/zizd/README.md", "symbol": "The pipeline files" }
       ]
     }
   ]

@@ -1,0 +1,52 @@
+/* Gobble Gobble's page: the 224×288 screen scaled up crisply (the script picks the size), with a cross of touch
+   buttons below it on phones and tablets. */
+:root { --btn: #14202e; --btn-hot: #ffd84a; --fg: #fff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000008; color: var(--fg); }
+body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 16px env(safe-area-inset-bottom); overflow: hidden;
+  font: bold 14px/1 ui-monospace, Menlo, Consolas, monospace;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+canvas#screen {
+  display: block; width: 224px; height: 288px; max-width: 100%;
+  image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none;
+  outline: 2px solid #10203a;
+}
+#pad { display: flex; flex-direction: column; gap: 8px; width: min(100%, 420px); }
+#pad .row { display: flex; gap: 8px; justify-content: center; align-items: center; }
+#pad button {
+  min-height: 44px; font: inherit; color: var(--fg); background: var(--btn);
+  border: 1px solid #2c4a68; border-radius: 6px; touch-action: none; cursor: pointer;
+}
+#pad button:active { background: var(--btn-hot); color: #000; }
+#pad .cross { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 44px); gap: 6px; width: min(100%, 240px); align-self: center; font-size: 18px; }
+#pad .cross .up { grid-area: 1 / 2; }
+#pad .cross .left { grid-area: 2 / 1; }
+#pad .cross .start, #pad .cross .pause { grid-area: 2 / 2; font-size: 12px; }
+#pad .cross .start { background: #6a2a0c; border-color: #ff8a24; }
+#pad .cross .right { grid-area: 2 / 3; }
+#pad .cross .down { grid-area: 3 / 2; }
+#pad .small button, #pad .small a { min-height: 32px; padding: 0 12px; font-size: 12px; font-weight: normal; color: #9fc3dc; background: none; border: 1px solid #2c4a68; border-radius: 6px; }
+#pad .small a { display: inline-flex; align-items: center; text-decoration: none; }
+#pad .small a:hover, #pad .small a:focus-visible { color: #fff; }
+body[data-phase="playing"] #pad .start { display: none; }
+body[data-phase="attract"] #pad .pause, body[data-phase="entry"] #pad .pause { display: none; }
+body[data-phase="entry"] #pad .start::after { content: ""; }
+
+/* Keyboard-and-mouse devices use the keys: no touch buttons, just the sound toggle and the table. */
+@media (hover: hover) and (pointer: fine) {
+  #pad .cross { display: none; }
+}
+
+/* Phones on their side: buttons beside the screen. */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  body { flex-direction: row; gap: 16px; padding: 8px 16px; }
+  #pad { width: 240px; }
+}
+/* The site's footer links, the same on every icelander.net page, always under the game. */
+.site-links { color: #6f8aa3; font: 13px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: normal; text-align: center; }
+.site-links a { color: #a9c3da; text-underline-offset: .15em; }
+.site-links a:hover, .site-links a:focus-visible { color: #fff; }
+.noscript { font: 16px/1.5 system-ui, sans-serif; text-align: center; }

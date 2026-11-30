@@ -5,88 +5,49 @@
   "folder": "games/lundey/src/engine",
   "entities": [
     {
-      "id": "burrows",
-      "title": "Burrows",
-      "summary": "Whatever the seed, a burrow the game can be played on, checked over 300 seeds.",
+      "id": "burrow",
+      "title": "The burrow",
+      "summary": "The fixed burrow is the right size, mirrored, joined up, one tile wide, with no dead ends and two tunnels.",
       "subject": [
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
-          "entityId": "seeded-burrows"
+          "entityId": "fixed-burrow"
         }
       ],
       "criteria": [
-        "The same seed digs the same burrow, and different seeds dig different ones",
-        "Every burrow is a mirror image of itself, left to right",
-        "Every tunnel can be reached from where the puffin starts, and none is a dead end",
-        "The den is three tiles shut in by turf with one door above it, which the puffin cannot get through",
-        "One tunnel runs off both sides of the island and comes back on the other; the rest of the edge is turf",
-        "Tunnels are one tile wide",
-        "Four feathers, one in each quarter, and a sand eel on every other tunnel tile but the puffin's own"
+        "28 × 31 tiles, each row its own mirror image",
+        "Four feathers and between 240 and 280 eels",
+        "Two rows are tunnels at both ends",
+        "Every open tile has at least two ways out and all are joined, through the tunnels too",
+        "No open 2 × 2 square: every passage is one tile wide"
       ],
       "checks": [
         {
           "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "the same seed digs the same burrow, and different seeds dig different ones",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "every burrow is a mirror image of itself, left to right",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "every tunnel can be reached from where the puffin starts, and none is a dead end",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "the den is three tiles shut in by turf, with one door up to the tunnel above it",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "one tunnel runs off both sides of the island, and the rest of the edge is turf",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "tunnels are one tile wide: no four tunnel tiles make a square",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "four feathers, one in each quarter, and a sand eel on every other tunnel tile but the puffin's own",
+          "path": "games/lundey/test/game.test.ts",
+          "symbol": "the burrow: 28 × 31, mirrored, every open tile joined to the rest, no dead ends, two tunnels",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "Seeds other than the 300 the test makes.",
-        "Whether a burrow is fair or pleasant to play: nobody has judged that (games/lundey/.dev/limitations.json, not-play-tested)."
+        "Whether the burrow is fair or pleasant to play: nobody has judged that (games/lundey/.dev/limitations.json, not-play-tested)."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
         {
-          "path": "games/lundey/test/maze.test.ts",
-          "symbol": "SEEDS"
+          "path": "games/lundey/test/game.test.ts",
+          "symbol": "the burrow: 28 × 31, mirrored, every open tile joined to the rest, no dead ends, two tunnels"
         },
         {
           "path": "games/lundey/src/engine/maze.ts",
-          "symbol": "buildMaze"
+          "symbol": "LAYOUT"
         }
       ]
     },
     {
       "id": "puffin-and-phases",
       "title": "The puffin, the phases and the same game twice",
-      "summary": "A game waits, counts in and plays; the puffin moves as pointed; pause stops everything; a seed and its controls replay exactly.",
+      "summary": "A game waits, plays its start tune and begins; the puffin moves at its speed, cuts corners and wraps through tunnels; pause holds everything; a seed and its controls play out the same.",
       "subject": [
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
@@ -101,53 +62,54 @@
         }
       ],
       "criteria": [
-        "A game waits on the title screen, counts in, and then plays, with the fox out and the others in the den",
-        "The puffin stands until it is pointed somewhere, then runs a tile every ten steps and eats what it finds",
-        "It turns where the player last pointed as soon as there is a tunnel that way, turns round on the spot between tiles, and stops at turf",
-        "The tunnel off one side of the island comes back on the other",
-        "The same seed and the same controls give the same game; another seed gives another burrow",
-        "Pause stops everything, the frame count included, until it is pressed again"
+        "A game waits in attract until start, counts in for FIRST_READY_STEPS with a start event, then emits ready and plays",
+        "On level 1 the puffin covers 60 pixels a second and loses a step for each eel, scoring 10 each",
+        "A turn asked three pixels early is taken, and the puffin is on the new passage's middle line within three steps",
+        "Pointing into turf is kept and does nothing; running into turf stops at the tile's middle",
+        "Off one side of a tunnel row and back on the other; hunters slow to 40% in a tunnel on level 1",
+        "Pause holds every hunter still until it is pressed again",
+        "The same seed and the same controls give the same trace of score, puffin, hunters and terns' time"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "a game waits on the title screen, counts in, and then plays",
+          "symbol": "a game waits on the title screen, plays its start tune, and then play begins",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the puffin stands until it is pointed somewhere, then runs a tile every ten steps and eats what it finds",
+          "symbol": "the puffin runs at 80% on level 1 (60 pixels a second) and stops a step for each eel",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "it turns where the player last pointed as soon as there is a tunnel that way, and stops at turf",
+          "symbol": "the puffin turns early or late at a corner, cutting it, and never walks into turf",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the tunnel off one side of the island comes back on the other",
+          "symbol": "the tunnels: off one side and back on the other; hunters slow to 40% in them on level 1",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the same seed and the same controls give the same game",
+          "symbol": "pause holds everything still",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "pause stops everything until it is pressed again",
+          "symbol": "the same seed and controls always give the same game",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "That a start press on the game-over screen is ignored for its first 45 steps."
+        "The puffin's three-step stall after a feather, and its speed on later levels and while the terns mob, beyond the numbers in the level table."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -157,59 +119,85 @@
         },
         {
           "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.step"
+          "symbol": "Game.puffinPixel"
         }
       ]
     },
     {
       "id": "hunters",
       "title": "The hunters",
-      "summary": "Hunters keep to the tunnels and leave the den in turn; the mink, the fox and the raven each hunt in their own way.",
+      "summary": "Each hunter aims its own way; ways are chosen by the rule and the tie order; scatter and hunt take turns; the den lets hunters out by count and by patience; the fox rushes.",
       "subject": [
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
           "entityId": "four-hunters"
         },
         {
+          "path": "games/lundey/src/engine/.dev/feature.json",
+          "entityId": "scatter-and-hunt"
+        },
+        {
+          "path": "games/lundey/src/engine/.dev/feature.json",
+          "entityId": "the-den"
+        },
+        {
+          "path": "games/lundey/src/engine/.dev/feature.json",
+          "entityId": "harder-levels"
+        },
+        {
           "path": "games/lundey/src/engine/.dev/Hunter.state-diagram.json"
         }
       ],
       "criteria": [
-        "Hunters stay on tiles they may walk, leave the den in the order fox, mink, skua, raven, and never turn back on their own",
-        "The mink takes the shortest way to the puffin and catches one that stands still, in the time its speed allows",
-        "The fox follows the puffin's trail round the den where the mink, from the same tile, takes the short way",
-        "The raven dives when it sees the puffin down a straight tunnel, and is faster by the dive's bonus"
+        "Hunting, the fox aims at the puffin, the mink four tiles ahead (and four left when the puffin faces up), the skua the doubled point from the fox, the raven at the puffin when far and its corner when within eight tiles; scattering, each aims at its corner",
+        "At a tile's middle a hunter takes the open way nearest its target, never back",
+        "The level-1, level-2 and level-5 spans are as documented, and every hunter out turns round when the span changes",
+        "On level 1 the mink leaves at once, the skua at 30 eels, and the next hunter leaves after four seconds without eating",
+        "A hunter leaving the den is out within three seconds, at or above the door",
+        "The fox's speed rises at the level's two rush points and falls back while its rush waits"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "hunters keep to the tunnels, leave the den in turn, and never turn back on their own",
+          "symbol": "each hunter aims in its own way",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the mink takes the shortest way to the puffin and catches one that stands still",
+          "symbol": "at a tile's middle a hunter never turns back and picks the open way nearest its target, up before left before down before right",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the fox follows the puffin's scent where the mink takes the shortest way",
+          "symbol": "scatter and hunt take turns on the level-1 clock, and every hunter out turns round at each change",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the raven wanders until it sees the puffin down a straight tunnel, then dives, faster",
+          "symbol": "the den lets the mink out at once, the skua after 30 eels and the raven after 60 on level 1",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/game.test.ts",
+          "symbol": "leaving the den: to the door, up and out to the left",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/game.test.ts",
+          "symbol": "the fox rushes when the eels run low, but waits after a puffin is lost until the raven is out",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "The skua's way to the puffin's next meal has no test of its own.",
-        "Hunting and prowling in turn, and how long each lasts.",
-        "The raven's rest between dives, and that a scent older than eight seconds is not followed."
+        "The tie order itself (the test has only one nearest way).",
+        "The raven leaving at 60 eels, and the shared count after a lost puffin beyond its starting at 0.",
+        "That the rush comes back when the raven leaves the den."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -219,14 +207,14 @@
         },
         {
           "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.choose"
+          "symbol": "Game.target"
         }
       ]
     },
     {
       "id": "feathers",
       "title": "Feathers and routs",
-      "summary": "A feather mobs the hunters that are out; the puffin routs the ones it touches; they go home, rest and come back; the terns leave.",
+      "summary": "A feather scores, turns the hunters round and mobs them for the level's time; routs score 200, 400, 800, 1600; routed hunters go home and come out.",
       "subject": [
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
@@ -237,35 +225,28 @@
         }
       ],
       "criteria": [
-        "A feather mobs the hunters out in the tunnels and leaves one in the den alone",
-        "Touching mobbed hunters routs them, for 250 and then 500, without costing a puffin",
-        "A routed hunter reaches the middle of the den, rests, and comes out again",
-        "When the terns' time runs out, mobbed hunters are out again",
-        "A mobbed hunter gets farther from the puffin"
+        "A feather scores 50, turns a hunter out round and mobs it for between 5 and 6 seconds on level 1",
+        "Routing four mobbed hunters in turn scores 200, 400, 800 and 1600, each with a rout phase of ROUT_PAUSE_STEPS",
+        "Routed hunters are no longer routed ten seconds later",
+        "The level table's mobbing times and speeds are as documented"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "a feather brings the terns: hunters out in the tunnels turn tail, and the puffin routs the ones it touches",
+          "symbol": "a feather: 50 points, the hunters turn round and are mobbed for 6 s on level 1, then 200, 400, 800, 1600 for routing them",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "when the terns leave, mobbed hunters hunt again",
-          "command": "npm test"
-        },
-        {
-          "type": "automated",
-          "path": "games/lundey/test/game.test.ts",
-          "symbol": "a mobbed hunter runs away from the puffin",
+          "symbol": "mobbing gets shorter: 6, 5, 4, 3, 2 s, and none at all from level 17 (17 and 19 on)",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "The third and fourth rout under one feather (750 and 1,000).",
-        "A second feather while the terns are still out."
+        "A mobbed hunter's random wandering, and the flashes before the terns leave.",
+        "A second feather while the terns are out."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -281,8 +262,8 @@
     },
     {
       "id": "lives-and-levels",
-      "title": "Lives, burrows, scoring and the demo",
-      "summary": "A caught puffin costs a life and three end the game; a cleared burrow brings a bonus and a new, harder burrow; an extra puffin comes at 4,000; the demo plays itself.",
+      "title": "Lives, treats, levels, interludes and the demo",
+      "summary": "A caught puffin falls and costs a life, the last ends the game; treats come at 70 and 170; an extra puffin once at 10,000; a cleared level flashes, an interlude follows level 2; the demo plays itself and scores nothing.",
       "subject": [
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
@@ -290,7 +271,7 @@
         },
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
-          "entityId": "harder-burrows"
+          "entityId": "interludes"
         },
         {
           "path": "games/lundey/src/engine/.dev/feature.json",
@@ -301,42 +282,48 @@
         }
       ],
       "criteria": [
-        "A caught puffin costs a life, the eels stay eaten, and the third ends the game, which then returns to the title screen with the best score raised",
-        "Eating every eel clears the burrow: two treats were shown, the score is the eels, feathers and treats and the clean bonus, and a different burrow follows as level 2",
-        "On level 2 hunters are faster, the terns stay less long, prowls are shorter and the raven waits less",
-        "An extra puffin comes at 4,000 points, and never more than five are held",
-        "A demo plays by itself to its end, leaves the best score alone, and gives way to a real game on a start press"
+        "A hunter stepping onto the puffin's tile catches it; after the caught and dying phases a life is gone, everyone is back at their starts and the shared den count runs",
+        "Losing the last puffin ends the game with an over event",
+        "The 70th thing eaten brings the level's treat (a herring on level 1)",
+        "An extra puffin comes at 10,000 points, and only once",
+        "Clearing a level gives a cleared phase, then the next level; after level 2 an interlude (scene 0), then level 3 with a full burrow",
+        "A demo plays itself back to attract, scoring nothing"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "a caught puffin costs a life; the eels stay eaten; three and the game is over",
+          "symbol": "a hunter on the puffin's tile catches it; the puffin falls, a life goes, everyone starts again",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "eating every eel clears the burrow: a bonus for a clean run, then a new burrow, harder",
+          "symbol": "the last puffin caught ends the game",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "an extra puffin at 4000 points, and never more than five",
+          "symbol": "treats come at 70 and 170 eels, and an extra puffin once at 10,000",
           "command": "npm test"
         },
         {
           "type": "automated",
           "path": "games/lundey/test/game.test.ts",
-          "symbol": "the demo plays by itself, scores nothing towards the best, and gives way to a real game",
+          "symbol": "clearing the burrow flashes it, plays the interlude after level 2, and the next level starts",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/game.test.ts",
+          "symbol": "the demo plays by itself, scores nothing and returns to the title when caught",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "The later extra puffins, every 8,000 points.",
-        "Treats beyond the first burrow's herring, and that a treat goes away after ten seconds.",
-        "The burrow-clearing test shuts the hunters in the den, so it does not show that a burrow can be cleared with them out."
+        "Treat points beyond the herring, and that a treat goes after 9 to 10 seconds.",
+        "The interludes after levels 5, 9, 13 and 17."
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -346,11 +333,67 @@
         },
         {
           "path": "games/lundey/src/engine/game.ts",
-          "symbol": "Game.puffinArrives"
+          "symbol": "Game.afterFall"
+        }
+      ]
+    },
+    {
+      "id": "replay",
+      "title": "Recording and replay",
+      "summary": "Controls pack into five bits and back and repeat as runs; a recorded game replays to the same score and level; recordings that do not play exactly one whole game are refused.",
+      "subject": [
+        {
+          "path": "games/lundey/src/engine/.dev/feature.json",
+          "entityId": "same-seed-same-game"
         },
         {
-          "path": "games/lundey/src/engine/autopilot.ts",
-          "symbol": "autopilot"
+          "path": "games/lundey/src/engine/.dev/operation.json",
+          "entityId": "replay"
+        },
+        {
+          "path": "games/lundey/src/engine/.dev/operation.json",
+          "entityId": "record"
+        }
+      ],
+      "criteria": [
+        "Every valid five-bit value survives fromBits then toBits; repeated inputs are counted in one run",
+        "Six games played by the autopilot from different seeds, after a demo and time on the title screen, replay to the same score, level and steps",
+        "A replay is refused one step short, with a step left over, without a start on its first step, empty, not an array, with a count that is not whole, with an unknown button or way, or longer than MAX_STEPS",
+        "Another seed does not reach the same game"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "games/lundey/test/replay.test.ts",
+          "symbol": "controls pack into bits and back, and repeat as runs",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/replay.test.ts",
+          "symbol": "a replay from the seed and the controls reaches the same score and level",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/replay.test.ts",
+          "symbol": "a replay is refused unless the controls play exactly one whole game",
+          "command": "npm test"
+        }
+      ],
+      "notChecked": [
+        "A recording made by the real page in a browser: the tests record games the way main.ts does (test/helpers.ts, playRecorded) but do not run main.ts.",
+        "Games with pauses that last long, or that reach late levels."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/test/helpers.ts",
+          "symbol": "playRecorded"
+        },
+        {
+          "path": "games/lundey/src/engine/replay.ts",
+          "symbol": "replay"
         }
       ]
     }

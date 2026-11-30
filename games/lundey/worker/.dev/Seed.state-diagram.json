@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../Meta/Agents/Skills/describe-state-diagram/schema.json",
+  "kind": "state",
+  "title": "Issued seed state diagram",
+  "folder": "games/lundey/worker",
+  "description": "One row of the D1 table games: the seed the server issues for a game, so it can replay the game before listing its score. A seed is used at most once. The first rows (migrations/0002-first-rows.sql) are inserted already used, so their seeds can never be submitted.",
+  "sources": [
+    { "path": "games/lundey/worker/index.ts", "symbol": "issueGame" },
+    { "path": "games/lundey/worker/index.ts", "symbol": "submitScore" },
+    { "path": "games/lundey/worker/schema.sql", "symbol": "games" },
+    { "path": "games/lundey/worker/config.ts", "symbol": "SEED_LIFETIME_MS" }
+  ],
+  "machine": "A row of the D1 table games (worker/schema.sql), written by worker/index.ts",
+  "initialState": "issued",
+  "states": [
+    { "id": "issued", "description": "Inserted by POST api/game with used = 0; its id and seed go to the browser." },
+    { "id": "used", "description": "used = 1: a replayed submission claimed it, and its score row is recorded.", "terminal": true },
+    { "id": "deleted", "description": "Removed while unused and more than 24 hours old.", "terminal": true }
+  ],
+  "transitions": [
+    {
+      "from": "issued",
+      "to": "used",
+      "trigger": "POST api/score",
+      "guard": "the row is unused and under 24 hours old, the name cleans to something, and the controls replay a whole game to a score above 0",
+      "action": "UPDATE games SET used = 1 WHERE id = ? AND used = 0; if that changed the row, insert the score with the replay's score and level."
+    },
+    {
+      "from": "issued",
+      "to": "issued",
+      "trigger": "POST api/score",
+      "guard": "the body is too large or malformed, the name is unusable, or the controls do not replay a whole game with a score",
+      "action": "Answer 400, 413 or 422; the row stays unused, so the real game can still be sent."
+    },
+    {
+      "from": "issued",
+      "to": "deleted",
+      "trigger": "POST api/game, for any game",
+      "guard": "created more than SEED_LIFETIME_MS (24 hours) ago and still unused",
+      "action": "DELETE FROM games WHERE used = 0 AND created < now − 24 h."
+    }
+  ]
+}

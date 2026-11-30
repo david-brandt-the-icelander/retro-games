@@ -20,20 +20,24 @@
         {
           "path": "games/lundey/worker/.dev/feature.json",
           "entityId": "private-caching"
+        },
+        {
+          "path": "games/lundey/worker/.dev/feature.json",
+          "entityId": "signed-in-only"
         }
       ],
       "criteria": [
         "The address is /games/lundey and the role is games:play",
-        "A visitor who is not signed in is redirected to sign in and back, for the page, the script and the icon alike",
-        "A signed-in player holding only site:reader, without games:play, gets the 403 page, never stored, for all three",
+        "A visitor who is not signed in is redirected to sign in and back, for the page, the script and the icon alike, and gets 401 from the API",
+        "A signed-in account holding only site:reader gets the 403 page, never stored, for all three, and 403 from the API",
         "A signed-in player with games:play gets the page (private, no-cache) and the script (private, max-age=3600), and a 404 for a file the build does not make",
-        "A path outside the game is 404, a POST is 405, and the bare address redirects to its slash"
+        "A path outside the game is 404, a POST to the page is 405, and the bare address redirects to its slash"
       ],
       "checks": [
         {
           "type": "automated",
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "the game lives at /games/lundey, for every signed-in player",
+          "symbol": "the game keeps its address, /games/lundey, for every signed-in player",
           "command": "npm test"
         },
         {
@@ -57,12 +61,12 @@
         {
           "type": "automated",
           "path": "games/lundey/test/worker.test.ts",
-          "symbol": "nothing outside the game is answered; no writes; the bare address gets its slash",
+          "symbol": "nothing outside the game is answered; no writes to files; the bare address gets its slash",
           "command": "npm test"
         }
       ],
       "notChecked": [
-        "The real login service and the real sign-in pages: the tests stand in for ACCOUNTS with an object that knows two players.",
+        "The real login service and the real sign-in pages: the tests stand in for ACCOUNTS with an object that knows two accounts.",
         "Cloudflare's static assets and the headers in public/_headers: the tests stand in for ASSETS.",
         "The stand-in sign-in (DEV_LOGIN).",
         "The deployed Worker: it has not been deployed (games/lundey/.dev/blockers.json, first-deploy)."
@@ -76,6 +80,79 @@
         {
           "path": "games/lundey/worker/index.ts",
           "symbol": "default.fetch"
+        }
+      ]
+    },
+    {
+      "id": "score-api",
+      "title": "The high-score API and the scores page",
+      "summary": "A seed is issued, a replayed game is scored once and listed; made-up controls and bad names are refused and leave the seed usable; the table and its page are public and escape names.",
+      "subject": [
+        {
+          "path": "games/lundey/worker/.dev/capability.json",
+          "entityId": "high-score-table"
+        },
+        {
+          "path": "games/lundey/worker/.dev/feature.json",
+          "entityId": "unfakeable-scores"
+        },
+        {
+          "path": "games/lundey/worker/.dev/feature.json",
+          "entityId": "public-scores-page"
+        },
+        {
+          "path": "games/lundey/worker/.dev/contracts.json",
+          "entityId": "score-api"
+        },
+        {
+          "path": "games/lundey/worker/.dev/Seed.state-diagram.json"
+        }
+      ],
+      "criteria": [
+        "POST api/game answers an id and a seed; a game played by the autopilot on that seed and submitted with a name is listed with the replay's score and level, rank 1, and the name cleaned",
+        "The same seed submitted again is 409",
+        "GET api/scores and /games/lundey/scores/ answer without a sign-in and show the entry; /games/lundey/scores redirects",
+        "Made-up controls are 422, an unusable name 400, an unknown id 409, nothing is stored, and the real game can still be submitted on the same seed",
+        "The scores page escapes names and shows place, name, score, level and date, or that no score is recorded yet"
+      ],
+      "checks": [
+        {
+          "type": "automated",
+          "path": "games/lundey/test/worker.test.ts",
+          "symbol": "the API issues a seed, scores a replayed game once, and lists it; the table and its page are public",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/worker.test.ts",
+          "symbol": "the API refuses made-up controls and bad names, and keeps the seed usable",
+          "command": "npm test"
+        },
+        {
+          "type": "automated",
+          "path": "games/lundey/test/worker.test.ts",
+          "symbol": "the scores page lists names escaped, with level and date",
+          "command": "npm test"
+        }
+      ],
+      "notChecked": [
+        "D1 itself: the tests stand in for DB with an object that understands exactly the statements index.ts uses, so the SQL is not run against SQLite.",
+        "Seeds expiring after 24 hours, and the 413 for a body that is too large.",
+        "The first rows in migrations/0002-first-rows.sql: nothing checks that those scores could be reached under the rules."
+      ],
+      "evidenceStatus": "source-verified",
+      "sources": [
+        {
+          "path": "games/lundey/test/worker.test.ts",
+          "symbol": "fakeEnv"
+        },
+        {
+          "path": "games/lundey/test/helpers.ts",
+          "symbol": "playRecorded"
+        },
+        {
+          "path": "games/lundey/worker/index.ts",
+          "symbol": "submitScore"
         }
       ]
     }

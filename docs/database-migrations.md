@@ -30,6 +30,7 @@ Each game has its own D1 database, named in its `wrangler.jsonc`:
 | Hivestorm | `games/hivestorm` | `hivestorm-scores` |
 | Rally | `games/rally` | `rally-scores` |
 | Shatterbelt | `games/shatterbelt` | `shatterbelt-scores` |
+| Gobble Gobble | `games/lundey` | `gobble-gobble-scores` (not created yet: its README, "High scores") |
 
 MEG (`games/meg`) has no D1 database: its high-score table is a Durable Object, created by the migration in its `wrangler.jsonc` when it deploys, so nothing in it is migrated by hand.
 
