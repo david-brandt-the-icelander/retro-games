@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games/double-cross Worker: secrets (zeecrets bundle retro-double-cross, tenant t-icelander); none",
+  "type": "object",
+  "properties": {},
+  "required": [],
+  "additionalProperties": false
+}

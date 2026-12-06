@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-shatterbelt",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

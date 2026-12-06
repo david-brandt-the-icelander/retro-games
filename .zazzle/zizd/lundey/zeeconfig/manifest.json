@@ -1,0 +1,11 @@
+{
+  "bucket": "retro-lundey",
+  "environments": {
+    "": "production"
+  },
+  "vars": {
+    "flatten": "none",
+    "z3": "skip"
+  },
+  "redeployOnChange": false
+}

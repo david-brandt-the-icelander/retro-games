@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games/twelve-banners Worker: configuration (zeeconfig bucket retro-twelve-banners, tenant t-icelander)",
+  "type": "object",
+  "properties": {
+    "ACCOUNTS_JWKS": {
+      "type": "string",
+      "minLength": 2,
+      "description": "The login service's public keys (icelander.net docs/accounts.md, \"Keys\"), a JWKS as JSON."
+    }
+  },
+  "required": [
+    "ACCOUNTS_JWKS"
+  ],
+  "additionalProperties": false
+}

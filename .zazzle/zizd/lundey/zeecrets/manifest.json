@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-lundey",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

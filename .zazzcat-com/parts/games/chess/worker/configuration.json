@@ -96,7 +96,7 @@
       "title": "Login service keys",
       "summary": "The login service's public keys, as JWKS JSON, for checking a sign-in's token.",
       "key": "ACCOUNTS_JWKS",
-      "type": "string (JSON)",
+      "type": "string (JSON); zeeconfig bucket retro-chess (tenant t-icelander), with wrangler.jsonc vars as the bootstrap",
       "sensitive": false,
       "scope": "per Worker",
       "takesEffect": "at-startup",
@@ -110,6 +110,9 @@
         {
           "path": "vendor/icelander-auth/index.js",
           "symbol": "parseJwks"
+        },
+        {
+          "path": ".zazzle/zizd/chess/zeeconfig/schema.json"
         }
       ]
     },
@@ -118,7 +121,7 @@
       "title": "Invitation sender",
       "summary": "The From of invitation emails; empty sends none.",
       "key": "MAIL_FROM",
-      "type": "string",
+      "type": "string; zeeconfig bucket retro-chess (tenant t-icelander), with wrangler.jsonc vars as the bootstrap",
       "sensitive": false,
       "default": "empty",
       "scope": "per Worker",
@@ -132,6 +135,9 @@
         {
           "path": "games/chess/worker/mail.ts",
           "symbol": "canMail"
+        },
+        {
+          "path": ".zazzle/zizd/chess/zeeconfig/schema.json"
         }
       ]
     },
@@ -140,10 +146,10 @@
       "title": "Resend API key",
       "summary": "The key invitation emails are sent with; without it none are sent and the inviter passes the link on.",
       "key": "RESEND_API_KEY",
-      "type": "secret",
+      "type": "secret (zeecrets bundle retro-chess, tenant t-icelander)",
       "sensitive": true,
       "default": "unset",
-      "scope": "per Worker (wrangler secret)",
+      "scope": "per Worker; the zizd deploy puts it on the Worker with the version",
       "takesEffect": "per-use",
       "evidenceStatus": "source-verified",
       "sources": [
@@ -157,6 +163,9 @@
         },
         {
           "path": "games/chess/.dev.vars.example"
+        },
+        {
+          "path": ".zazzle/zizd/chess/zeecrets/schema.json"
         }
       ]
     },

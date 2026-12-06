@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games/twelve-banners Worker: secrets (zeecrets bundle retro-twelve-banners, tenant t-icelander); none",
+  "type": "object",
+  "properties": {},
+  "required": [],
+  "additionalProperties": false
+}

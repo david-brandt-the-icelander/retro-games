@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-thrustbound",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

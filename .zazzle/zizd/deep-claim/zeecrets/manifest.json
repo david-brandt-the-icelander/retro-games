@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-deep-claim",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

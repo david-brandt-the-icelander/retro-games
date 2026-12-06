@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-rampart",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

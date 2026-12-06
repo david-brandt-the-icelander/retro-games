@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games/deep-claim Worker: secrets (zeecrets bundle retro-deep-claim, tenant t-icelander); none",
+  "type": "object",
+  "properties": {},
+  "required": [],
+  "additionalProperties": false
+}

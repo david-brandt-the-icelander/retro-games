@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-swarmhold",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

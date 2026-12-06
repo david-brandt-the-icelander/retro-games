@@ -5,7 +5,8 @@
 //   npx wrangler d1 create chess        → put its id in database_id below
 //   npx wrangler d1 execute chess --remote --file worker/schema.sql
 //   (sign-in is icelander.net's login service now: no OAuth secrets here; README "Sign-in")
-//   (optional) npx wrangler secret put RESEND_API_KEY, and set MAIL_FROM below
+//   (optional) RESEND_API_KEY in the zeecrets bundle retro-chess, and MAIL_FROM in the zeeconfig bucket retro-chess
+//   (tenant t-icelander; .zazzle/zizd/chess/); the vars below are the bootstrap, and the zizd deploy passes both on
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "chess",

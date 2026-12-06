@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-meg",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

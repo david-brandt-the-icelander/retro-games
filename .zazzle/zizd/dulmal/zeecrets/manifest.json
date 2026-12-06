@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-dulmal",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

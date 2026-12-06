@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-hand-of-the-isle",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

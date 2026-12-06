@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-hivestorm",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

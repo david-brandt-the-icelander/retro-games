@@ -1,0 +1,11 @@
+{
+  "bucket": "retro-rally",
+  "environments": {
+    "": "production"
+  },
+  "vars": {
+    "flatten": "none",
+    "z3": "skip"
+  },
+  "redeployOnChange": false
+}

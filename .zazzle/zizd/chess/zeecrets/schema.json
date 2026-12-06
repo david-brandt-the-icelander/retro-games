@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "games/chess Worker: secrets (zeecrets bundle retro-chess, tenant t-icelander)",
+  "type": "object",
+  "properties": {
+    "RESEND_API_KEY": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Sends invitation emails (Resend). Optional: without it the inviter sends the link."
+    }
+  },
+  "required": [],
+  "additionalProperties": false
+}

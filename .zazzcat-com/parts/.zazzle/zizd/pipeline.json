@@ -33,7 +33,7 @@
           "symbol": "The pipeline files"
         }
       ],
-      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`."
+      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`. Each game's configuration and secrets are its zeeconfig bucket and zeecrets bundle retro-GAME (tenant t-icelander), registered in .zazzle/zizd/GAME/zeeconfig and zeecrets; the build copies the schemas into its artifacts and the deploy step passes the rendered vars as --var and the secrets with the version (zee-deploy.mjs), once the pipeline file's deploy step names those folders."
     },
     {
       "id": "deploy",
@@ -50,9 +50,9 @@
         "Whether the migration was in fact applied to production: the gate reads the acknowledgement, not the database."
       ],
       "secrets": [
-        "CLOUDFLARE_API_TOKEN",
-        "GITHUB_TOKEN",
-        "CLOUDFLARE_ACCOUNT_ID (optional)"
+        "CLOUDFLARE_API_TOKEN (a zeecrets: reference in the pipeline file)",
+        "GITHUB_TOKEN (a zeecrets: reference in the pipeline file)",
+        "CLOUDFLARE_ACCOUNT_ID (optional) (a zeecrets: reference in the pipeline file)"
       ],
       "evidenceStatus": "source-verified",
       "sources": [
@@ -69,7 +69,7 @@
           "symbol": "deploy"
         }
       ],
-      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`."
+      "details": "The pipelines are written but not registered with the orchestrator yet, so nothing runs these steps; the owner deploys each game by hand with `npm run deploy`. Each game's configuration and secrets are its zeeconfig bucket and zeecrets bundle retro-GAME (tenant t-icelander), registered in .zazzle/zizd/GAME/zeeconfig and zeecrets; the build copies the schemas into its artifacts and the deploy step passes the rendered vars as --var and the secrets with the version (zee-deploy.mjs), once the pipeline file's deploy step names those folders."
     }
   ]
 }

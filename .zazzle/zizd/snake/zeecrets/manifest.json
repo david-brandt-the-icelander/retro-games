@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-snake",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

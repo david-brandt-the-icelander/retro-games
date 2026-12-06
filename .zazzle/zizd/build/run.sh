@@ -7,6 +7,7 @@
 #
 # and leaves in /zazzle/output everything the `deploy` step needs, so that it never rebuilds:
 #
+#   zeeconfig.schema.json, zeecrets.schema.json  the game's schemas, for the deploy step
 #   BUILD            game=, commit=, wrangler= (the game's locked version), node=, godot=
 #   wrangler.jsonc   the game's config; `deploy` names bundle/index.js as the script, so its `main` is not used
 #   bundle/          the bundled Worker (index.js, and its source map)
@@ -66,6 +67,9 @@ mkdir -p "$out/bundle"
 cp /tmp/bundle/index.js "$out/bundle/"
 [ ! -f /tmp/bundle/index.js.map ] || cp /tmp/bundle/index.js.map "$out/bundle/"
 cp wrangler.jsonc "$out/wrangler.jsonc"
+# The game's zeeconfig and zeecrets schemas (.zazzle/zizd/GAME/zeeconfig, zeecrets): the deploy step takes only the names in them.
+cp "$src/.zazzle/zizd/$game/zeeconfig/schema.json" "$out/zeeconfig.schema.json"
+cp "$src/.zazzle/zizd/$game/zeecrets/schema.json" "$out/zeecrets.schema.json"
 tar -czf "$out/dist.tar.gz" dist
 {
   echo "game=$game"
