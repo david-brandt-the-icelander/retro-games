@@ -121,7 +121,7 @@ One-time set-up (owner actions):
 
 1. `npx wrangler d1 create chess`, put the id in `wrangler.jsonc`, then `npx wrangler d1 execute chess --remote --file worker/schema.sql`.
 2. Sign-in: put icelander.net's login service's public keys into `ACCOUNTS_JWKS` in `wrangler.jsonc` (the `accounts` Worker must be deployed first; its service binding is already in `wrangler.jsonc`). No OAuth secrets belong here.
-3. Optional, to email invitations: a [Resend](https://resend.com) API key (`npx wrangler secret put RESEND_API_KEY`) and a verified sender in `MAIL_FROM` in `wrangler.jsonc`. Without it invitations still work; the inviter sends the link.
+3. Optional, to email invitations: a [Resend](https://resend.com) API key, `RESEND_API_KEY` in the zeecrets bundle `retro-chess`, and a verified sender, `MAIL_FROM` in the zeeconfig bucket `retro-chess` (tenant `t-icelander`; `wrangler.jsonc` holds the bootstrap). The zizd deploy passes both on (`.zazzle/zizd/README.md`, "Configuration and secrets"); never `wrangler secret put` a value from elsewhere. Without it invitations still work; the inviter sends the link.
 
 Then `npm run deploy`.
 

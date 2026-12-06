@@ -28,5 +28,5 @@ RUN set -eu; \
 
 RUN npm install -g --no-audit --no-fund wrangler@4.167.0 && npm cache clean --force && wrangler --version
 
-COPY run.sh /run.sh
+COPY run.sh zee-deploy.mjs /
 CMD ["bash", "/run.sh"]

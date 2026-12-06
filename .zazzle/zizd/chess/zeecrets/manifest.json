@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-chess",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

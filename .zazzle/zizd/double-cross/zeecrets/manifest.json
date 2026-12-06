@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-double-cross",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

@@ -64,7 +64,7 @@
         "npx wrangler d1 create chess, and put its id in wrangler.jsonc",
         "npx wrangler d1 execute chess --remote --file worker/schema.sql",
         "Deploy icelander.net's accounts Worker first, and put its public keys into ACCOUNTS_JWKS in wrangler.jsonc",
-        "Optional: npx wrangler secret put RESEND_API_KEY, and a verified sender in MAIL_FROM",
+        "Optional: RESEND_API_KEY in the zeecrets bundle retro-chess, and a verified sender in MAIL_FROM in the zeeconfig bucket retro-chess (tenant t-icelander); the zizd deploy passes both on",
         "npm run deploy"
       ],
       "verify": "The game opens at icelander.net/games/retro/chess/ after signing in.",

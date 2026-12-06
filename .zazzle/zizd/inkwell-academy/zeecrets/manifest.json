@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-inkwell-academy",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

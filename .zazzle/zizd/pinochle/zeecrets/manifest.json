@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-pinochle",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

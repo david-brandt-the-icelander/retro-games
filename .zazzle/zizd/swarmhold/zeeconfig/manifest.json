@@ -1,0 +1,11 @@
+{
+  "bucket": "retro-swarmhold",
+  "environments": {
+    "": "production"
+  },
+  "vars": {
+    "flatten": "none",
+    "z3": "skip"
+  },
+  "redeployOnChange": false
+}

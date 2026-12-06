@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-kong-climb",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

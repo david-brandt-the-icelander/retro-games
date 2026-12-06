@@ -50,9 +50,25 @@ it.
   `wrangler deploy --dry-run` on the artifacts. The gate still runs, and needs `GITHUB_TOKEN` when it finds a
   database change.
 
+## Configuration and secrets
+
+Each game's Worker settings are its zeeconfig bucket `retro-GAME` and its secrets its zeecrets bundle `retro-GAME`,
+tenant `t-icelander` (icelander.net `docs/zeeconfig.md`), registered in `.zazzle/zizd/GAME/zeeconfig/` and
+`.zazzle/zizd/GAME/zeecrets/` (`GAME` is the pipeline's name, the game's folder). Both map the base pipeline to
+`production`. Every game has `ACCOUNTS_JWKS`; Gambit also `MAIL_FROM`, King Kong and Kvarðinn `BASE` (and `OPEN`, for
+their local `standalone` environment only), Laumufarþegi `HOST_SIGN_IN` and `HOST_ROLE`. The only secret is Gambit's
+`RESEND_API_KEY` (optional). The vars in each `wrangler.jsonc` are the bootstrap.
+
+The build copies the game's two schemas into its artifacts; the deploy step runs wrangler through `deploy/zee-deploy.mjs`,
+which passes the rendered vars (`$ZAZZLE_INPUT/zeeconfig/vars.json`) as `--var` over the baked ones and the bundle's
+secrets with the version (`--secrets-file`, additive), names only in the log. For this each pipeline file's deploy step
+names the folders, `"zeeconfig": ".zazzle/zizd/GAME/zeeconfig", "zeecrets": ".zazzle/zizd/GAME/zeecrets"`, and its
+`paths` include `.zazzle/zizd/GAME`.
+
 ## Config keys
 
-Names only; the values are in the orchestrator's config files (later zeecrets), never here. The `build` step needs
+Names only; the values are in zeecrets, never here: the pipeline files name them as references,
+`NAME=zeecrets:<address>[#FIELD]` (zeecrets `docs/design.md`, "The reference form"). The `build` step needs
 no key: the repository is public and `vendor/icelander-auth` is committed.
 
 | Key | Step | Where it goes |

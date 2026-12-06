@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-laumufarthegi",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

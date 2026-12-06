@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-twelve-banners",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

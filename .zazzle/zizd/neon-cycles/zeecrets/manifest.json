@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-neon-cycles",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}

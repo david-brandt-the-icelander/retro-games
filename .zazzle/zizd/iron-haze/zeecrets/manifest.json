@@ -1,0 +1,7 @@
+{
+  "bundle": "retro-iron-haze",
+  "environments": {
+    "": "production"
+  },
+  "deployTimeOnly": true
+}
