@@ -28,12 +28,11 @@ done
 commit=${ZAZZLE_COMMIT:-$(git -c safe.directory='*' -C "$src" rev-parse HEAD)}
 
 # The input is read-only, so build in a copy: the game, and the shared folders a game reaches with ../ (the sign-in
-# library, and the word lists Laumufarþegi bundles).
+# library).
 repo=/tmp/retro-games
 mkdir -p "$repo/games"
 cp -R "$src/games/$game" "$repo/games/$game"
 cp -R "$src/vendor" "$repo/vendor"
-cp -R "$src/games/word-lists" "$repo/games/word-lists"
 cd "$repo/games/$game"
 
 # Godot looks for its export templates in ~/.local/share/godot, and writes its editor settings there.

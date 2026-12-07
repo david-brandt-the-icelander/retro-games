@@ -60,18 +60,6 @@
       "symbol": "defaultName"
     },
     {
-      "path": "games/laumufarthegi/worker/index.ts",
-      "symbol": "mayHost"
-    },
-    {
-      "path": "games/laumufarthegi/shared/game.ts",
-      "symbol": "State.hostId"
-    },
-    {
-      "path": "games/laumufarthegi/web/app.ts",
-      "symbol": "homeScreen"
-    },
-    {
       "path": "games/lundey/worker/index.ts",
       "symbol": "default.fetch"
     },
@@ -235,10 +223,6 @@
         "To play a friend at Hivestorm on another device, taking turns, each with their own score on the table ([Hivestorm's use cases](games/hivestorm/src#use-case), `play-online`; [journeys](games/hivestorm#user-journey), `play-a-friend`).",
         "To fly Shatterbelt alone and get onto its high-score table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-solo-and-enter-table`; [journeys](games/shatterbelt#user-journey), `climb-the-table`).",
         "To fly Shatterbelt with up to eight friends online, each on their own device, together or against each other, and see everyone's scores on the table ([Shatterbelt's use cases](games/shatterbelt/src#use-case), `fly-online`; [journeys](games/shatterbelt#user-journey), `fly-with-friends`).",
-        "To play Dulmál, an Icelandic team word game, with friends and family in the same room or elsewhere, each on their own phone, by opening one shared link ([Dulmál's use cases](games/dulmal/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-turn`, `use-a-big-screen`).",
-        "To play Kvarðinn with friends, some in the same room and some remote, each on their own phone, joining from one link with a name: give clues, guess on the scale as a team, and win or beat the group's best ([Kvarðinn's use cases](games/kvardinn/src/client#use-case), `start-a-room`, `join-a-room`, `set-up-and-start`, `play-a-round`, `use-a-big-screen`; [the phases of a game](games/kvardinn/src/engine#Game)).",
-        "To join a Laumufarþegi game from a link someone shared, with just a name, and play its rounds on their own phone ([Laumufarþegi's use cases](games/laumufarthegi/web#use-case), `join-from-link`, `play-a-round`; [journeys](games/laumufarthegi#user-journey), `join-from-a-link`).",
-        "To keep a Laumufarþegi game going when its host has gone ([use cases](games/laumufarthegi/web#use-case), `take-over-as-host`).",
         "To play Gobble Gobble (formerly Lundey) alone: gobble the sand eels of one level after another, turn on the hunters with a tern feather, and sign the shared high-score table with a name ([Gobble Gobble's use cases](games/lundey/src#use-case), `play-a-game`, `sign-the-table`; [journeys](games/lundey#user-journey), `climb-the-table`).",
         "To climb King Kong's stages and put a run on its replay-checked high-score table ([King Kong's use cases](games/kong-climb/src/client#use-case), `play-and-enter-table`).",
         "To play the single-player Godot games and keep a run on their shared tables of trusted scores: the ticket and score operations of [Deep Claim](games/deep-claim/worker#operation), [Neon Snake](games/snake/worker#operation), [Rampart](games/rampart/worker#operation), [Swarmhold](games/swarmhold/worker#operation), [Thrustbound](games/thrustbound/worker#operation) and [MEG](games/meg/worker#operation).",
@@ -252,42 +236,7 @@
         "Samosa's page at icelander.net/games/retro/samosa/, signed in to icelander.net, with a keyboard, or on a touch screen with the keypad of the keys each prompt accepts; its scores page needs no sign-in.",
         "Hivestorm's page at icelander.net/games/retro/hivestorm/, signed in to icelander.net, with a keyboard or the touch buttons under the screen. Its online games also start on the multiplayer page, which opens the game with `?match=ID`; there, the other player plays their own turns of the same two-player game.",
         "Shatterbelt's page is at icelander.net/games/retro/shatterbelt/, signed in the same way, with a keyboard, a gamepad or a touch screen; its online games, for two to nine pilots, start on the same multiplayer page, and every pilot in them is a player too.",
-        "Dulmál's page is at icelander.net/games/dulmal/, signed in to icelander.net with the invite-only role `games:dulmal`: a player opens a room's link (`?herbergi=CODE`), or types its four-letter code, and gives a name. A TV or projector in the room can show the board with `&skjar=1`; it is a screen, not a player.",
-        "Kvarðinn is at icelander.net/games/kvardinn/, signed in to icelander.net with the invite-only role games:kvardinn (a standalone copy on a workers.dev address needs no sign-in): a player opens the room's link or types its code, gives a name and picks a team, on a phone or a laptop. The host is a player too, the first one in; the code gives them more buttons but knows them only as a seat. A big screen (`#CODE/skjar`) is a device the players open, not a player: it holds no seat.",
-        "Laumufarþegi's page is at icelander.net/games/laumufarthegi/, opened from a room's link (`?r=CODE`) or by typing the room's code, on a phone or a computer. Unlike the other games, a player needs no sign-in: only the [Room host](.#actor/room-host) who starts a room signs in, with the invite-only role, and a player is known only by the name they give and the seat token their browser keeps.",
         "Gobble Gobble's page is at icelander.net/games/lundey/ (Lundey's address, kept), signed in to icelander.net with the role `games:play` (every player), with a keyboard, with swipes or the on-screen buttons on a touch screen, or with a gamepad. One player per device; the game knows a player only by the name they give when they sign the table, and their browser keeps their best score, their sound setting and the last name they signed. Its scores page needs no sign-in: someone reading it is a [Visitor](.#actor/visitor). It has not been deployed yet ([what it waits for](games/lundey#blockers), `first-deploy`)."
-      ]
-    },
-    {
-      "id": "room-host",
-      "name": "Room host",
-      "description": "A person who starts a Laumufarþegi room and runs the game in it for the group.",
-      "sources": [
-        {
-          "path": "games/laumufarthegi/worker/index.ts",
-          "symbol": "mayHost"
-        },
-        {
-          "path": "games/laumufarthegi/shared/game.ts",
-          "symbol": "State.hostId"
-        },
-        {
-          "path": "games/laumufarthegi/web/app.ts",
-          "symbol": "homeScreen"
-        }
-      ],
-      "actorKind": "person",
-      "goals": [
-        "To start a Laumufarþegi room and get a group into it from one shared link, for example in a Teams chat: [the page's use cases](games/laumufarthegi/web#use-case), `start-a-room`; [journeys](games/laumufarthegi#user-journey), `host-a-game`.",
-        "To set the game up for the group (rounds, timers, difficulty, child-friendly topics), pace it round by round, remove someone who should not be there, and end it: [use cases](games/laumufarthegi/web#use-case), `run-the-game`; [features](games/laumufarthegi/shared#feature), `host-controls`."
-      ],
-      "details": "Evidence: `games/laumufarthegi/worker/index.ts` (`mayHost`, `createRoom`: starting a room needs a sign-in to icelander.net with the role `HOST_ROLE` (`games:play` by default; `wrangler.jsonc` sets `games:laumufarthegi`) unless `HOST_SIGN_IN` is `none`), `games/laumufarthegi/shared/game.ts` (`State.hostId`, `newRoom`: whoever starts a room is its host; `act`: settings, start, next, end, kick and resetTopics are the host's alone; `claimHost`: another player becomes host once the host has been away `HOST_GRACE_MS`), `games/laumufarthegi/web/app.ts` (`homeScreen`, `lobbyScreen`, `settingsCard`, `hostBar`)",
-      "reach": [
-        "Laumufarþegi's page at icelander.net/games/laumufarthegi/, on a phone or a computer; signed in to icelander.net with the invite-only role `games:laumufarthegi` (the Worker's `HOST_ROLE`), unless `HOST_SIGN_IN` is `none`. After that, the room's WebSocket, like every player."
-      ],
-      "notToBeConfusedWith": [
-        "The [Player](.#actor/player): the host is also a player in their room, scored like everyone else, and any player can become the host by taking over from one who has been disconnected for 30 seconds. The code tells them apart only by `State.hostId`, and only the person who starts a room needs to be signed in. Not the [Owner](.#actor/owner), who runs the repository and the site, not a room.",
-        "Dulmál's and Kvarðinn's room starters, who are [Players](.#actor/player): their code does not set a host apart from the other players."
       ]
     },
     {
@@ -430,26 +379,6 @@
       "relationship": "Serves the actors whose goals link it."
     },
     {
-      "ref": "games/dulmal/src/client#use-case",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
-      "ref": "games/kvardinn/src/client#use-case",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
-      "ref": "games/kvardinn/src/engine#Game",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
-      "ref": "games/laumufarthegi/web#use-case",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
-      "ref": "games/laumufarthegi#user-journey",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
       "ref": "games/lundey/src#use-case",
       "relationship": "Serves the actors whose goals link it."
     },
@@ -491,10 +420,6 @@
     },
     {
       "ref": "games/pinochle/public#use-case",
-      "relationship": "Serves the actors whose goals link it."
-    },
-    {
-      "ref": "games/laumufarthegi/shared#feature",
       "relationship": "Serves the actors whose goals link it."
     },
     {

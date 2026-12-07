@@ -10,7 +10,7 @@ the copies below are what goes there.
 
 | Step | Phase | Image | What it does | Leaves in `/zazzle/output` |
 |---|---|---|---|---|
-| `build` | build | `node:22.23.2-bookworm-slim`, Godot 4.7.2 with its Web, Linux x86_64, Windows x86_64 and macOS export templates (SHA-512 checked) | copies the game, `vendor/` and `games/word-lists/` out of the read-only checkout, then `npm ci`, `npm test`, `npm run test:godot` when the game has it, `npm run build`, the check that `dist/` ships no `.dev` folder, and `wrangler deploy --dry-run --outdir` with the game's own locked wrangler: the game's `npm run deploy` short of the upload, as `.github/workflows/game.yml` ran it | `BUILD` (game, commit, versions), `wrangler.jsonc`, `bundle/index.js` (+ map), `dist.tar.gz` |
+| `build` | build | `node:22.23.2-bookworm-slim`, Godot 4.7.2 with its Web, Linux x86_64, Windows x86_64 and macOS export templates (SHA-512 checked) | copies the game and `vendor/` out of the read-only checkout, then `npm ci`, `npm test`, `npm run test:godot` when the game has it, `npm run build`, the check that `dist/` ships no `.dev` folder, and `wrangler deploy --dry-run --outdir` with the game's own locked wrangler: the game's `npm run deploy` short of the upload, as `.github/workflows/game.yml` ran it | `BUILD` (game, commit, versions), `wrangler.jsonc`, `bundle/index.js` (+ map), `dist.tar.gz` |
 | `deploy` | deploy (`deploys: true`) | `node:22.23.2-bookworm-slim`, wrangler 4.167.0, gh 2.103.3 (SHA-256 checked) | from `/zazzle/input/artifacts/build/` only: the database migration gate, then `wrangler deploy bundle/index.js --no-bundle` with the game's `wrangler.jsonc` and `dist/`. Never rebuilds: no `npm ci`, no Godot. | nothing |
 
 The Godot games (Gambit, Deep Claim, Double Cross, Hand of the Isle, Hedgerow, Inkwell Academy, Iron Haze, Neon
@@ -55,8 +55,8 @@ it.
 Each game's Worker settings are its zeeconfig bucket `retro-GAME` and its secrets its zeecrets bundle `retro-GAME`,
 tenant `t-icelander` (icelander.net `docs/zeeconfig.md`), registered in `.zazzle/zizd/GAME/zeeconfig/` and
 `.zazzle/zizd/GAME/zeecrets/` (`GAME` is the pipeline's name, the game's folder). Both map the base pipeline to
-`production`. Every game has `ACCOUNTS_JWKS`; Gambit also `MAIL_FROM`, King Kong and Kvarðinn `BASE` (and `OPEN`, for
-their local `standalone` environment only), Laumufarþegi `HOST_SIGN_IN` and `HOST_ROLE`. The only secret is Gambit's
+`production`. Every game has `ACCOUNTS_JWKS`; Gambit also `MAIL_FROM`, King Kong `BASE` (and `OPEN`, for
+its local `standalone` environment only). The only secret is Gambit's
 `RESEND_API_KEY` (optional). The vars in each `wrangler.jsonc` are the bootstrap.
 
 The build copies the game's two schemas into its artifacts; the deploy step runs wrangler through `deploy/zee-deploy.mjs`,
@@ -83,8 +83,7 @@ its `branch`.
 ## `paths`
 
 Each pipeline starts on a commit that changes its game's folder, `vendor/` (the sign-in library every Worker
-bundles), the two step folders, or the migration gate; Laumufarþegi also on `games/word-lists/`, whose topics it
-bundles. `.dev/` folders are left out, as `.github/scripts/changed-games.sh` leaves them out: they document the code
+bundles), the two step folders, or the migration gate. `.dev/` folders are left out, as `.github/scripts/changed-games.sh` leaves them out: they document the code
 and no build ships them.
 
 ## Trying it by hand
@@ -192,22 +191,6 @@ When the pipelines are registered and have deployed each game once:
 }
 ```
 
-### `dulmal`
-
-```json
-{
-  "id": "david-brandt-the-icelander/retro-games:dulmal",
-  "repos": ["https://github.com/david-brandt-the-icelander/retro-games.git"],
-  "paths": ["games/dulmal", "vendor", ".zazzle/zizd/build", ".zazzle/zizd/deploy", ".github/scripts/migration-gate.sh", "!**/.dev/**"],
-  "steps": [
-    {"name": "build", "path": ".zazzle/zizd/build"},
-    {"name": "deploy", "path": ".zazzle/zizd/deploy", "config": ["CLOUDFLARE_API_TOKEN", "GITHUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID?"], "deploys": true}
-  ],
-  "supersede": true,
-  "halt": { "deployment": "should" }
-}
-```
-
 ### `hand-of-the-isle`
 
 ```json
@@ -295,38 +278,6 @@ When the pipelines are registered and have deployed each game once:
   "id": "david-brandt-the-icelander/retro-games:kong-climb",
   "repos": ["https://github.com/david-brandt-the-icelander/retro-games.git"],
   "paths": ["games/kong-climb", "vendor", ".zazzle/zizd/build", ".zazzle/zizd/deploy", ".github/scripts/migration-gate.sh", "!**/.dev/**"],
-  "steps": [
-    {"name": "build", "path": ".zazzle/zizd/build"},
-    {"name": "deploy", "path": ".zazzle/zizd/deploy", "config": ["CLOUDFLARE_API_TOKEN", "GITHUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID?"], "deploys": true}
-  ],
-  "supersede": true,
-  "halt": { "deployment": "should" }
-}
-```
-
-### `kvardinn`
-
-```json
-{
-  "id": "david-brandt-the-icelander/retro-games:kvardinn",
-  "repos": ["https://github.com/david-brandt-the-icelander/retro-games.git"],
-  "paths": ["games/kvardinn", "vendor", ".zazzle/zizd/build", ".zazzle/zizd/deploy", ".github/scripts/migration-gate.sh", "!**/.dev/**"],
-  "steps": [
-    {"name": "build", "path": ".zazzle/zizd/build"},
-    {"name": "deploy", "path": ".zazzle/zizd/deploy", "config": ["CLOUDFLARE_API_TOKEN", "GITHUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID?"], "deploys": true}
-  ],
-  "supersede": true,
-  "halt": { "deployment": "should" }
-}
-```
-
-### `laumufarthegi`
-
-```json
-{
-  "id": "david-brandt-the-icelander/retro-games:laumufarthegi",
-  "repos": ["https://github.com/david-brandt-the-icelander/retro-games.git"],
-  "paths": ["games/laumufarthegi", "vendor", "games/word-lists", ".zazzle/zizd/build", ".zazzle/zizd/deploy", ".github/scripts/migration-gate.sh", "!**/.dev/**"],
   "steps": [
     {"name": "build", "path": ".zazzle/zizd/build"},
     {"name": "deploy", "path": ".zazzle/zizd/deploy", "config": ["CLOUDFLARE_API_TOKEN", "GITHUB_TOKEN", "CLOUDFLARE_ACCOUNT_ID?"], "deploys": true}

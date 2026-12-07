@@ -1,7 +1,0 @@
-{
-  "bundle": "retro-kvardinn",
-  "environments": {
-    "": "production"
-  },
-  "deployTimeOnly": true
-}
