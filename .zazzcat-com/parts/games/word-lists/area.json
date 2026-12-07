@@ -8,7 +8,7 @@
       "summary": "Icelandic word lists for original party games (code-clue, grid-clue, outsider, describe-around-traps, category race, one-syllable describing), built from the Árni Magnússon Institute's open data.",
       "purpose": "Holds the data in data/ (common nouns with per-game suitability, 16-word topic grids, category prompts, one-syllable word forms, and the unused rare-word list from the abandoned bluff game) and in research/ the report, rejected words and the tools that built the lists. No game code lives here.",
       "boundaries": [
-        "No package.json and no code: nothing builds or deploys this folder on its own. A game that uses a list bundles it at build time; today only Laumufarþegi does (its topics, from data/topic-grids.json), so a change here goes live with that game's next deploy.",
+        "No package.json and no code: nothing builds or deploys this folder on its own. A game that uses a list bundles it at build time; no game does today (Laumufarþegi, which bundled its topics from data/topic-grids.json, was removed on 2026-12-07).",
         "Every word is checked against the institute's datasets or málið.is; unconfirmed items are listed in each entry's ostadfest field.",
         "data/rare-words.json is the list from a bluff-the-definition game that was dropped before it was built; no game uses it."
       ],
@@ -19,10 +19,6 @@
         },
         {
           "path": "games/word-lists/research/REPORT.md"
-        },
-        {
-          "path": "games/laumufarthegi/shared/topics.ts",
-          "symbol": "TOPICS"
         }
       ],
       "relationships": [

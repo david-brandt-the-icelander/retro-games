@@ -5,8 +5,8 @@
     {
       "id": "folder",
       "title": "Games",
-      "summary": "The games, one folder each, sharing no code at build time except the sign-in library and, for Laumufarþegi, the word lists.",
-      "purpose": "Groups twenty-six games, each worked in on its own with its own install and tests: twenty-five npm projects, each served by its own Cloudflare Worker on icelander.net behind the sign-in (TypeScript games such as Rally, Hivestorm, Shatterbelt, Samosa, Gobble Gobble and King Kong; Godot games such as Gambit, Hedgerow, Deep Claim and Iron Haze; party games for phones such as Dulmál, Kvarðinn and Laumufarþegi; Pinochle; and an Advent calendar), and LodeStar, a Rust and Godot desktop game with no server. word-lists/ holds Icelandic word lists for the party games and is not a game.",
+      "summary": "The games, one folder each, sharing no code at build time except the sign-in library.",
+      "purpose": "Groups twenty-three games, each worked in on its own with its own install and tests: twenty-two npm projects, each served by its own Cloudflare Worker on icelander.net behind the sign-in (TypeScript games such as Rally, Hivestorm, Shatterbelt, Samosa, Gobble Gobble and King Kong; Godot games such as Gambit, Hedgerow, Deep Claim and Iron Haze; Pinochle; and an Advent calendar), and LodeStar, a Rust and Godot desktop game with no server. word-lists/ holds Icelandic word lists for party games and is not a game.",
       "boundaries": [
         "Nothing deploys from GitHub: the owner deploys each game from their own machine with npm run deploy in its folder. The zizd pipelines in .zazzle/zizd/ have one pipeline per game except LodeStar, and are not registered yet.",
         "Rally, Shatterbelt and Hivestorm carry identical copies of src/online.ts, and Rally copies Samosa's name rules; the copies are tracked as debt in games/rally/src#backlog and games#backlog/shared-game-kit."

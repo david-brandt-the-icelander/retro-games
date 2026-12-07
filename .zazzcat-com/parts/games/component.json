@@ -14,10 +14,6 @@
     {
       "path": "games/rally/src/online.ts",
       "symbol": "Room"
-    },
-    {
-      "path": "games/laumufarthegi/shared/topics.ts",
-      "symbol": "topics"
     }
   ],
   "components": [
@@ -63,13 +59,6 @@
       "diagram": "games/double-cross#component"
     },
     {
-      "id": "dulmal",
-      "name": "Dulmál",
-      "responsibility": "An Icelandic team word-association game for 4–8 players on their own phones: a Worker with a Durable Object per room, for holders of games:dulmal.",
-      "area": "games/dulmal",
-      "diagram": "games/dulmal#component"
-    },
-    {
       "id": "hand-of-the-isle",
       "name": "Hand of the Isle",
       "responsibility": "An original god game in Godot, served by a Worker to holders of games:hand-of-the-isle; everything runs in the browser.",
@@ -110,20 +99,6 @@
       "responsibility": "An arcade climber after a 1981 original: a pure, deterministic engine and a canvas page, served by a Worker to every signed-in player, with a replay-checked high-score table in D1.",
       "area": "games/kong-climb",
       "diagram": "games/kong-climb#component"
-    },
-    {
-      "id": "kvardinn",
-      "name": "Kvarðinn",
-      "responsibility": "An Icelandic team guessing game on a 0–100 scale for players on their own phones: a Worker with a Durable Object per room, for holders of games:kvardinn.",
-      "area": "games/kvardinn",
-      "diagram": "games/kvardinn#component"
-    },
-    {
-      "id": "laumufarthegi",
-      "name": "Laumufarþegi",
-      "responsibility": "An Icelandic outsider word game for 3–10 players on their own phones: a Worker with a Durable Object per room; anyone with the link plays, starting a room needs the sign-in.",
-      "area": "games/laumufarthegi",
-      "diagram": "games/laumufarthegi#component"
     },
     {
       "id": "lodestar",
@@ -212,7 +187,7 @@
     {
       "id": "word-lists",
       "name": "Word lists",
-      "responsibility": "Icelandic word lists for the party games; data, not a game. Laumufarþegi bundles them.",
+      "responsibility": "Icelandic word lists for party games; data, not a game. No game bundles them today.",
       "area": "games/word-lists"
     },
     {
@@ -255,12 +230,6 @@
     },
     {
       "from": "games",
-      "to": "dulmal",
-      "kind": "contains",
-      "description": "Dulmál is one of the games."
-    },
-    {
-      "from": "games",
       "to": "hand-of-the-isle",
       "kind": "contains",
       "description": "Hand of the Isle is one of the games."
@@ -294,18 +263,6 @@
       "to": "kong-climb",
       "kind": "contains",
       "description": "King Kong is one of the games."
-    },
-    {
-      "from": "games",
-      "to": "kvardinn",
-      "kind": "contains",
-      "description": "Kvarðinn is one of the games."
-    },
-    {
-      "from": "games",
-      "to": "laumufarthegi",
-      "kind": "contains",
-      "description": "Laumufarþegi is one of the games."
     },
     {
       "from": "games",
@@ -414,12 +371,6 @@
       "to": "hub",
       "kind": "depends-on",
       "description": "Online matches go through the hub's relay."
-    },
-    {
-      "from": "laumufarthegi",
-      "to": "word-lists",
-      "kind": "depends-on",
-      "description": "Bundles its topics from the word lists."
     }
   ]
 }

@@ -44,10 +44,6 @@
       "symbol": "routes"
     },
     {
-      "path": "games/dulmal/wrangler.jsonc",
-      "symbol": "routes"
-    },
-    {
       "path": "games/hand-of-the-isle/wrangler.jsonc",
       "symbol": "routes"
     },
@@ -69,14 +65,6 @@
     },
     {
       "path": "games/kong-climb/wrangler.jsonc",
-      "symbol": "routes"
-    },
-    {
-      "path": "games/kvardinn/wrangler.jsonc",
-      "symbol": "routes"
-    },
-    {
-      "path": "games/laumufarthegi/wrangler.jsonc",
       "symbol": "routes"
     },
     {
@@ -138,7 +126,7 @@
       "id": "browser",
       "name": "Player's browser",
       "kind": "client",
-      "description": "Runs each web game, signed in to icelander.net; for Laumufarþegi, a player with a room's link needs no sign-in.",
+      "description": "Runs each web game, signed in to icelander.net.",
       "actor": ".#actor/player"
     },
     {
@@ -223,18 +211,6 @@
       "description": "Double Cross's Worker (double-cross) on icelander.net/games/retro/double-cross*, checking the sign-in and the role games:double-cross; no storage. Its own deployment diagram is in games/double-cross."
     },
     {
-      "id": "w-dulmal",
-      "name": "dulmal Worker",
-      "kind": "process",
-      "description": "Dulmál's Worker (dulmal) on icelander.net/games/dulmal*, checking the sign-in and the role games:dulmal; Durable Object RoomObject. Its own deployment diagram is in games/dulmal."
-    },
-    {
-      "id": "do-dulmal",
-      "name": "RoomObject Durable Objects",
-      "kind": "process",
-      "description": "Dulmál's Durable Object class RoomObject (binding ROOMS)."
-    },
-    {
       "id": "w-hand-of-the-isle",
       "name": "hand-of-the-isle Worker",
       "kind": "process",
@@ -281,30 +257,6 @@
       "name": "D1 kong-climb-scores",
       "kind": "database",
       "description": "King Kong's database (games/kong-climb/worker/schema.sql describes a fresh one; the game has no migrations/ folder yet, and the live database is changed only by hand, docs/database-migrations.md)."
-    },
-    {
-      "id": "w-kvardinn",
-      "name": "kvardinn Worker",
-      "kind": "process",
-      "description": "Kvarðinn's Worker (kvardinn) on icelander.net/games/kvardinn*, checking the sign-in and the role games:kvardinn; Durable Object Room. Its own deployment diagram is in games/kvardinn."
-    },
-    {
-      "id": "do-kvardinn",
-      "name": "Room Durable Objects",
-      "kind": "process",
-      "description": "Kvarðinn's Durable Object class Room (binding ROOMS)."
-    },
-    {
-      "id": "w-laumufarthegi",
-      "name": "laumufarthegi Worker",
-      "kind": "process",
-      "description": "Laumufarþegi's Worker (laumufarthegi) on icelander.net/games/laumufarthegi*: starting a room needs the sign-in and games:laumufarthegi, joining one needs only its link; Durable Object Room. Its own deployment diagram is in games/laumufarthegi."
-    },
-    {
-      "id": "do-laumufarthegi",
-      "name": "Room Durable Objects",
-      "kind": "process",
-      "description": "Laumufarþegi's Durable Object class Room (binding ROOMS)."
     },
     {
       "id": "w-lundey",
@@ -511,20 +463,6 @@
       "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
-      "id": "script-dulmal",
-      "name": "dulmal Worker script",
-      "source": "games/dulmal/worker/index.ts",
-      "deployedTo": "w-dulmal",
-      "description": "Bundled by wrangler from the Worker's source."
-    },
-    {
-      "id": "site-dulmal",
-      "name": "Dulmál's static assets",
-      "source": "games/dulmal/build.mjs",
-      "deployedTo": "w-dulmal",
-      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
-    },
-    {
       "id": "script-hand-of-the-isle",
       "name": "hand-of-the-isle Worker script",
       "source": "games/hand-of-the-isle/worker/index.ts",
@@ -606,34 +544,6 @@
       "name": "King Kong's static assets",
       "source": "games/kong-climb/build.mjs",
       "deployedTo": "w-kong-climb",
-      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
-    },
-    {
-      "id": "script-kvardinn",
-      "name": "kvardinn Worker script",
-      "source": "games/kvardinn/worker/index.ts",
-      "deployedTo": "w-kvardinn",
-      "description": "Bundled by wrangler from the Worker's source."
-    },
-    {
-      "id": "site-kvardinn",
-      "name": "Kvarðinn's static assets",
-      "source": "games/kvardinn/build.mjs",
-      "deployedTo": "w-kvardinn",
-      "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
-    },
-    {
-      "id": "script-laumufarthegi",
-      "name": "laumufarthegi Worker script",
-      "source": "games/laumufarthegi/worker/index.ts",
-      "deployedTo": "w-laumufarthegi",
-      "description": "Bundled by wrangler from the Worker's source."
-    },
-    {
-      "id": "site-laumufarthegi",
-      "name": "Laumufarþegi's static assets",
-      "source": "games/laumufarthegi/build.mjs",
-      "deployedTo": "w-laumufarthegi",
       "description": "dist/, built by npm run build and served by the Worker through its ASSETS binding."
     },
     {
@@ -915,24 +825,6 @@
     },
     {
       "from": "edge",
-      "to": "w-dulmal",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/dulmal*."
-    },
-    {
-      "from": "w-dulmal",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
-    },
-    {
-      "from": "w-dulmal",
-      "to": "do-dulmal",
-      "kind": "connects-to",
-      "description": "Durable Object binding ROOMS."
-    },
-    {
-      "from": "edge",
       "to": "w-hand-of-the-isle",
       "kind": "hosts",
       "description": "Route icelander.net/games/fresh/hand-of-the-isle*."
@@ -1020,42 +912,6 @@
       "to": "db-kong-climb",
       "kind": "connects-to",
       "description": "D1 binding DB."
-    },
-    {
-      "from": "edge",
-      "to": "w-kvardinn",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/kvardinn*."
-    },
-    {
-      "from": "w-kvardinn",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
-    },
-    {
-      "from": "w-kvardinn",
-      "to": "do-kvardinn",
-      "kind": "connects-to",
-      "description": "Durable Object binding ROOMS."
-    },
-    {
-      "from": "edge",
-      "to": "w-laumufarthegi",
-      "kind": "hosts",
-      "description": "Route icelander.net/games/laumufarthegi*."
-    },
-    {
-      "from": "w-laumufarthegi",
-      "to": "accounts",
-      "kind": "connects-to",
-      "description": "Service binding ACCOUNTS: who is signed in, and their roles."
-    },
-    {
-      "from": "w-laumufarthegi",
-      "to": "do-laumufarthegi",
-      "kind": "connects-to",
-      "description": "Durable Object binding ROOMS."
     },
     {
       "from": "edge",
